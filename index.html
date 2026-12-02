@@ -4684,7 +4684,12 @@
         merge();
       }
 
-      async function load() {
+      function centeredRange(centerIdx, totalLen) {
+        const half = Math.max(15, Math.min(70, Math.round(Math.max(centerIdx + 1, totalLen || 0) * 0.6)));
+        return { from: centerIdx - half, to: centerIdx + half };
+      }
+
+      async function load(centerOnSwitch = false) {
         const id = ++state.reqId;
         closeWs();
         resetReplayUI();
@@ -4705,10 +4710,17 @@
           renderAll(false);
           const vKey = state.symbol + '|' + state.interval, sv = savedViews[vKey], n = state.data.length;
           guardViewRestore();
-          const sf = sv ? n - sv.fromOff : NaN, st = sv ? n + sv.toOff : NaN;
-          const validSaved = sv && Number.isFinite(sf) && Number.isFinite(st) && st > sf + 4 && sf < n - 3 && st > 5 && !(sf < -50 && st < n * 0.25);
-          const vr = validSaved ? { from: sf, to: st } : { from: n - 130, to: n + 12 };
+          let vr;
+          if (centerOnSwitch) {
+            setAutoScale(true);
+            vr = centeredRange(n - 1, n);
+          } else {
+            const sf = sv ? n - sv.fromOff : NaN, st = sv ? n + sv.toOff : NaN;
+            const validSaved = sv && Number.isFinite(sf) && Number.isFinite(st) && st > sf + 4 && sf < n - 3 && st > 5 && !(sf < -50 && st < n * 0.25);
+            vr = validSaved ? { from: sf, to: st } : { from: n - 130, to: n + 12 };
+          }
           setSyncedRange(vr);
+          if (centerOnSwitch) requestAnimationFrame(() => setSyncedRange(vr));
           updateQuote(state.data[state.data.length - 1].close);
           $('loading').classList.remove('show');
           openWs(id);
@@ -4783,7 +4795,7 @@
           state.interval = tf;
           setTfButtons(tf);
           saveLayout();
-          load();
+          load(true);
           try { renderMtf(); } catch (e) { }
         };
         tfBox.appendChild(b);
@@ -6189,7 +6201,9 @@
           renderAll();
           setAutoScale(true);
           const idx = cut - 1;
-          main.timeScale().setVisibleLogicalRange(cur != null ? { from: idx - 120, to: idx + 25 } : { from: idx - 130, to: idx + 12 });
+          const vr = centeredRange(idx, cut);
+          setSyncedRange(vr);
+          requestAnimationFrame(() => setSyncedRange(vr));
           updateQuote(lastBar().close);
           if (phase === 'run') updateStats();
           $('loading').classList.remove('show');
