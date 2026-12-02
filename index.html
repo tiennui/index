@@ -1586,7 +1586,8 @@
       margin-top: 4px;
     }
 
-    #emaCfg {
+    #emaCfg,
+    #bbCfg {
       position: fixed;
       top: 48px;
       right: 12px;
@@ -1601,17 +1602,20 @@
       box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
     }
 
-    #emaCfg.open {
+    #emaCfg.open,
+    #bbCfg.open {
       display: block;
     }
 
-    #emaCfg h4 {
+    #emaCfg h4,
+    #bbCfg h4 {
       margin: 0 0 10px;
       font-size: 14px;
       font-weight: 600;
     }
 
-    #emaCfg .f {
+    #emaCfg .f,
+    #bbCfg .f {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1619,11 +1623,13 @@
       gap: 10px;
     }
 
-    #emaCfg .f label {
+    #emaCfg .f label,
+    #bbCfg .f label {
       color: var(--text);
     }
 
-    #emaCfg .f label i {
+    #emaCfg .f label i,
+    #bbCfg .f label i {
       font-style: normal;
       display: inline-block;
       width: 8px;
@@ -1632,7 +1638,9 @@
       margin-right: 6px;
     }
 
-    #emaCfg input {
+    #emaCfg input,
+    #bbCfg input,
+    #bbCfg select {
       width: 76px;
       background: var(--hover);
       color: var(--text);
@@ -1643,35 +1651,54 @@
       text-align: right;
     }
 
-    #emaCfg input[type=checkbox] {
+    #bbCfg select {
+      text-align: left;
+      cursor: pointer;
+    }
+
+    #bbCfg input[type=color] {
+      width: 34px;
+      height: 24px;
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    #emaCfg input[type=checkbox],
+    #bbCfg input[type=checkbox] {
       width: auto;
       margin: 0 8px 0 0;
       vertical-align: -2px;
       cursor: pointer;
     }
 
-    #emaCfg input:focus-visible {
+    #emaCfg input:focus-visible,
+    #bbCfg input:focus-visible,
+    #bbCfg select:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 1px;
     }
 
-    #emaCfg .sub {
+    #emaCfg .sub,
+    #bbCfg .sub {
       color: var(--muted);
       font-size: 11.5px;
       margin: 10px 0 4px;
     }
 
-    #emaCfg .acts {
+    #emaCfg .acts,
+    #bbCfg .acts {
       display: flex;
       justify-content: space-between;
       margin-top: 12px;
     }
 
-    #emaCfg .acts .btn {
+    #emaCfg .acts .btn,
+    #bbCfg .acts .btn {
       background: var(--hover);
     }
 
-    #emaCfg .err {
+    #emaCfg .err,
+    #bbCfg .err {
       color: var(--down);
       font-size: 12px;
       min-height: 16px;
@@ -3340,6 +3367,8 @@
       nến</button>
     <button class="btn" id="tgEma">EMA 20/50/200</button>
     <button class="btn" id="btnEma" aria-haspopup="dialog" title="Chỉnh giá trị (chu kỳ) hai đường EMA">⚙</button>
+    <button class="btn on" id="tgBb" title="Bật / tắt chỉ báo Bollinger Bands">BB 20, 2</button>
+    <button class="btn" id="btnBb" aria-haspopup="dialog" title="Cài đặt thông số Bollinger Bands">⚙</button>
     <button class="btn" id="tgVol">Vol</button>
     <button class="btn on" id="tgRsi">RSI</button>
     <button class="btn" id="btnCfg" aria-haspopup="dialog">⚙ Cài đặt RSI</button>
@@ -3399,6 +3428,21 @@
         aria-label="Chu kỳ EMA thứ ba"></div>
     <div class="err" id="eErr"></div>
     <div class="acts"><button class="btn" id="eReset">Mặc định</button><button class="btn on" id="eClose">Đóng</button>
+    </div>
+  </div>
+
+  <div id="bbCfg" role="dialog" aria-label="Cài đặt Bollinger Bands">
+    <h4>Cài đặt Bollinger Bands</h4>
+    <div class="f"><label for="bbLen">Chu kỳ (Length)</label><input id="bbLen" type="number" min="2" max="200" step="1"></div>
+    <div class="f"><label for="bbMult">Độ lệch chuẩn (StdDev)</label><input id="bbMult" type="number" min="0.1" max="10" step="0.1"></div>
+    <div class="f"><label for="bbType">Đường giữa</label><select id="bbType">
+        <option value="sma">SMA</option>
+        <option value="ema">EMA</option>
+      </select></div>
+    <div class="f"><label><input id="bbShowMid" type="checkbox" checked>Hiện đường giữa (Basis)</label><input id="bbMidCol" type="color" aria-label="Màu đường giữa"></div>
+    <div class="f"><label><input id="bbFill" type="checkbox" checked>Tô nền giữa 2 dải</label><input id="bbBandCol" type="color" aria-label="Màu dải trên và dưới"></div>
+    <div class="err" id="bbErr"></div>
+    <div class="acts"><button class="btn" id="bbReset">Mặc định</button><button class="btn on" id="bbClose">Đóng</button>
     </div>
   </div>
 
@@ -4023,6 +4067,7 @@
         interval: (savedLayout && TFS.includes(savedLayout.interval)) ? savedLayout.interval : '1d',
         data: [], ws: null, wsTimer: null,
         showEma: !!(savedLayout && savedLayout.showEma),
+        showBb: (savedLayout && typeof savedLayout.showBb === 'boolean') ? savedLayout.showBb : true,
         showVol: !!(savedLayout && savedLayout.showVol),
         ha: !!(savedLayout && savedLayout.ha),
         dark: !!(savedLayout && savedLayout.dark),
@@ -4127,6 +4172,19 @@
         if (Array.isArray(sv) && sv.length === emaSeries.length && sv.every(n => Number.isInteger(n) && n >= 1 && n <= 500)) emaSeries.forEach((e, i) => { e.n = sv[i]; });
         if (Array.isArray(sh) && sh.length === emaSeries.length) emaSeries.forEach((e, i) => { e.show = sh[i] !== false; });
       } catch (e) { }
+
+      /* Bollinger Bands (Dải trên / Đường giữa / Dải dưới + nền phủ trên canvas #draw) */
+      const BB_KEY = 'bbCfg_v1';
+      const BB_DEFAULT = { len: 20, mult: 2, type: 'sma', showMid: true, fill: true, bandCol: '#2196f3', midCol: '#ff6d00' };
+      let bbCfg = { ...BB_DEFAULT };
+      try {
+        const sv = JSON.parse(localStorage.getItem(BB_KEY) || 'null');
+        if (sv && typeof sv === 'object') bbCfg = { ...BB_DEFAULT, ...sv };
+      } catch (e) { }
+      const bbUpper = main.addLineSeries({ color: bbCfg.bandCol, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: state.showBb });
+      const bbBasis = main.addLineSeries({ color: bbCfg.midCol, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: !!(state.showBb && bbCfg.showMid) });
+      const bbLower = main.addLineSeries({ color: bbCfg.bandCol, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: state.showBb });
+      let bbCache = { up: [], mid: [], lo: [] };
 
       // Các vùng nền (vẽ bằng series baseline để luôn khớp trục thời gian và trục giá)
       const zoneSeries = [0, 1, 2, 3, 4].map(() => rsiChart.addBaselineSeries({
@@ -4392,6 +4450,38 @@
           e.s.setData(toSeries(t, v));
           e.s.applyOptions({ visible: !!(state.showEma && e.show) });
         });
+        // Bollinger Bands: đường giữa (SMA hoặc EMA) +/- mult * độ lệch chuẩn tổng thể (khớp TradingView)
+        const bbL = bbCfg.len, bbM = bbCfg.mult;
+        const bbUp = new Array(c.length).fill(null);
+        const bbMid = bbCfg.type === 'ema' ? ema(c, bbL) : new Array(c.length).fill(null);
+        const bbLo = new Array(c.length).fill(null);
+        if (c.length >= bbL) {
+          let sum = 0;
+          for (let i = 0; i < c.length; i++) {
+            sum += c[i];
+            if (i >= bbL) sum -= c[i - bbL];
+            if (i >= bbL - 1) {
+              const mean = sum / bbL;
+              if (bbCfg.type !== 'ema') bbMid[i] = mean;
+              let sq = 0;
+              for (let j = i - bbL + 1; j <= i; j++) { const df = c[j] - mean; sq += df * df; }
+              const sd = Math.sqrt(sq / bbL);
+              const basis = bbMid[i];
+              if (basis != null) {
+                bbUp[i] = basis + bbM * sd;
+                bbLo[i] = basis - bbM * sd;
+              }
+            }
+          }
+        }
+        bbCache = { up: bbUp, mid: bbMid, lo: bbLo };
+        bbUpper.setData(toSeries(t, bbUp));
+        bbBasis.setData(toSeries(t, bbMid));
+        bbLower.setData(toSeries(t, bbLo));
+        bbUpper.applyOptions({ color: bbCfg.bandCol, visible: !!state.showBb });
+        bbBasis.applyOptions({ color: bbCfg.midCol, visible: !!(state.showBb && bbCfg.showMid) });
+        bbLower.applyOptions({ color: bbCfg.bandCol, visible: !!state.showBb });
+        try { touch(); } catch (e) { }
         cache = { R, E, W };
         renderFngSeries();
         const fngCtx = getFngContext();
@@ -4764,7 +4854,7 @@
       $('btnEma').onclick = e => {
         const open = emaCfg.classList.toggle('open');
         e.currentTarget.classList.toggle('on', open);
-        if (open) { $('cClose').click(); $('ccClose').click(); $('fngClose').click(); fillEmaCfg(); $('eErr').textContent = ''; }
+        if (open) { $('cClose').click(); $('ccClose').click(); $('fngClose').click(); $('bbClose').click(); fillEmaCfg(); $('eErr').textContent = ''; }
       };
       $('eClose').onclick = () => { emaCfg.classList.remove('open'); $('btnEma').classList.remove('on'); };
       $('eReset').onclick = () => {
@@ -4772,6 +4862,60 @@
         applyEmaCfg();
       };
       refreshEmaLabel();
+
+      /* ---------- Chỉ báo Bollinger Bands ---------- */
+      const bbDlg = $('bbCfg');
+      const saveBbCfg = () => { try { localStorage.setItem(BB_KEY, JSON.stringify(bbCfg)); } catch (e) { } };
+      const refreshBbLabel = () => { $('tgBb').textContent = `BB ${bbCfg.len}, ${bbCfg.mult}`; };
+      const fillBbCfg = () => {
+        $('bbLen').value = bbCfg.len;
+        $('bbMult').value = bbCfg.mult;
+        $('bbType').value = bbCfg.type === 'ema' ? 'ema' : 'sma';
+        $('bbShowMid').checked = bbCfg.showMid !== false;
+        $('bbFill').checked = bbCfg.fill !== false;
+        $('bbBandCol').value = /^#[0-9a-f]{6}$/i.test(bbCfg.bandCol) ? bbCfg.bandCol : BB_DEFAULT.bandCol;
+        $('bbMidCol').value = /^#[0-9a-f]{6}$/i.test(bbCfg.midCol) ? bbCfg.midCol : BB_DEFAULT.midCol;
+        $('bbErr').textContent = '';
+      };
+      function applyBbCfg() {
+        const len = parseInt($('bbLen').value, 10);
+        const mult = parseFloat($('bbMult').value);
+        if (!Number.isInteger(len) || len < 2 || len > 200) { $('bbErr').textContent = 'Chu kỳ phải là số nguyên từ 2 đến 200.'; return; }
+        if (!Number.isFinite(mult) || mult < 0.1 || mult > 10) { $('bbErr').textContent = 'Độ lệch chuẩn phải từ 0.1 đến 10.'; return; }
+        $('bbErr').textContent = '';
+        bbCfg = {
+          len,
+          mult: Math.round(mult * 100) / 100,
+          type: $('bbType').value === 'ema' ? 'ema' : 'sma',
+          showMid: $('bbShowMid').checked,
+          fill: $('bbFill').checked,
+          bandCol: $('bbBandCol').value,
+          midCol: $('bbMidCol').value
+        };
+        if (!state.showBb) { state.showBb = true; $('tgBb').classList.add('on'); saveLayout(); }
+        saveBbCfg();
+        refreshBbLabel();
+        renderIndicators();
+      }
+      ['bbLen', 'bbMult', 'bbBandCol', 'bbMidCol'].forEach(id => $(id).addEventListener('input', applyBbCfg));
+      ['bbType', 'bbShowMid', 'bbFill'].forEach(id => $(id).addEventListener('change', applyBbCfg));
+      $('tgBb').onclick = e => {
+        state.showBb = !state.showBb;
+        e.currentTarget.classList.toggle('on', state.showBb);
+        bbUpper.applyOptions({ visible: state.showBb });
+        bbBasis.applyOptions({ visible: !!(state.showBb && bbCfg.showMid) });
+        bbLower.applyOptions({ visible: state.showBb });
+        saveLayout();
+        try { touch(); } catch (_) { }
+      };
+      $('btnBb').onclick = e => {
+        const open = bbDlg.classList.toggle('open');
+        e.currentTarget.classList.toggle('on', open);
+        if (open) { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('fngClose').click(); fillBbCfg(); }
+      };
+      $('bbClose').onclick = () => { bbDlg.classList.remove('open'); $('btnBb').classList.remove('on'); };
+      $('bbReset').onclick = () => { bbCfg = { ...BB_DEFAULT }; fillBbCfg(); applyBbCfg(); };
+      refreshBbLabel();
 
       /* ---------- Chỉnh màu nến ---------- */
       const candleDlg = $('candleCfg');
@@ -4830,7 +4974,7 @@
         const open = forceOpen === true ? true : !candleDlg.classList.contains('open');
         candleDlg.classList.toggle('open', open);
         $('btnCandle').classList.toggle('on', open);
-        if (open) { $('cClose').click(); $('eClose').click(); $('fngClose').click(); fillCandleCfg(); }
+        if (open) { $('cClose').click(); $('eClose').click(); $('fngClose').click(); $('bbClose').click(); fillCandleCfg(); }
       }
       $('btnCandle').onclick = () => openCandleDlg();
       $('ccClose').onclick = () => { candleDlg.classList.remove('open'); $('btnCandle').classList.remove('on'); };
@@ -5173,7 +5317,7 @@
       $('btnFng').onclick = e => {
         const open = fngPop.classList.toggle('open');
         e.currentTarget.classList.toggle('on', open);
-        if (open) { $('cClose').click(); $('eClose').click(); $('ccClose').click(); renderFngUI(); fetchFng(false); }
+        if (open) { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('bbClose').click(); renderFngUI(); fetchFng(false); }
       };
       $('fngClose').onclick = () => { fngPop.classList.remove('open'); $('btnFng').classList.remove('on'); };
       $('fngRefresh').onclick = () => fetchFng(true);
@@ -5781,7 +5925,7 @@
       $('btnMtf').onclick = e => {
         const open = mtfDlg.classList.toggle('open');
         e.currentTarget.classList.toggle('on', open);
-        if (open) { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('fngClose').click(); renderMtf(true); fetchMtf(false); }
+        if (open) { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('fngClose').click(); $('bbClose').click(); renderMtf(true); fetchMtf(false); }
       };
       $('mtfClose').onclick = () => { mtfDlg.classList.remove('open'); $('btnMtf').classList.remove('on'); };
       $('mtfRefresh').onclick = () => fetchMtf(true);
@@ -5843,11 +5987,11 @@
       $('btnCfg').onclick = e => {
         const open = cfg.classList.toggle('open');
         e.currentTarget.classList.toggle('on', open);
-        if (open) { $('eClose').click(); $('ccClose').click(); $('fngClose').click(); fillCfg(); }
+        if (open) { $('eClose').click(); $('ccClose').click(); $('fngClose').click(); $('bbClose').click(); fillCfg(); }
       };
       $('cClose').onclick = () => { cfg.classList.remove('open'); $('btnCfg').classList.remove('on'); };
       $('cReset').onclick = () => { state.rsi = { ...RSI_DEFAULT }; fillCfg(); applyCfg(); };
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('fngClose').click(); $('mtfClose').click(); } });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('fngClose').click(); $('bbClose').click(); $('mtfClose').click(); } });
 
       /* ---------- Chế độ Log ---------- */
       function applyLogMode() {
@@ -6889,7 +7033,37 @@
         cx.clearRect(0, 0, w, h);
         cx.save(); cx.beginPath(); cx.rect(0, 0, w, h); cx.clip();
         retryDraw = false;
-        if (p.key === 'main') drawMab();
+        if (p.key === 'main') {
+          if (state.showBb && bbCfg.fill && bbCache.up.length === dd.length && dd.length > 1) {
+            const vr = ts.getVisibleLogicalRange();
+            if (vr) {
+              const i0 = Math.max(0, Math.floor(vr.from) - 1);
+              const i1 = Math.min(dd.length - 1, Math.ceil(vr.to) + 1);
+              const ups = [], los = [];
+              for (let i = i0; i <= i1; i++) {
+                const u = bbCache.up[i], l = bbCache.lo[i];
+                if (u == null || l == null) continue;
+                const x = ts.logicalToCoordinate(i);
+                const yu = candles.priceToCoordinate(u), yl = candles.priceToCoordinate(l);
+                if (x == null || yu == null || yl == null) continue;
+                ups.push([x, yu]);
+                los.push([x, yl]);
+              }
+              if (ups.length > 1) {
+                cx.save();
+                cx.fillStyle = hexA(/^#[0-9a-f]{6}$/i.test(bbCfg.bandCol) ? bbCfg.bandCol : '#2196f3', state.dark ? 0.11 : 0.08);
+                cx.beginPath();
+                cx.moveTo(ups[0][0], ups[0][1]);
+                for (let k = 1; k < ups.length; k++) cx.lineTo(ups[k][0], ups[k][1]);
+                for (let k = los.length - 1; k >= 0; k--) cx.lineTo(los[k][0], los[k][1]);
+                cx.closePath();
+                cx.fill();
+                cx.restore();
+              }
+            }
+          }
+          drawMab();
+        }
         if (!hideDrawings) {
           drawings.forEach(d => { if (paneOf(d) === p.key) drawShape(d, d.id === selId); });
           if (measure && paneOf(measure) === p.key) drawShape(measure, false);
@@ -8271,6 +8445,7 @@
             interval: state.interval,
             ha: !!state.ha,
             showEma: !!state.showEma,
+            showBb: !!state.showBb,
             showVol: !!state.showVol,
             rsiOpen: !rsiPane.classList.contains('collapsed'),
             rsiH: rsiPane.style.height || '',
@@ -8317,6 +8492,7 @@
         $('tgTheme').textContent = state.dark ? 'Giao diện sáng' : 'Giao diện tối';
         $('tgHA').classList.toggle('on', state.ha);
         $('tgEma').classList.toggle('on', state.showEma);
+        $('tgBb').classList.toggle('on', state.showBb);
         $('tgVol').classList.toggle('on', state.showVol);
 
         const rsiOpen = savedLayout && typeof savedLayout.rsiOpen === 'boolean' ? savedLayout.rsiOpen : true;
