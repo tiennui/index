@@ -4619,12 +4619,39 @@
         }
         throw lastErr;
       }
-      /* Binance không có khung 2d và 2w -> ghép từ nến 1d / 1w.
-         2d: mỗi 2 ngày UTC, mốc từ 01/01/1970. 2w: mỗi 2 tuần, mốc là thứ Hai 05/01/1970 (khớp nến tuần của Binance mở cửa thứ Hai). */
-      const DERIVED = { '2d': { src: '1d', step: 172800, anchor: 0 }, '2w': { src: '1w', step: 1209600, anchor: 345600 } };
+      /* Quy tắc gộp nến khớp TradingView:
+         - 1h..1d: chia theo mốc 00:00 UTC (Binance khớp sẵn TradingView)
+         - 2d & 3d: gộp từ 1d, reset mỗi đầu năm 01/01 00:00 UTC (khớp TradingView mọi năm)
+         - 1w: mở cửa Thứ Hai 00:00 UTC (Binance khớp sẵn TradingView)
+         - 2w: gộp từ 1w, reset tại Thứ Hai đầu tiên mỗi năm (>= 01/01) */
+      const DERIVED = {
+        '2d': { src: '1d', step: 172800, mode: 'yearDay' },
+        '3d': { src: '1d', step: 259200, mode: 'yearDay' },
+        '2w': { src: '1w', step: 1209600, mode: 'yearWeek' }
+      };
+      const TV_BUCKETS = {
+        ...DERIVED,
+        '1w': { step: 604800, anchor: 345600 },
+        '12h': { step: 43200, anchor: 0 }
+      };
+      function tvFirstMondayUtc(year) {
+        const jan1 = Date.UTC(year, 0, 1) / 1000;
+        const dow = (new Date(jan1 * 1000).getUTCDay() + 6) % 7; // Mon=0..Sun=6
+        return dow === 0 ? jan1 : jan1 + (7 - dow) * 86400;
+      }
       const isDerived = tf => !!DERIVED[tf];
       const apiInterval = tf => DERIVED[tf] ? DERIVED[tf].src : tf;
-      const bucketTf = (tf, t) => { const d = DERIVED[tf]; return Math.floor((t - TZ - d.anchor) / d.step) * d.step + d.anchor + TZ; };
+      function bucketTf(tf, t) {
+        const cfg = TV_BUCKETS[tf];
+        const tUtc = t - TZ;
+        let anc = cfg.anchor || 0;
+        if (cfg.mode === 'yearDay') {
+          anc = Date.UTC(new Date(tUtc * 1000).getUTCFullYear(), 0, 1) / 1000;
+        } else if (cfg.mode === 'yearWeek') {
+          anc = tvFirstMondayUtc(new Date(tUtc * 1000).getUTCFullYear());
+        }
+        return anc + Math.floor((tUtc - anc) / cfg.step) * cfg.step + TZ;
+      }
       function aggregateTf(bars, tf) {
         const out = [];
         for (const b of bars) {
@@ -5026,12 +5053,22 @@
       /* ---------- Đếm ngược đóng nến (dưới nhãn giá) ---------- */
       const SECS = { '1h': 3600, '2h': 7200, '4h': 14400, '6h': 21600, '8h': 28800, '12h': 43200, '1d': 86400, '2d': 172800, '3d': 259200, '1w': 604800, '2w': 1209600 };
       const timerEl = $('timer');
-      function closeTime(openSec) {
-        if (state.interval === '1M') {
+      function closeTime(openSec, tf = state.interval) {
+        if (tf === '1M') {
           const d = new Date((openSec - TZ) * 1000);
           return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) / 1000 + TZ;
         }
-        return openSec + SECS[state.interval];
+        const cfg = TV_BUCKETS[tf];
+        const end = openSec + SECS[tf];
+        if (cfg && cfg.mode === 'yearDay') {
+          const y = new Date((openSec - TZ) * 1000).getUTCFullYear();
+          return Math.min(end, Date.UTC(y + 1, 0, 1) / 1000 + TZ);
+        }
+        if (cfg && cfg.mode === 'yearWeek') {
+          const y = new Date((openSec - TZ) * 1000).getUTCFullYear();
+          return Math.min(end, tvFirstMondayUtc(y + 1) + TZ);
+        }
+        return end;
       }
       const pad2 = n => String(n).padStart(2, '0');
       function tickTimer() {
@@ -5349,13 +5386,6 @@
         { tf: '4h', lbl: '4H', role: 'Entry' }
       ];
       const MTF_TFS_KEY = 'mtfTfs_v1';
-      // Mốc gộp nến khớp tuyệt đối với Binance (2d:0, 3d:86400, 1w:345600, 12h:0)
-      const MTF_AGG = {
-        '2d': { step: 172800, anchor: 0 },
-        '3d': { step: 259200, anchor: 86400 },
-        '1w': { step: 604800, anchor: 345600 },
-        '12h': { step: 43200, anchor: 0 }
-      };
       let mtfEnabled = new Set(MTF_TFS.map(x => x.tf));
       try {
         const sv = JSON.parse(localStorage.getItem(MTF_TFS_KEY) || 'null');
@@ -5561,12 +5591,11 @@
       }
 
       function aggregateBars(srcSlice, tf) {
-        const cfg = MTF_AGG[tf];
-        if (!cfg) return srcSlice;
+        if (!TV_BUCKETS[tf]) return srcSlice;
         const out = [];
         for (let i = 0; i < srcSlice.length; i++) {
           const b = srcSlice[i];
-          const k = Math.floor((b.time - TZ - cfg.anchor) / cfg.step) * cfg.step + cfg.anchor + TZ;
+          const k = bucketTf(tf, b.time);
           const last = out[out.length - 1];
           if (last && last.time === k) {
             if (b.high > last.high) last.high = b.high;
@@ -5595,8 +5624,7 @@
 
         let idx = bars.length - 1;
         if (mtfState.closedOnly) {
-          const tfStep = SECS[meta.tf] || 86400;
-          const lastCloseUtc = (bars[bars.length - 1].time - TZ) + tfStep;
+          const lastCloseUtc = closeTime(bars[bars.length - 1].time, meta.tf) - TZ;
           const isClosedAtAnchor = anchor && !anchor.isLive && lastCloseUtc <= anchor.closeUtc;
           if (!isClosedAtAnchor) idx = bars.length - 2;
         }
