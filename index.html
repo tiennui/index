@@ -903,18 +903,7 @@
       display: none;
     }
 
-    #fngPane {
-      height: 17%;
-      max-height: 55%;
-      flex: none;
-    }
-
-    #fngPane.collapsed {
-      display: none;
-    }
-
-    #splitter,
-    #fngSplitter {
+    #splitter {
       height: 7px;
       flex: none;
       cursor: row-resize;
@@ -924,8 +913,7 @@
       z-index: 20;
     }
 
-    #splitter::after,
-    #fngSplitter::after {
+    #splitter::after {
       content: "";
       position: absolute;
       left: 50%;
@@ -939,208 +927,18 @@
     }
 
     #splitter:hover,
-    #splitter.drag,
-    #fngSplitter:hover,
-    #fngSplitter.drag {
+    #splitter.drag {
       background: var(--accent);
     }
 
     #splitter:hover::after,
-    #splitter.drag::after,
-    #fngSplitter:hover::after,
-    #fngSplitter.drag::after {
+    #splitter.drag::after {
       background: #fff;
       opacity: .9;
     }
 
-    #splitter.hidden,
-    #fngSplitter.hidden {
+    #splitter.hidden {
       display: none;
-    }
-
-    .fng-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-    }
-
-    .fng-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--muted);
-      flex: none;
-    }
-
-    #fngPop {
-      position: fixed;
-      top: 48px;
-      right: 12px;
-      z-index: 52;
-      display: none;
-      width: 292px;
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px 14px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
-      user-select: none;
-    }
-
-    #fngPop.open {
-      display: block;
-    }
-
-    #fngPop .fp-hd {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    #fngPop .fp-hd h4 {
-      margin: 0;
-      font-size: 13.5px;
-      font-weight: 700;
-    }
-
-    #fngPop .fp-acts {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-    }
-
-    #fngPop .fp-ib {
-      width: 24px;
-      height: 24px;
-      border: 0;
-      border-radius: 4px;
-      background: none;
-      color: var(--muted);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      line-height: 1;
-    }
-
-    #fngPop .fp-ib:hover {
-      background: var(--hover);
-      color: var(--text);
-    }
-
-    #fngPop .fp-gauge {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 2px 0 10px;
-    }
-
-    #fngPop .fp-gauge svg {
-      width: 220px;
-      height: 122px;
-      overflow: visible;
-    }
-
-    #fngNeedle {
-      transform-origin: 110px 108px;
-      transition: transform .45s cubic-bezier(.22, 1, .36, 1);
-    }
-
-    #fngPop .fp-score {
-      margin-top: -8px;
-      font-size: 28px;
-      font-weight: 800;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-    }
-
-    #fngPop .fp-cls {
-      margin-top: 4px;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-
-    #fngPop .fp-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    #fngPop .fp-card {
-      background: var(--hover);
-      border-radius: 6px;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    #fngPop .fp-card small {
-      font-size: 10.5px;
-      color: var(--muted);
-    }
-
-    #fngPop .fp-card .fp-cv {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 4px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    #fngPop .fp-card b {
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    #fngPop .fp-card span {
-      font-size: 10.5px;
-      font-weight: 600;
-    }
-
-    #fngPop .fp-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--line);
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    #fngPop .fp-err {
-      color: var(--down);
-      font-size: 11px;
-      text-align: center;
-      margin-bottom: 6px;
-      display: none;
-    }
-
-    #lgFng {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    #lgFng .fng-tag {
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
     }
 
     /* Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D */
@@ -1587,7 +1385,8 @@
     }
 
     #emaCfg,
-    #bbCfg {
+    #bbCfg,
+    #sbandCfg {
       position: fixed;
       top: 48px;
       right: 12px;
@@ -1602,20 +1401,30 @@
       box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
     }
 
+    #sbandCfg {
+      width: 288px;
+    }
+
     #emaCfg.open,
-    #bbCfg.open {
+    #bbCfg.open,
+    #sbandCfg.open {
       display: block;
     }
 
     #emaCfg h4,
-    #bbCfg h4 {
+    #bbCfg h4,
+    #sbandCfg h4 {
       margin: 0 0 10px;
       font-size: 14px;
       font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     #emaCfg .f,
-    #bbCfg .f {
+    #bbCfg .f,
+    #sbandCfg .f {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1624,12 +1433,14 @@
     }
 
     #emaCfg .f label,
-    #bbCfg .f label {
+    #bbCfg .f label,
+    #sbandCfg .f label {
       color: var(--text);
     }
 
     #emaCfg .f label i,
-    #bbCfg .f label i {
+    #bbCfg .f label i,
+    #sbandCfg .f label i {
       font-style: normal;
       display: inline-block;
       width: 8px;
@@ -1640,7 +1451,8 @@
 
     #emaCfg input,
     #bbCfg input,
-    #bbCfg select {
+    #bbCfg select,
+    #sbandCfg input {
       width: 76px;
       background: var(--hover);
       color: var(--text);
@@ -1656,7 +1468,8 @@
       cursor: pointer;
     }
 
-    #bbCfg input[type=color] {
+    #bbCfg input[type=color],
+    #sbandCfg input[type=color] {
       width: 34px;
       height: 24px;
       padding: 2px;
@@ -1664,7 +1477,8 @@
     }
 
     #emaCfg input[type=checkbox],
-    #bbCfg input[type=checkbox] {
+    #bbCfg input[type=checkbox],
+    #sbandCfg input[type=checkbox] {
       width: auto;
       margin: 0 8px 0 0;
       vertical-align: -2px;
@@ -1673,36 +1487,71 @@
 
     #emaCfg input:focus-visible,
     #bbCfg input:focus-visible,
-    #bbCfg select:focus-visible {
+    #bbCfg select:focus-visible,
+    #sbandCfg input:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 1px;
     }
 
     #emaCfg .sub,
-    #bbCfg .sub {
+    #bbCfg .sub,
+    #sbandCfg .sub {
       color: var(--muted);
       font-size: 11.5px;
       margin: 10px 0 4px;
     }
 
     #emaCfg .acts,
-    #bbCfg .acts {
+    #bbCfg .acts,
+    #sbandCfg .acts {
       display: flex;
       justify-content: space-between;
+      gap: 6px;
       margin-top: 12px;
     }
 
     #emaCfg .acts .btn,
-    #bbCfg .acts .btn {
+    #bbCfg .acts .btn,
+    #sbandCfg .acts .btn {
       background: var(--hover);
     }
 
     #emaCfg .err,
-    #bbCfg .err {
+    #bbCfg .err,
+    #sbandCfg .err {
       color: var(--down);
       font-size: 12px;
       min-height: 16px;
       margin-top: 4px;
+    }
+
+    #sbandCfg .sb-info {
+      background: var(--hover);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      margin-top: 6px;
+    }
+
+    #sbandCfg .sb-info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #lgSb {
+      display: none;
+      gap: 10px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+    }
+
+    #lgSb.show {
+      display: flex;
     }
 
     #candleCfg {
@@ -3147,13 +2996,39 @@
       color: #ffffff;
     }
 
+    .hline-labels {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hline-lbl {
+      position: absolute;
+      right: 0;
+      width: 100%;
+      border-radius: 2px 0 0 2px;
+      padding: 3px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 14px;
+      letter-spacing: -0.2px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(-50%);
+    }
+
     .chart {
       position: absolute;
       inset: 0;
     }
 
-    #vsync,
-    #vsync2 {
+    #vsync {
       position: absolute;
       left: 0;
       top: 0;
@@ -3369,15 +3244,13 @@
     <button class="btn" id="btnEma" aria-haspopup="dialog" title="Chỉnh giá trị (chu kỳ) hai đường EMA">⚙</button>
     <button class="btn on" id="tgBb" title="Bật / tắt chỉ báo Bollinger Bands">BB 20, 2</button>
     <button class="btn" id="btnBb" aria-haspopup="dialog" title="Cài đặt thông số Bollinger Bands">⚙</button>
+    <button class="btn on" id="tgSb"
+      title="Chỉ báo chu kỳ dài hạn CryptoCon Simple Bands (Cycle Top / Midline / Cycle Bottom theo Realized Price BTC)">Simple
+      Bands</button>
+    <button class="btn" id="btnSb" aria-haspopup="dialog" title="Cài đặt & xem giá trị Simple Bands">⚙</button>
     <button class="btn" id="tgVol">Vol</button>
     <button class="btn on" id="tgRsi">RSI</button>
     <button class="btn" id="btnCfg" aria-haspopup="dialog">⚙ Cài đặt RSI</button>
-    <button class="btn on" id="tgFng"
-      title="Bật / tắt khung biểu đồ lịch sử Chỉ số Tham lam & Sợ hãi (Crypto Fear & Greed Index)">Tham lam &amp; Sợ
-      hãi</button>
-    <button class="btn fng-pill" id="btnFng" aria-haspopup="dialog"
-      title="Xem đồng hồ và thống kê Chỉ số Tham lam & Sợ hãi"><i class="fng-dot" id="fngDot"></i><span
-        id="fngVal">–</span></button>
     <button class="btn mtf-pill" id="btnMtf" aria-haspopup="dialog"
       title="Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D / 12H / 4H theo RSI + 2 đường TB">📊 Đa khung <span
         class="mtf-badge" id="mtfTopBadge">–</span></button>
@@ -3446,6 +3319,24 @@
     </div>
   </div>
 
+  <div id="sbandCfg" role="dialog" aria-label="Cài đặt Simple Bands">
+    <h4>Simple Bands (On-chain BTC) <button class="btn" id="sbRefresh" type="button"
+        title="Tải lại Realized Price mới nhất" style="padding:2px 7px;font-size:12px">↻</button></h4>
+    <div class="f"><label><input id="sbShowTop" type="checkbox" checked>Cycle Top (Đỉnh chu kỳ)</label><input
+        id="sbTopCol" type="color" aria-label="Màu Cycle Top"></div>
+    <div class="f"><label><input id="sbShowMid" type="checkbox" checked>Midline (Đường giữa)</label><input
+        id="sbMidCol" type="color" aria-label="Màu Midline"></div>
+    <div class="f"><label><input id="sbShowBot" type="checkbox" checked>Cycle Bottom (Đáy chu kỳ)</label><input
+        id="sbBotCol" type="color" aria-label="Màu Cycle Bottom"></div>
+    <div class="f"><label><input id="sbShowRp" type="checkbox">Realized Price (Giá vốn)</label><input id="sbRpCol"
+        type="color" aria-label="Màu Realized Price"></div>
+    <div class="f"><label><input id="sbAutoFit" type="checkbox" checked>Co giãn trục giá theo Bands (≥ 1D)</label></div>
+    <div class="sb-info" id="sbInfo">Đang tải dữ liệu Realized Price…</div>
+    <div class="err" id="sbErr"></div>
+    <div class="acts"><button class="btn" id="sbReset">Mặc định</button><button class="btn on"
+        id="sbClose">Đóng</button></div>
+  </div>
+
   <div id="candleCfg" role="dialog" aria-label="Cài đặt màu nến">
     <h4>Chỉnh màu nến</h4>
     <div class="presets" id="ccPresets">
@@ -3495,42 +3386,6 @@
     <div class="f"><label for="cXlo">Vùng quá bán</label><input id="cXlo" type="number" min="0" max="97" step="1"></div>
     <div class="err" id="cErr"></div>
     <div class="acts"><button class="btn" id="cReset">Mặc định</button><button class="btn on" id="cClose">Đóng</button>
-    </div>
-  </div>
-
-  <div id="fngPop" role="dialog" aria-label="Chỉ số Tham lam & Sợ hãi">
-    <div class="fp-hd">
-      <h4>Chỉ số Tham lam &amp; Sợ hãi</h4>
-      <div class="fp-acts">
-        <button class="fp-ib" id="fngRefresh" type="button" title="Tải lại dữ liệu mới nhất"
-          aria-label="Tải lại">↻</button>
-        <button class="fp-ib" id="fngClose" type="button" title="Đóng" aria-label="Đóng">✕</button>
-      </div>
-    </div>
-    <div class="fp-err" id="fngErr"></div>
-    <div class="fp-gauge">
-      <svg viewBox="0 0 220 122" aria-hidden="true">
-        <path d="M 28 108 A 82 82 0 0 1 50.2 51.9" fill="none" stroke="#ea3943" stroke-width="14" stroke-linecap="butt" />
-        <path d="M 52.9 49.1 A 82 82 0 0 1 94.6 27.5" fill="none" stroke="#f58220" stroke-width="14" stroke-linecap="butt" />
-        <path d="M 98.4 26.8 A 82 82 0 0 1 121.6 26.8" fill="none" stroke="#f3ba2f" stroke-width="14" stroke-linecap="butt" />
-        <path d="M 125.4 27.5 A 82 82 0 0 1 167.1 49.1" fill="none" stroke="#8cc63f" stroke-width="14" stroke-linecap="butt" />
-        <path d="M 169.8 51.9 A 82 82 0 0 1 192 108" fill="none" stroke="#089981" stroke-width="14" stroke-linecap="butt" />
-        <g id="fngNeedle" style="transform:rotate(0deg)">
-          <polygon points="107,108 113,108 110,36" fill="currentColor" opacity="0.9" />
-          <circle cx="110" cy="108" r="6" fill="currentColor" />
-          <circle cx="110" cy="108" r="2.5" fill="var(--panel)" />
-        </g>
-        <text x="18" y="120" font-size="9.5" fill="var(--muted)" text-anchor="middle">0</text>
-        <text x="110" y="14" font-size="9.5" fill="var(--muted)" text-anchor="middle">50</text>
-        <text x="202" y="120" font-size="9.5" fill="var(--muted)" text-anchor="middle">100</text>
-      </svg>
-      <div class="fp-score" id="fngScore">–</div>
-      <div class="fp-cls" id="fngCls">Đang tải…</div>
-    </div>
-    <div class="fp-grid" id="fngHist"></div>
-    <div class="fp-foot">
-      <span id="fngNext">Nguồn: Alternative.me</span>
-      <button class="btn" id="fngTogglePane" type="button" style="padding:3px 8px;font-size:11.5px">Ẩn biểu đồ</button>
     </div>
   </div>
 
@@ -3785,6 +3640,7 @@
               </svg></button></div>
           <div class="row" id="lgVol"></div>
           <div class="row" id="lgEma"></div>
+          <div class="row" id="lgSb"></div>
           <div class="quote">
             <div class="sell"><span id="qSell">–</span><small>BÁN</small></div>
             <div class="buy"><span id="qBuy">–</span><small>MUA</small></div>
@@ -3795,6 +3651,7 @@
         <div id="rpCurtain"><span class="rpc-tag" id="rpCurtainTag"></span></div>
         <div id="timer"></div>
         <div id="hoverPrice"></div>
+        <div id="hlines" class="hline-labels"></div>
         <canvas id="draw"></canvas>
         <div id="dHint"></div>
         <div id="scaleBtns" role="group" aria-label="Chế độ trục giá">
@@ -3810,18 +3667,10 @@
           <div class="row" id="lgRsi"></div>
         </div>
         <div class="chart" id="rsi"></div>
+        <div id="hlinesRsi" class="hline-labels"></div>
         <canvas id="drawRsi"></canvas>
       </div>
-      <div id="fngSplitter" role="separator" aria-orientation="horizontal"
-        title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
-      <div class="pane" id="fngPane">
-        <div class="legend">
-          <div class="row" id="lgFng"></div>
-        </div>
-        <div class="chart" id="fng"></div>
-      </div>
       <div id="vsync"></div>
-      <div id="vsync2"></div>
       <div id="tlabel"></div>
       <div id="clock" role="button" tabindex="0"><b id="clkNow">--:--:-- UTC+7</b><span id="clkLeft"></span></div>
       <div id="favBar" role="toolbar" aria-label="Công cụ vẽ yêu thích">
@@ -4068,6 +3917,7 @@
         data: [], ws: null, wsTimer: null,
         showEma: !!(savedLayout && savedLayout.showEma),
         showBb: (savedLayout && typeof savedLayout.showBb === 'boolean') ? savedLayout.showBb : true,
+        showSb: (savedLayout && typeof savedLayout.showSb === 'boolean') ? savedLayout.showSb : true,
         showVol: !!(savedLayout && savedLayout.showVol),
         ha: !!(savedLayout && savedLayout.ha),
         dark: !!(savedLayout && savedLayout.dark),
@@ -4123,7 +3973,6 @@
       main.applyOptions({ timeScale: { visible: false }, crosshair: { horzLine: { labelVisible: false } } });
       const rsiChart = LightweightCharts.createChart($('rsi'), chartOptions());
       rsiChart.applyOptions({ timeScale: { visible: false } });
-      const fngChart = LightweightCharts.createChart($('fng'), chartOptions());
 
       const p0 = palette();
       /* Nến: mặc định trắng đen (tự đảo theo nền sáng/tối), hỗ trợ tùy chỉnh màu và lưu localStorage */
@@ -4186,6 +4035,21 @@
       const bbLower = main.addLineSeries({ color: bbCfg.bandCol, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: state.showBb });
       let bbCache = { up: [], mid: [], lo: [] };
 
+      /* Simple Bands (CryptoCon): 3 dải Cycle Top / Midline / Cycle Bottom theo Realized Price on-chain BTC */
+      const SB_KEY = 'sbCfg_v1', SB_CACHE_KEY = 'sbRpCache_v1', SB_GENESIS = 1230940800; // 2009-01-03 00:00 UTC
+      const SB_DEFAULT = { showTop: true, showMid: true, showBot: true, showRp: false, autoFit: true, topCol: '#f23645', midCol: '#8a8d96', botCol: '#089981', rpCol: '#ff9800' };
+      let sbCfg = { ...SB_DEFAULT };
+      try {
+        const sv = JSON.parse(localStorage.getItem(SB_KEY) || 'null');
+        if (sv && typeof sv === 'object') sbCfg = { ...SB_DEFAULT, ...sv };
+      } catch (e) { }
+      const sbAutoscale = orig => (sbCfg.autoFit && (!SECS[state.interval] || SECS[state.interval] >= 86400)) ? orig() : null;
+      const sbTopSeries = main.addLineSeries({ color: sbCfg.topCol, lineWidth: 2, priceLineVisible: false, lastValueVisible: true, title: 'Cycle Top', visible: false, autoscaleInfoProvider: sbAutoscale });
+      const sbMidSeries = main.addLineSeries({ color: sbCfg.midCol, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, title: 'Midline', visible: false, autoscaleInfoProvider: sbAutoscale });
+      const sbBotSeries = main.addLineSeries({ color: sbCfg.botCol, lineWidth: 2, priceLineVisible: false, lastValueVisible: true, title: 'Cycle Bottom', visible: false, autoscaleInfoProvider: sbAutoscale });
+      const sbRpSeries = main.addLineSeries({ color: sbCfg.rpCol, lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, priceLineVisible: false, lastValueVisible: true, title: 'Realized Price', visible: false, autoscaleInfoProvider: sbAutoscale });
+      const sbState = { items: [], fetchedAt: 0, loading: false, err: '', vals: { top: [], mid: [], bot: [], rp: [] } };
+
       // Các vùng nền (vẽ bằng series baseline để luôn khớp trục thời gian và trục giá)
       const zoneSeries = [0, 1, 2, 3, 4].map(() => rsiChart.addBaselineSeries({
         baseValue: { type: 'price', price: 0 },
@@ -4211,62 +4075,15 @@
       setLevels();
       rsiChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.04, bottom: 0.04 } });
 
-      /* ---------- Biểu đồ Chỉ số Tham lam & Sợ hãi (Fear & Greed Index) ---------- */
-      const fngZoneLow = fngChart.addBaselineSeries({
-        baseValue: { type: 'price', price: 0 },
-        topLineColor: 'transparent', bottomLineColor: 'transparent', lineWidth: 1,
-        topFillColor1: 'rgba(234,57,67,0.11)', topFillColor2: 'rgba(234,57,67,0.11)',
-        bottomFillColor1: 'rgba(234,57,67,0.11)', bottomFillColor2: 'rgba(234,57,67,0.11)',
-        priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
-        autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } })
-      });
-      const fngZoneHigh = fngChart.addBaselineSeries({
-        baseValue: { type: 'price', price: 75 },
-        topLineColor: 'transparent', bottomLineColor: 'transparent', lineWidth: 1,
-        topFillColor1: 'rgba(8,153,129,0.11)', topFillColor2: 'rgba(8,153,129,0.11)',
-        bottomFillColor1: 'rgba(8,153,129,0.11)', bottomFillColor2: 'rgba(8,153,129,0.11)',
-        priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
-        autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } })
-      });
-      const fngLine = fngChart.addLineSeries({
-        color: '#f3ba2f', lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
-        priceFormat: { type: 'price', precision: 0, minMove: 1 },
-        autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } })
-      });
-      let fngLevelLines = [];
-      function setFngLevels() {
-        fngLevelLines.forEach(l => fngLine.removePriceLine(l));
-        const midCol = state.dark ? 'rgba(255,255,255,0.28)' : 'rgba(120,123,134,0.45)';
-        fngLevelLines = [
-          [25, 'rgba(234,57,67,0.55)'],
-          [50, midCol],
-          [75, 'rgba(8,153,129,0.55)']
-        ].map(([price, color]) => fngLine.createPriceLine({
-          price, color, lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: false, title: ''
-        }));
-      }
-      setFngLevels();
-      fngChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.06, bottom: 0.06 } });
-
-      // Bộ điều khiển trục thời gian chung (Master TimeAxis Controller) cho main, rsiChart & fngChart
+      // Bộ điều khiển trục thời gian chung (Master TimeAxis Controller) cho main & rsiChart
       const rsiHidden = () => {
         const el = $('rsiPane');
         return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
       };
-      const fngHidden = () => {
-        const el = $('fngPane');
-        return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
-      };
-      const bottomChart = () => {
-        if (!$('fngPane').classList.contains('collapsed')) return fngChart;
-        if (!$('rsiPane').classList.contains('collapsed')) return rsiChart;
-        return main;
-      };
       function syncPaneTimeScales() {
-        const bc = bottomChart();
-        main.applyOptions({ timeScale: { visible: bc === main } });
-        rsiChart.applyOptions({ timeScale: { visible: bc === rsiChart } });
-        fngChart.applyOptions({ timeScale: { visible: bc === fngChart } });
+        const rsiOn = !$('rsiPane').classList.contains('collapsed');
+        main.applyOptions({ timeScale: { visible: !rsiOn } });
+        rsiChart.applyOptions({ timeScale: { visible: rsiOn } });
         try { tickClock(); } catch (_) { }
       }
       const sameRng = (a, b) => !!(a && b && Math.abs(a.from - b.from) < 1e-4 && Math.abs(a.to - b.to) < 1e-4);
@@ -4288,11 +4105,6 @@
             try { rsiChart.timeScale().setVisibleLogicalRange(masterRange); }
             finally { syncingChart = null; }
           }
-          if (!fngHidden() && skipChart !== fngChart) {
-            syncingChart = fngChart;
-            try { fngChart.timeScale().setVisibleLogicalRange(masterRange); }
-            finally { syncingChart = null; }
-          }
         }
 
         function onChartRange(srcChart, r) {
@@ -4310,16 +4122,10 @@
             try { rsiChart.timeScale().setVisibleLogicalRange(masterRange); }
             finally { syncingChart = null; }
           }
-          if (!fngHidden()) {
-            syncingChart = fngChart;
-            try { fngChart.timeScale().setVisibleLogicalRange(masterRange); }
-            finally { syncingChart = null; }
-          }
         }
 
         main.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(main, r));
         rsiChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(rsiChart, r));
-        fngChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(fngChart, r));
 
         return {
           setRange: r => pushToCharts(r, null),
@@ -4345,8 +4151,6 @@
       $('mainPane').addEventListener('wheel', settleSync, { passive: true });
       $('rsiPane').addEventListener('pointerup', settleSync);
       $('rsiPane').addEventListener('wheel', settleSync, { passive: true });
-      $('fngPane').addEventListener('pointerup', settleSync);
-      $('fngPane').addEventListener('wheel', settleSync, { passive: true });
 
       /* ---------- Chỉ báo ---------- */
       function ema(values, n) {
@@ -4483,9 +4287,9 @@
         bbLower.applyOptions({ color: bbCfg.bandCol, visible: !!state.showBb });
         try { touch(); } catch (e) { }
         cache = { R, E, W };
-        renderFngSeries();
-        const fngCtx = getFngContext();
-        updateLegend(fngCtx.anchor ? fngCtx.anchor.idx : d.length - 1);
+        renderSimpleBands();
+        const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+        updateLegend(anchor ? anchor.idx : d.length - 1);
         try { scheduleMtfRender(true); } catch (e) { }
       }
 
@@ -4530,7 +4334,7 @@
 
       /* ---------- Chú giải ---------- */
       function updateLegend(i) {
-        updateFngLegend(i);
+        updateSbLegend(i);
         const d = state.data[i]; if (!d) return;
         const prev = state.data[i - 1];
         const diff = prev ? d.close - prev.close : d.close - d.open;
@@ -4554,8 +4358,8 @@
       }
       main.subscribeCrosshairMove(param => {
         if (!param.time) {
-          const ctx = getFngContext();
-          updateLegend(ctx.anchor ? ctx.anchor.idx : state.data.length - 1);
+          const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+          updateLegend(anchor ? anchor.idx : state.data.length - 1);
           return;
         }
         const i = state.data.findIndex(x => x.time === param.time);
@@ -4723,7 +4527,6 @@
         syncDrawings();
         main.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         rsiChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
-        fngChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         titlePrice = null; // đổi mã / khung: bỏ giá cũ cho tới khi có giá mới
         updateTitle();
         $('loading').textContent = 'Đang tải dữ liệu từ Binance…';
@@ -4893,7 +4696,7 @@
       $('btnEma').onclick = e => {
         const open = emaCfg.classList.toggle('open');
         e.currentTarget.classList.toggle('on', open);
-        if (open) { $('cClose').click(); $('ccClose').click(); $('fngClose').click(); $('bbClose').click(); fillEmaCfg(); $('eErr').textContent = ''; }
+        if (open) { $('cClose').click(); $('ccClose').click(); $('bbClose').click(); $('sbClose').click(); fillEmaCfg(); $('eErr').textContent = ''; }
       };
       $('eClose').onclick = () => { emaCfg.classList.remove('open'); $('btnEma').classList.remove('on'); };
       $('eReset').onclick = () => {
@@ -4950,11 +4753,225 @@
       $('btnBb').onclick = e => {
         const open = bbDlg.classList.toggle('open');
         e.currentTarget.classList.toggle('on', open);
-        if (open) { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('fngClose').click(); fillBbCfg(); }
+        if (open) { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('sbClose').click(); fillBbCfg(); }
       };
       $('bbClose').onclick = () => { bbDlg.classList.remove('open'); $('btnBb').classList.remove('on'); };
       $('bbReset').onclick = () => { bbCfg = { ...BB_DEFAULT }; fillBbCfg(); applyBbCfg(); };
       refreshBbLabel();
+
+      /* ---------- Chỉ báo CryptoCon Simple Bands (Cycle Top / Midline / Cycle Bottom) ---------- */
+      const sbDlg = $('sbandCfg');
+      const saveSbCfg = () => { try { localStorage.setItem(SB_KEY, JSON.stringify(sbCfg)); } catch (e) { } };
+      function sbFindAt(utcSec) {
+        const arr = sbState.items;
+        if (!arr.length || utcSec < arr[0].ts) return null;
+        let lo = 0, hi = arr.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (arr[mid].ts <= utcSec) lo = mid; else hi = mid - 1;
+        }
+        return arr[lo].rp;
+      }
+      function sbBandsAt(utcSec, rpVal) {
+        if (rpVal == null || !Number.isFinite(rpVal)) return null;
+        const yrs = Math.max(1.5, (utcSec - SB_GENESIS) / 31557600);
+        return {
+          rp: rpVal,
+          top: rpVal * 13.5 * Math.pow(yrs, -0.585),
+          mid: rpVal * 1.135 * Math.pow(yrs, 0.114),
+          bot: rpVal * 0.280 * Math.pow(yrs, 0.383)
+        };
+      }
+      function renderSbInfo(i) {
+        const el = $('sbInfo');
+        if (!el) return;
+        const isBtc = /^BTC/i.test(state.symbol);
+        if (!isBtc) {
+          el.innerHTML = 'Chỉ báo này tính theo Realized Price on-chain của <b>Bitcoin (BTC)</b>. Hãy chuyển sang mã BTC để xem trên biểu đồ.';
+          return;
+        }
+        if (!sbState.items.length) {
+          el.textContent = sbState.loading ? 'Đang tải dữ liệu Realized Price…' : (sbState.err || 'Chưa có dữ liệu Realized Price.');
+          return;
+        }
+        const vals = sbState.vals;
+        const idx = (i != null && i >= 0 && i < vals.top.length) ? i : (vals.top.length - 1);
+        const top = idx >= 0 ? vals.top[idx] : null;
+        const mid = idx >= 0 ? vals.mid[idx] : null;
+        const bot = idx >= 0 ? vals.bot[idx] : null;
+        const rpV = idx >= 0 ? vals.rp[idx] : null;
+        const lastItem = sbState.items[sbState.items.length - 1];
+        const dtStr = lastItem ? fmtTime(lastItem.ts + TZ).split(' ')[0] : '–';
+        el.innerHTML =
+          `<div class="sb-info-row"><span style="color:${sbCfg.topCol}">Cycle Top</span><b>${top != null ? fmt(top, 0) : '–'}</b></div>` +
+          `<div class="sb-info-row"><span style="color:${sbCfg.midCol}">Midline</span><b>${mid != null ? fmt(mid, 0) : '–'}</b></div>` +
+          `<div class="sb-info-row"><span style="color:${sbCfg.botCol}">Cycle Bottom</span><b>${bot != null ? fmt(bot, 0) : '–'}</b></div>` +
+          `<div class="sb-info-row"><span style="color:${sbCfg.rpCol}">Realized Price</span><b>${rpV != null ? fmt(rpV, 0) : '–'}</b></div>` +
+          `<div class="sb-info-row" style="margin-top:3px;color:var(--muted)"><span>Dữ liệu on-chain đến</span><span>${dtStr}</span></div>`;
+      }
+      function updateSbLegend(i) {
+        const el = $('lgSb');
+        if (!el) return;
+        const isBtc = /^BTC/i.test(state.symbol);
+        if (!state.showSb || !isBtc || !sbState.vals.top.length) {
+          el.classList.remove('show');
+          el.innerHTML = '';
+          return;
+        }
+        const vals = sbState.vals;
+        const idx = (i != null && i >= 0 && i < vals.top.length) ? i : (vals.top.length - 1);
+        const parts = ['<span style="color:var(--muted);font-weight:600">Simple Bands</span>'];
+        if (sbCfg.showTop && vals.top[idx] != null) parts.push(`<span style="color:${sbCfg.topCol}">Top <b>${fmt(vals.top[idx], 0)}</b></span>`);
+        if (sbCfg.showMid && vals.mid[idx] != null) parts.push(`<span style="color:${sbCfg.midCol}">Mid <b>${fmt(vals.mid[idx], 0)}</b></span>`);
+        if (sbCfg.showBot && vals.bot[idx] != null) parts.push(`<span style="color:${sbCfg.botCol}">Bot <b>${fmt(vals.bot[idx], 0)}</b></span>`);
+        if (sbCfg.showRp && vals.rp[idx] != null) parts.push(`<span style="color:${sbCfg.rpCol}">RP <b>${fmt(vals.rp[idx], 0)}</b></span>`);
+        el.innerHTML = parts.join('');
+        el.classList.add('show');
+        if (sbDlg.classList.contains('open')) renderSbInfo(idx);
+      }
+      function applySbSeriesOpts() {
+        const isBtc = /^BTC/i.test(state.symbol);
+        const on = !!(state.showSb && isBtc && sbState.items.length);
+        sbTopSeries.applyOptions({ color: sbCfg.topCol, visible: !!(on && sbCfg.showTop) });
+        sbMidSeries.applyOptions({ color: sbCfg.midCol, visible: !!(on && sbCfg.showMid) });
+        sbBotSeries.applyOptions({ color: sbCfg.botCol, visible: !!(on && sbCfg.showBot) });
+        sbRpSeries.applyOptions({ color: sbCfg.rpCol, visible: !!(on && sbCfg.showRp) });
+      }
+      function renderSimpleBands() {
+        const d = state.data;
+        const isBtc = /^BTC/i.test(state.symbol);
+        if (!isBtc || !d.length || !sbState.items.length) {
+          sbState.vals = { top: [], mid: [], bot: [], rp: [] };
+          sbTopSeries.setData([]);
+          sbMidSeries.setData([]);
+          sbBotSeries.setData([]);
+          sbRpSeries.setData([]);
+          applySbSeriesOpts();
+          updateSbLegend(-1);
+          renderSbInfo(-1);
+          return;
+        }
+        const n = d.length;
+        const tops = new Array(n).fill(null), mids = new Array(n).fill(null), bots = new Array(n).fill(null), rps = new Array(n).fill(null);
+        const tArr = new Array(n);
+        for (let i = 0; i < n; i++) {
+          tArr[i] = d[i].time;
+          const utc = barTargetUtc(d[i]);
+          const rpVal = utc != null ? sbFindAt(utc) : null;
+          const b = sbBandsAt(utc, rpVal);
+          if (b) { tops[i] = b.top; mids[i] = b.mid; bots[i] = b.bot; rps[i] = b.rp; }
+        }
+        sbState.vals = { top: tops, mid: mids, bot: bots, rp: rps };
+        sbTopSeries.setData(toSeries(tArr, tops));
+        sbMidSeries.setData(toSeries(tArr, mids));
+        sbBotSeries.setData(toSeries(tArr, bots));
+        sbRpSeries.setData(toSeries(tArr, rps));
+        applySbSeriesOpts();
+        const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+        const idx = anchor ? anchor.idx : n - 1;
+        updateSbLegend(idx);
+        renderSbInfo(idx);
+      }
+      function loadSbCache() {
+        try {
+          const sv = JSON.parse(localStorage.getItem(SB_CACHE_KEY) || 'null');
+          if (sv && Array.isArray(sv.items) && sv.items.length) {
+            sbState.items = sv.items.map(([ts, rp]) => ({ ts, rp }));
+            sbState.fetchedAt = sv.fetchedAt || 0;
+            if (state.data.length) renderSimpleBands();
+          }
+        } catch (e) { }
+      }
+      async function fetchSb(force = false) {
+        if (sbState.loading) return;
+        if (!force && sbState.items.length && Date.now() - sbState.fetchedAt < 6 * 3600 * 1000) return;
+        sbState.loading = true;
+        sbState.err = '';
+        $('sbErr').textContent = '';
+        renderSbInfo(-1);
+        try {
+          const res = await fetch('https://charts.bgeometrics.com/files/realized_price.json');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const raw = await res.json();
+          if (!Array.isArray(raw) || !raw.length) throw new Error('Dữ liệu trống');
+          const items = raw
+            .map(x => ({ ts: Math.floor(Number(x[0]) / 1000), rp: Number(x[1]) }))
+            .filter(x => Number.isFinite(x.ts) && Number.isFinite(x.rp) && x.rp > 0)
+            .sort((a, b) => a.ts - b.ts);
+          const dedup = [];
+          for (const it of items) {
+            if (dedup.length && dedup[dedup.length - 1].ts === it.ts) dedup[dedup.length - 1] = it;
+            else dedup.push(it);
+          }
+          sbState.items = dedup;
+          sbState.fetchedAt = Date.now();
+          try {
+            localStorage.setItem(SB_CACHE_KEY, JSON.stringify({
+              fetchedAt: sbState.fetchedAt,
+              items: dedup.map(x => [x.ts, +x.rp.toFixed(4)])
+            }));
+          } catch (e) { }
+        } catch (e) {
+          sbState.err = sbState.items.length ? 'Đang dùng dữ liệu đã lưu (mất kết nối BGeometrics).' : 'Không tải được dữ liệu Realized Price.';
+          $('sbErr').textContent = sbState.err;
+        } finally {
+          sbState.loading = false;
+          renderSimpleBands();
+        }
+      }
+      setInterval(() => fetchSb(false), 6 * 3600 * 1000);
+
+      function fillSbCfg() {
+        $('sbShowTop').checked = sbCfg.showTop !== false;
+        $('sbShowMid').checked = sbCfg.showMid !== false;
+        $('sbShowBot').checked = sbCfg.showBot !== false;
+        $('sbShowRp').checked = !!sbCfg.showRp;
+        $('sbAutoFit').checked = sbCfg.autoFit !== false;
+        $('sbTopCol').value = /^#[0-9a-f]{6}$/i.test(sbCfg.topCol) ? sbCfg.topCol : SB_DEFAULT.topCol;
+        $('sbMidCol').value = /^#[0-9a-f]{6}$/i.test(sbCfg.midCol) ? sbCfg.midCol : SB_DEFAULT.midCol;
+        $('sbBotCol').value = /^#[0-9a-f]{6}$/i.test(sbCfg.botCol) ? sbCfg.botCol : SB_DEFAULT.botCol;
+        $('sbRpCol').value = /^#[0-9a-f]{6}$/i.test(sbCfg.rpCol) ? sbCfg.rpCol : SB_DEFAULT.rpCol;
+        $('sbErr').textContent = sbState.err || '';
+        const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+        renderSbInfo(anchor ? anchor.idx : state.data.length - 1);
+      }
+      function applySbFromInputs() {
+        sbCfg = {
+          showTop: $('sbShowTop').checked,
+          showMid: $('sbShowMid').checked,
+          showBot: $('sbShowBot').checked,
+          showRp: $('sbShowRp').checked,
+          autoFit: $('sbAutoFit').checked,
+          topCol: $('sbTopCol').value,
+          midCol: $('sbMidCol').value,
+          botCol: $('sbBotCol').value,
+          rpCol: $('sbRpCol').value
+        };
+        if (!state.showSb) { state.showSb = true; $('tgSb').classList.add('on'); saveLayout(); }
+        saveSbCfg();
+        applySbSeriesOpts();
+        if (state.auto) main.priceScale('right').applyOptions({ autoScale: true });
+        const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+        updateSbLegend(anchor ? anchor.idx : state.data.length - 1);
+      }
+      ['sbTopCol', 'sbMidCol', 'sbBotCol', 'sbRpCol'].forEach(id => $(id).addEventListener('input', applySbFromInputs));
+      ['sbShowTop', 'sbShowMid', 'sbShowBot', 'sbShowRp', 'sbAutoFit'].forEach(id => $(id).addEventListener('change', applySbFromInputs));
+      $('tgSb').onclick = e => {
+        state.showSb = !state.showSb;
+        e.currentTarget.classList.toggle('on', state.showSb);
+        if (state.showSb && !sbState.items.length) fetchSb(true);
+        renderSimpleBands();
+        if (state.auto) main.priceScale('right').applyOptions({ autoScale: true });
+        saveLayout();
+      };
+      $('btnSb').onclick = e => {
+        const open = sbDlg.classList.toggle('open');
+        e.currentTarget.classList.toggle('on', open);
+        if (open) { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('bbClose').click(); fillSbCfg(); fetchSb(false); }
+      };
+      $('sbClose').onclick = () => { sbDlg.classList.remove('open'); $('btnSb').classList.remove('on'); };
+      $('sbRefresh').onclick = () => fetchSb(true);
+      $('sbReset').onclick = () => { sbCfg = { ...SB_DEFAULT }; fillSbCfg(); applySbFromInputs(); };
 
       /* ---------- Chỉnh màu nến ---------- */
       const candleDlg = $('candleCfg');
@@ -5013,7 +5030,7 @@
         const open = forceOpen === true ? true : !candleDlg.classList.contains('open');
         candleDlg.classList.toggle('open', open);
         $('btnCandle').classList.toggle('on', open);
-        if (open) { $('cClose').click(); $('eClose').click(); $('fngClose').click(); $('bbClose').click(); fillCandleCfg(); }
+        if (open) { $('cClose').click(); $('eClose').click(); $('bbClose').click(); $('sbClose').click(); fillCandleCfg(); }
       }
       $('btnCandle').onclick = () => openCandleDlg();
       $('ccClose').onclick = () => { candleDlg.classList.remove('open'); $('btnCandle').classList.remove('on'); };
@@ -5040,10 +5057,8 @@
         main.applyOptions(chartOptions());
         main.applyOptions({ crosshair: { horzLine: { labelVisible: false } } });
         rsiChart.applyOptions(chartOptions());
-        fngChart.applyOptions(chartOptions());
         syncPaneTimeScales();
         setLevels();
-        setFngLevels();
         candles.applyOptions(candleOpts());
         if (candleDlg.classList.contains('open')) fillCandleCfg();
         saveLayout();
@@ -5093,34 +5108,30 @@
       main.timeScale().subscribeVisibleLogicalRangeChange(tickTimer);
       main.priceScale('right').applyOptions({});
 
-      /* ---------- Kéo để đổi kích thước khung RSI & Tham lam / Sợ hãi ---------- */
+      /* ---------- Kéo để đổi kích thước khung RSI ---------- */
       const splitter = $('splitter'), rsiPane = $('rsiPane'), charts = document.querySelector('.charts');
-      const fngSplitter = $('fngSplitter'), fngPane = $('fngPane');
-      function bindRowSplitter(spEl, paneEl, otherPaneEl, otherSpEl) {
+      (() => {
         let sY = 0, sH = 0;
-        spEl.addEventListener('pointerdown', e => {
-          sY = e.clientY; sH = paneEl.getBoundingClientRect().height;
-          spEl.setPointerCapture(e.pointerId);
-          spEl.classList.add('drag'); document.body.classList.add('dragging');
+        splitter.addEventListener('pointerdown', e => {
+          sY = e.clientY; sH = rsiPane.getBoundingClientRect().height;
+          splitter.setPointerCapture(e.pointerId);
+          splitter.classList.add('drag'); document.body.classList.add('dragging');
         });
-        spEl.addEventListener('pointermove', e => {
-          if (!spEl.hasPointerCapture(e.pointerId)) return;
-          const otherH = otherPaneEl.classList.contains('collapsed') ? 0 : (otherPaneEl.getBoundingClientRect().height + otherSpEl.offsetHeight);
-          const total = charts.getBoundingClientRect().height - spEl.offsetHeight - otherH;
+        splitter.addEventListener('pointermove', e => {
+          if (!splitter.hasPointerCapture(e.pointerId)) return;
+          const total = charts.getBoundingClientRect().height - splitter.offsetHeight;
           const h = Math.min(Math.max(60, total - 120), Math.max(60, sH + (sY - e.clientY)));
-          paneEl.style.height = h + 'px';
+          rsiPane.style.height = h + 'px';
         });
         const finish = e => {
-          if (spEl.hasPointerCapture(e.pointerId)) spEl.releasePointerCapture(e.pointerId);
-          spEl.classList.remove('drag'); document.body.classList.remove('dragging');
+          if (splitter.hasPointerCapture(e.pointerId)) splitter.releasePointerCapture(e.pointerId);
+          splitter.classList.remove('drag'); document.body.classList.remove('dragging');
           saveLayout();
         };
-        spEl.addEventListener('pointerup', finish);
-        spEl.addEventListener('pointercancel', finish);
-        spEl.addEventListener('dblclick', () => { paneEl.style.height = ''; saveLayout(); });
-      }
-      bindRowSplitter(splitter, rsiPane, fngPane, fngSplitter);
-      bindRowSplitter(fngSplitter, fngPane, rsiPane, splitter);
+        splitter.addEventListener('pointerup', finish);
+        splitter.addEventListener('pointercancel', finish);
+        splitter.addEventListener('dblclick', () => { rsiPane.style.height = ''; saveLayout(); });
+      })();
 
       // Bật / tắt hẳn khung RSI
       $('tgRsi').onclick = e => {
@@ -5136,245 +5147,13 @@
         saveLayout();
       };
 
-      /* ---------- Chỉ số Tham lam & Sợ hãi (Crypto Fear & Greed Index) ---------- */
-      const FNG_CACHE_KEY = 'fngCache_v1';
-      const fngState = { items: [], barVals: [], fetchedAt: 0, nextUpdateAt: 0, loading: false, err: '' };
-      function fngMeta(v) {
-        if (v == null || !Number.isFinite(v)) return { label: 'Chưa có dữ liệu', short: '–', color: '#787b86', bg: 'rgba(120,123,134,0.16)' };
-        if (v < 25) return { label: 'Cực kỳ sợ hãi', short: 'Cực sợ', color: '#ea3943', bg: 'rgba(234,57,67,0.15)' };
-        if (v < 45) return { label: 'Sợ hãi', short: 'Sợ hãi', color: '#f58220', bg: 'rgba(245,130,32,0.15)' };
-        if (v <= 54) return { label: 'Trung lập', short: 'Trung lập', color: '#e6a700', bg: 'rgba(243,186,47,0.16)' };
-        if (v < 75) return { label: 'Tham lam', short: 'Tham lam', color: '#7cb342', bg: 'rgba(124,179,66,0.16)' };
-        return { label: 'Cực kỳ tham lam', short: 'Cực tham', color: '#089981', bg: 'rgba(8,153,129,0.16)' };
-      }
-      function fngFindEntryAt(utcSec) {
-        const arr = fngState.items;
-        if (!arr.length || utcSec < arr[0].ts) return null;
-        let lo = 0, hi = arr.length - 1;
-        while (lo < hi) {
-          const mid = (lo + hi + 1) >> 1;
-          if (arr[mid].ts <= utcSec) lo = mid; else hi = mid - 1;
-        }
-        return arr[lo];
-      }
-      function fngFindAt(utcSec) {
-        const it = fngFindEntryAt(utcSec);
-        return it ? it.v : null;
-      }
-      function getFngTargetUtc(bar) {
+      function barTargetUtc(bar) {
         if (!bar) return null;
         const step = SECS[state.interval];
         const multiDay = !step || step > 86400;
         const rawUtc = multiDay ? (closeTime(bar.time) - TZ - 1) : (bar.time - TZ);
         return Math.min(rawUtc, Math.floor(Date.now() / 1000));
       }
-      function getFngContext() {
-        const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
-        if (anchor && !anchor.isLive) {
-          const targetUtc = getFngTargetUtc(anchor.bar);
-          const entry = targetUtc != null ? fngFindEntryAt(targetUtc) : null;
-          return { isLive: false, anchor, entry };
-        }
-        const items = fngState.items;
-        return { isLive: true, anchor, entry: items.length ? items[items.length - 1] : null };
-      }
-      function updateFngLegend(i) {
-        const el = $('lgFng');
-        if (!el) return;
-        const ctx = getFngContext();
-        let v = null;
-        if (i != null && i >= 0 && i < fngState.barVals.length) v = fngState.barVals[i];
-        else if (ctx.entry) v = ctx.entry.v;
-        const m = fngMeta(v);
-        el.innerHTML = v == null
-          ? `<span>Tham lam &amp; Sợ hãi</span><span style="color:var(--muted);font-weight:500">${fngState.loading ? 'Đang tải…' : (fngState.err || '–')}</span>`
-          : `<span>Tham lam &amp; Sợ hãi</span><span class="fng-tag" style="color:${m.color};background:${m.bg}">${v} · ${m.label}</span>`;
-      }
-      function renderFngSeries() {
-        const d = state.data;
-        if (!d.length) { fngState.barVals = []; fngLine.setData([]); fngZoneLow.setData([]); fngZoneHigh.setData([]); updateFngLegend(-1); renderFngUI(true); return; }
-        const vals = new Array(d.length);
-        const lineData = new Array(d.length);
-        const lowData = new Array(d.length);
-        const highData = new Array(d.length);
-        for (let i = 0; i < d.length; i++) {
-          const t = d[i].time;
-          const v = fngFindAt(getFngTargetUtc(d[i]));
-          vals[i] = v;
-          lineData[i] = v == null ? { time: t } : { time: t, value: v, color: fngMeta(v).color };
-          lowData[i] = { time: t, value: 25 };
-          highData[i] = { time: t, value: 100 };
-        }
-        fngState.barVals = vals;
-        const lastValid = vals.reduce((acc, v) => v != null ? v : acc, null);
-        if (lastValid != null) fngLine.applyOptions({ color: fngMeta(lastValid).color });
-        fngZoneLow.setData(lowData);
-        fngZoneHigh.setData(highData);
-        fngLine.setData(lineData);
-        if (!fngHidden()) timeAxisCtrl.snapNow();
-        const ctx = getFngContext();
-        updateFngLegend(ctx.anchor ? ctx.anchor.idx : d.length - 1);
-        renderFngUI(true);
-      }
-      let fngUiSig = '';
-      function renderFngUI(force = false) {
-        const ctx = getFngContext();
-        const cur = ctx.entry;
-        const sig = [
-          ctx.isLive ? 1 : 0, cur ? `${cur.ts}:${cur.v}` : 'none',
-          ctx.anchor ? ctx.anchor.bar.time : 0,
-          fngState.loading ? 1 : 0, fngState.err,
-          fngPane.classList.contains('collapsed') ? 1 : 0
-        ].join('|');
-        if (!force && sig === fngUiSig) return;
-        fngUiSig = sig;
-
-        const v = cur ? cur.v : null;
-        const m = fngMeta(v);
-        $('fngDot').style.background = m.color;
-        $('fngVal').textContent = v == null ? '–' : `${v} ${m.short}`;
-        $('fngVal').style.color = v == null ? '' : m.color;
-        $('fngScore').textContent = v == null ? '–' : String(v);
-        $('fngScore').style.color = m.color;
-        $('fngCls').textContent = v == null ? (fngState.loading ? 'Đang tải…' : 'Không có dữ liệu') : m.label;
-        $('fngCls').style.color = m.color;
-        $('fngCls').style.background = m.bg;
-        const deg = v == null ? 0 : (-90 + (Math.max(0, Math.min(100, v)) / 100) * 180);
-        $('fngNeedle').style.transform = `rotate(${deg.toFixed(1)}deg)`;
-        const errEl = $('fngErr');
-        errEl.textContent = fngState.err || '';
-        errEl.style.display = fngState.err ? 'block' : 'none';
-        const pick = daysAgo => {
-          if (!cur) return null;
-          if (daysAgo === 0) return cur.v;
-          return fngFindAt(cur.ts - daysAgo * 86400);
-        };
-        const cards = ctx.isLive
-          ? [['Hôm nay', pick(0), false], ['Hôm qua', pick(1), true], ['7 ngày trước', pick(7), true], ['30 ngày trước', pick(30), true]]
-          : [['Tại nến cuối', pick(0), false], ['Trước 1 ngày', pick(1), true], ['Trước 7 ngày', pick(7), true], ['Trước 30 ngày', pick(30), true]];
-        $('fngHist').innerHTML = cards.map(([title, val, showDiff]) => {
-          const cm = fngMeta(val);
-          let diffHtml = '';
-          if (showDiff && val != null && v != null) {
-            const df = v - val;
-            const col = df > 0 ? 'var(--up)' : df < 0 ? 'var(--down)' : 'var(--muted)';
-            diffHtml = `<span style="color:${col}">${df > 0 ? '+' : ''}${df}</span>`;
-          } else if (val != null) {
-            diffHtml = `<span style="color:${cm.color}">${cm.short}</span>`;
-          }
-          return `<div class="fp-card"><small>${title}</small><div class="fp-cv"><b style="color:${cm.color}">${val == null ? '–' : val}</b>${diffHtml}</div></div>`;
-        }).join('');
-        $('fngTogglePane').textContent = fngPane.classList.contains('collapsed') ? 'Hiện biểu đồ' : 'Ẩn biểu đồ';
-        updateFngNextText();
-      }
-      function updateFngNextText() {
-        const el = $('fngNext');
-        if (!el) return;
-        const ctx = getFngContext();
-        if (!ctx.isLive && ctx.anchor) {
-          el.innerHTML = `<span style="color:var(--accent);font-weight:600">⏪ Mốc: ${fmtTime(ctx.anchor.bar.time)}</span>`;
-          return;
-        }
-        if (!fngState.nextUpdateAt) { el.textContent = 'Nguồn: Alternative.me'; return; }
-        const left = Math.max(0, Math.floor((fngState.nextUpdateAt - Date.now()) / 1000));
-        if (left <= 0) { el.textContent = 'Alternative.me · Sắp cập nhật'; return; }
-        const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
-        el.textContent = `Cập nhật sau ${pad2(h)}:${pad2(m)}:${pad2(s)}`;
-      }
-      setInterval(updateFngNextText, 1000);
-
-      function loadFngCache() {
-        try {
-          const sv = JSON.parse(localStorage.getItem(FNG_CACHE_KEY) || 'null');
-          if (sv && Array.isArray(sv.items) && sv.items.length) {
-            fngState.items = sv.items;
-            fngState.fetchedAt = sv.fetchedAt || 0;
-            fngState.nextUpdateAt = sv.nextUpdateAt || 0;
-            renderFngUI();
-            if (state.data.length) renderFngSeries();
-          }
-        } catch (e) { }
-      }
-      async function fetchFng(force = false) {
-        if (fngState.loading) return;
-        if (!force && fngState.items.length && Date.now() - fngState.fetchedAt < 15 * 60 * 1000 && (!fngState.nextUpdateAt || Date.now() < fngState.nextUpdateAt)) {
-          return;
-        }
-        fngState.loading = true;
-        fngState.err = '';
-        renderFngUI();
-        try {
-          let raw = null;
-          for (const url of ['https://api.alternative.me/fng/?limit=0', 'https://api.alternative.me/fng/?limit=1000']) {
-            try {
-              const res = await fetch(url);
-              if (!res.ok) throw new Error('HTTP ' + res.status);
-              const json = await res.json();
-              if (json && Array.isArray(json.data) && json.data.length) { raw = json.data; break; }
-            } catch (_) { }
-          }
-          if (!raw) throw new Error('Không tải được dữ liệu');
-          const items = raw
-            .map(x => ({ ts: parseInt(x.timestamp, 10), v: parseInt(x.value, 10) }))
-            .filter(x => Number.isFinite(x.ts) && Number.isFinite(x.v))
-            .sort((a, b) => a.ts - b.ts);
-          // Khử trùng timestamp nếu có
-          const dedup = [];
-          for (const it of items) {
-            if (dedup.length && dedup[dedup.length - 1].ts === it.ts) dedup[dedup.length - 1] = it;
-            else dedup.push(it);
-          }
-          const tuu = parseInt(raw[0].time_until_update, 10);
-          fngState.items = dedup;
-          fngState.fetchedAt = Date.now();
-          fngState.nextUpdateAt = Number.isFinite(tuu) && tuu > 0 ? Date.now() + tuu * 1000 : 0;
-          try {
-            localStorage.setItem(FNG_CACHE_KEY, JSON.stringify({
-              fetchedAt: fngState.fetchedAt, nextUpdateAt: fngState.nextUpdateAt, items: dedup
-            }));
-          } catch (e) { }
-        } catch (e) {
-          fngState.err = fngState.items.length ? 'Đang dùng dữ liệu đã lưu (mất kết nối Alternative.me)' : 'Không tải được chỉ số Tham lam & Sợ hãi.';
-        } finally {
-          fngState.loading = false;
-          renderFngUI();
-          if (state.data.length) renderFngSeries();
-          try { renderMtf(); } catch (e) { }
-        }
-      }
-      setInterval(() => fetchFng(false), 15 * 60 * 1000);
-
-      function toggleFngPane(forceOn) {
-        const on = typeof forceOn === 'boolean'
-          ? (fngPane.classList.toggle('collapsed', !forceOn), forceOn)
-          : (fngPane.classList.toggle('collapsed') === false);
-        $('tgFng').classList.toggle('on', on);
-        fngSplitter.classList.toggle('hidden', !on);
-        $('fngTogglePane').textContent = on ? 'Ẩn biểu đồ' : 'Hiện biểu đồ';
-        lockSync(100);
-        syncPaneTimeScales();
-        if (on) {
-          const mr = main.timeScale().getVisibleLogicalRange();
-          requestAnimationFrame(() => { if (mr && !fngHidden()) setSyncedRange(mr); });
-          if (!fngState.items.length) fetchFng(true);
-        }
-        saveLayout();
-      }
-      $('tgFng').onclick = () => toggleFngPane();
-      $('fngTogglePane').onclick = () => toggleFngPane();
-      const fngPop = $('fngPop');
-      $('btnFng').onclick = e => {
-        const open = fngPop.classList.toggle('open');
-        e.currentTarget.classList.toggle('on', open);
-        if (open) { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('bbClose').click(); renderFngUI(); fetchFng(false); }
-      };
-      $('fngClose').onclick = () => { fngPop.classList.remove('open'); $('btnFng').classList.remove('on'); };
-      $('fngRefresh').onclick = () => fetchFng(true);
-      document.addEventListener('pointerdown', e => {
-        if (fngPop.classList.contains('open') && !fngPop.contains(e.target) && !$('btnFng').contains(e.target)) {
-          $('fngClose').click();
-        }
-      });
 
       /* ---------- Bảng quét chiến lược Đa khung (1W / 3D Bias / 2D / 1D / 12H / 4H · RSI + EMA + WMA) ---------- */
       const MTF_TFS = [
@@ -5675,7 +5454,7 @@
           state.symbol, state.interval, mtfState.closedOnly ? 1 : 0, mtfState.daily.length, mtfState.h4.length,
           activeMetas.map(m => m.tf).join(','),
           state.rsi.len, state.rsi.ema, state.rsi.wma, state.rsi.hi, state.rsi.lo, state.rsi.xhi, state.rsi.xlo,
-          fN, sN, rp.phase, fngState.items.length,
+          fN, sN, rp.phase,
           anchor ? `${anchor.bar.time}|${anchor.bar.close}|${anchor.isLive ? 1 : 0}` : 'none'
         ].join('#');
         if (!force && sig === mtfState.lastSig) return;
@@ -5735,10 +5514,6 @@
           const subRows = okRows.slice(biasIdx + 1);
           const entryRow = okRows[okRows.length - 1];
 
-          const fngCur = anchor && !anchor.isLive
-            ? fngFindAt(anchor.closeUtc - 1)
-            : (fngState.items.length ? fngState.items[fngState.items.length - 1].v : null);
-          const fngTxt = fngCur != null ? ` · F&G: ${fngCur} (${fngMeta(fngCur).short})` : '';
           const w1Note = !macroRow ? ''
             : macroRow.dir === biasRow.dir ? ' (1W đồng pha)'
             : macroRow.dir === 0 ? ' (1W trung tính)'
@@ -5746,7 +5521,7 @@
           const pendingTxt = ready ? '' : ' (đang tải thêm lịch sử 1 số khung…)';
 
           let vCls = 'flat', vTxt = `CHỜ · ${bull}↑/${bear}↓`, topCls = '', topTxt = `CHỜ ${bull}/${bear}`;
-          let note = `Bias ${biasRow.lbl} và các khung nhỏ chưa đồng pha (${bull}/${total} tăng, ${bear}/${total} giảm). Đợi xác nhận cùng hướng ${biasRow.lbl}${fngTxt}${pendingTxt}.`;
+          let note = `Bias ${biasRow.lbl} và các khung nhỏ chưa đồng pha (${bull}/${total} tăng, ${bear}/${total} giảm). Đợi xác nhận cùng hướng ${biasRow.lbl}${pendingTxt}.`;
 
           const isOversold = r => r && (r.zone === 'xlo' || r.zone === 'lo');
           const isOverbought = r => r && (r.zone === 'xhi' || r.zone === 'hi');
@@ -5761,35 +5536,35 @@
           if (bull === total && biasRow.zone !== 'xhi') {
             vCls = 'bull'; topCls = 'bull';
             vTxt = `LONG · Loại A+ (${total}/${total})`; topTxt = `${total}/${total} LONG`;
-            note = `Tất cả ${total}/${total} khung đang bật (${okRows[0].lbl} → ${entryRow.lbl}) đồng thuận tăng (RSI > EMA & WMA). Ưu tiên giữ vị thế hoặc canh chỉnh nhẹ trên ${entryRow.lbl}${fngTxt}${pendingTxt}.`;
+            note = `Tất cả ${total}/${total} khung đang bật (${okRows[0].lbl} → ${entryRow.lbl}) đồng thuận tăng (RSI > EMA & WMA). Ưu tiên giữ vị thế hoặc canh chỉnh nhẹ trên ${entryRow.lbl}${pendingTxt}.`;
           } else if (bear === total && biasRow.zone !== 'xlo') {
             vCls = 'bear'; topCls = 'bear';
             vTxt = `SHORT · Loại A+ (${total}/${total})`; topTxt = `${total}/${total} SHORT`;
-            note = `Tất cả ${total}/${total} khung đang bật (${okRows[0].lbl} → ${entryRow.lbl}) đồng thuận giảm (RSI < EMA & WMA). Ưu tiên thuận xu hướng giảm${fngTxt}${pendingTxt}.`;
+            note = `Tất cả ${total}/${total} khung đang bật (${okRows[0].lbl} → ${entryRow.lbl}) đồng thuận giảm (RSI < EMA & WMA). Ưu tiên thuận xu hướng giảm${pendingTxt}.`;
           } else if (bigOversold && (entryRow.rAboveE || entryRow.cross === '↗ Cắt EMA')) {
             vCls = 'warn'; topCls = 'warn';
             vTxt = 'CANH BẮT ĐÁY · Kịch bản B'; topTxt = 'BẮT ĐÁY';
-            note = `Khung ${osRow.lbl} đang quá bán (RSI ${fmt(osRow.r, 1)}) và khung ${entryRow.lbl} bắt đầu cắt lên EMA. Chỉ đi 50% volume, nhồi khi vượt WMA${fngTxt}${pendingTxt}.`;
+            note = `Khung ${osRow.lbl} đang quá bán (RSI ${fmt(osRow.r, 1)}) và khung ${entryRow.lbl} bắt đầu cắt lên EMA. Chỉ đi 50% volume, nhồi khi vượt WMA${pendingTxt}.`;
           } else if (bigOverbought && (!entryRow.rAboveE || entryRow.cross === '↘ Gãy EMA')) {
             vCls = 'warn'; topCls = 'warn';
             vTxt = 'CẢNH BÁO ĐỈNH · Chốt lời'; topTxt = 'VÙNG ĐỈNH';
-            note = `Khung ${obRow.lbl} đang quá mua (RSI ${fmt(obRow.r, 1)}) và khung ${entryRow.lbl} suy yếu dưới EMA. Ưu tiên chốt lời từng phần${fngTxt}${pendingTxt}.`;
+            note = `Khung ${obRow.lbl} đang quá mua (RSI ${fmt(obRow.r, 1)}) và khung ${entryRow.lbl} suy yếu dưới EMA. Ưu tiên chốt lời từng phần${pendingTxt}.`;
           } else if (biasRow.dir === 1 && subBullAll && biasRow.zone !== 'xhi') {
             vCls = 'bull'; topCls = 'bull';
             vTxt = `LONG · Loại A (${biasRow.lbl}→${entryRow.lbl})`; topTxt = `${bull}/${total} LONG`;
-            note = `Bias ${biasRow.lbl} cùng toàn bộ khung nhỏ tới ${entryRow.lbl} đồng thuận tăng${w1Note}. Canh vào lệnh khi đóng nến ${entryRow.lbl}${fngTxt}${pendingTxt}.`;
+            note = `Bias ${biasRow.lbl} cùng toàn bộ khung nhỏ tới ${entryRow.lbl} đồng thuận tăng${w1Note}. Canh vào lệnh khi đóng nến ${entryRow.lbl}${pendingTxt}.`;
           } else if (biasRow.dir === -1 && subBearAll && biasRow.zone !== 'xlo') {
             vCls = 'bear'; topCls = 'bear';
             vTxt = `SHORT · Loại A (${biasRow.lbl}→${entryRow.lbl})`; topTxt = `${bear}/${total} SHORT`;
-            note = `Bias ${biasRow.lbl} cùng toàn bộ khung nhỏ tới ${entryRow.lbl} đồng thuận giảm${w1Note}. Canh Short khi đóng nến ${entryRow.lbl}${fngTxt}${pendingTxt}.`;
+            note = `Bias ${biasRow.lbl} cùng toàn bộ khung nhỏ tới ${entryRow.lbl} đồng thuận giảm${w1Note}. Canh Short khi đóng nến ${entryRow.lbl}${pendingTxt}.`;
           } else if (biasRow.dir === 1 && bull >= majNeed && (!subRows.length || subRows.some(x => x.dir === 1))) {
             vCls = 'bull'; topCls = 'bull';
             vTxt = `LONG · Loại B (${bull}/${total})`; topTxt = `${bull}/${total} LONG`;
-            note = `Bias ${biasRow.lbl} tăng${w1Note} (${bull}/${total} khung đồng thuận). Có thể vào 50%–70% khối lượng khi đóng nến ${entryRow.lbl}${fngTxt}${pendingTxt}.`;
+            note = `Bias ${biasRow.lbl} tăng${w1Note} (${bull}/${total} khung đồng thuận). Có thể vào 50%–70% khối lượng khi đóng nến ${entryRow.lbl}${pendingTxt}.`;
           } else if (biasRow.dir === -1 && bear >= majNeed && (!subRows.length || subRows.some(x => x.dir === -1))) {
             vCls = 'bear'; topCls = 'bear';
             vTxt = `SHORT · Loại B (${bear}/${total})`; topTxt = `${bear}/${total} SHORT`;
-            note = `Bias ${biasRow.lbl} giảm${w1Note} (${bear}/${total} khung đồng thuận). Chỉ ưu tiên canh Short 50%–70% khối lượng khi đóng nến ${entryRow.lbl}${fngTxt}${pendingTxt}.`;
+            note = `Bias ${biasRow.lbl} giảm${w1Note} (${bear}/${total} khung đồng thuận). Chỉ ưu tiên canh Short 50%–70% khối lượng khi đóng nến ${entryRow.lbl}${pendingTxt}.`;
           }
 
           $('mtfVerdict').className = 'mtf-verdict ' + vCls;
@@ -5842,9 +5617,8 @@
         mtfRaf = requestAnimationFrame(() => {
           mtfRaf = null;
           renderMtf(false);
-          renderFngUI(false);
-          const ctx = getFngContext();
-          if (ctx.anchor) updateFngLegend(ctx.anchor.idx);
+          const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+          if (anchor) updateSbLegend(anchor.idx);
         });
       }
       main.timeScale().subscribeVisibleLogicalRangeChange(() => scheduleMtfRender(false));
@@ -5965,7 +5739,7 @@
       $('btnMtf').onclick = e => {
         const open = mtfDlg.classList.toggle('open');
         e.currentTarget.classList.toggle('on', open);
-        if (open) { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('fngClose').click(); $('bbClose').click(); renderMtf(true); fetchMtf(false); }
+        if (open) { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('bbClose').click(); $('sbClose').click(); renderMtf(true); fetchMtf(false); }
       };
       $('mtfClose').onclick = () => { mtfDlg.classList.remove('open'); $('btnMtf').classList.remove('on'); };
       $('mtfRefresh').onclick = () => fetchMtf(true);
@@ -6027,11 +5801,11 @@
       $('btnCfg').onclick = e => {
         const open = cfg.classList.toggle('open');
         e.currentTarget.classList.toggle('on', open);
-        if (open) { $('eClose').click(); $('ccClose').click(); $('fngClose').click(); $('bbClose').click(); fillCfg(); }
+        if (open) { $('eClose').click(); $('ccClose').click(); $('bbClose').click(); $('sbClose').click(); fillCfg(); }
       };
       $('cClose').onclick = () => { cfg.classList.remove('open'); $('btnCfg').classList.remove('on'); };
       $('cReset').onclick = () => { state.rsi = { ...RSI_DEFAULT }; fillCfg(); applyCfg(); };
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('fngClose').click(); $('bbClose').click(); $('mtfClose').click(); } });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('bbClose').click(); $('sbClose').click(); $('mtfClose').click(); } });
 
       /* ---------- Chế độ Log ---------- */
       function applyLogMode() {
@@ -6256,7 +6030,7 @@
         const sw = (main.priceScale('right').width && main.priceScale('right').width()) || 76;
         const mp = $('mainPane');
         const plotW = mp.clientWidth - sw;
-        const tsH = bottomChart() === main ? ((main.timeScale().height && main.timeScale().height()) || 26) : 0;
+        const tsH = $('rsiPane').classList.contains('collapsed') ? ((main.timeScale().height && main.timeScale().height()) || 26) : 0;
         if (x < 0 || x >= plotW) { hideRpCurtain(); return; }
         rpCurtain.style.left = Math.round(x) + 'px';
         rpCurtain.style.width = Math.max(0, Math.round(plotW - x)) + 'px';
@@ -6376,8 +6150,8 @@
 
       /* ---------- Công cụ vẽ & đo (canvas phủ lên khung giá và khung RSI) ---------- */
       const PANES = {
-        main: { key: 'main', el: $('mainPane'), cv: $('draw'), chart: main, series: candles, W: 0, H: 0, sig: '', dpr: 1, hover: null },
-        rsi: { key: 'rsi', el: $('rsiPane'), cv: $('drawRsi'), chart: rsiChart, series: rsiLine, W: 0, H: 0, sig: '', dpr: 1, hover: null }
+        main: { key: 'main', el: $('mainPane'), cv: $('draw'), chart: main, series: candles, lblEl: $('hlines'), lblSig: '', W: 0, H: 0, sig: '', dpr: 1, hover: null, cvHover: null },
+        rsi: { key: 'rsi', el: $('rsiPane'), cv: $('drawRsi'), chart: rsiChart, series: rsiLine, lblEl: $('hlinesRsi'), lblSig: '', W: 0, H: 0, sig: '', dpr: 1, hover: null, cvHover: null }
       };
       const PLIST = [PANES.main, PANES.rsi];
       PLIST.forEach(p => { p.cx = p.cv.getContext('2d'); });
@@ -6760,7 +6534,6 @@
           cx.lineCap = 'butt';
         } else if (s.type === 'hline') {
           cx.beginPath(); cx.moveTo(0, a.y); cx.lineTo(W, a.y); cx.stroke();
-          tag([fmt(s.pts[0].p)], W - 4, a.y, col, 'r', 'mid');
         } else if (s.type === 'prange') {
           const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), mx = (a.x + b.x) / 2;
           const up = s.pts[1].p >= s.pts[0].p;
@@ -6908,7 +6681,7 @@
         if (sel) {
           cx.lineWidth = 2; cx.setLineDash([]);
           pts.forEach((p, i) => {
-            if (s.type === 'hline') p = { x: Math.min(Math.max(p.x, 14), W - 60), y: p.y };
+            if (s.type === 'hline') p = { x: (p.x >= 14 && p.x <= W - 16) ? p.x : W / 2, y: p.y };
             cx.beginPath(); cx.arc(p.x, p.y, 5, 0, Math.PI * 2);
             cx.fillStyle = '#fff'; cx.fill(); cx.strokeStyle = col; cx.stroke();
           });
@@ -7055,13 +6828,42 @@
         cx.restore();
       }
 
+      function contrastText(hex) {
+        if (!/^#[0-9a-f]{6}$/i.test(hex)) return '#ffffff';
+        const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+        return (r * 299 + g * 587 + b * 114) / 1000 > 165 ? '#131722' : '#ffffff';
+      }
+      function syncHlineLabels(p, scaleW, plotH) {
+        const el = p.lblEl;
+        if (!el) return;
+        const items = [];
+        if (!hideDrawings && plotH > 0) {
+          for (const s of drawings) {
+            if (s.type !== 'hline' || paneOf(s) !== p.key || !s.pts.length) continue;
+            const pr = s.pts[0].p;
+            const y = p.series.priceToCoordinate(pr);
+            if (y == null || !isFinite(y) || y < -12 || y > plotH + 12) continue;
+            const col = s.color || '#2962ff';
+            items.push({ y: +y.toFixed(2), col, txt: fmt(pr) });
+          }
+        }
+        const sig = [scaleW, plotH, items.map(it => `${it.y}:${it.col}:${it.txt}`).join(';')].join('|');
+        if (sig === p.lblSig) return;
+        p.lblSig = sig;
+        el.style.width = scaleW + 'px';
+        el.style.height = plotH + 'px';
+        el.innerHTML = items.map(it =>
+          `<div class="hline-lbl" style="top:${it.y}px;background:${it.col};color:${contrastText(it.col)}">${it.txt}</div>`
+        ).join('');
+      }
+
       function renderPane(p, scaleW, tsH) {
         const ts = p.chart.timeScale();
         const w = Math.max(0, p.el.clientWidth - scaleW), h = Math.max(0, p.el.clientHeight - tsH);
         const probe = p.key === 'main'
           ? [candles.priceToCoordinate(1000), candles.priceToCoordinate(50000), candles.priceToCoordinate(100000)]
           : [rsiLine.priceToCoordinate(0), rsiLine.priceToCoordinate(50), rsiLine.priceToCoordinate(100)];
-        const dd = state.data, s = [w, h, ver, dd.length, dd.length ? dd[0].time : 0, dd.length ? dd[dd.length - 1].time : 0, state.log, state.dark,
+        const dd = state.data, s = [w, h, scaleW, ver, dd.length, dd.length ? dd[0].time : 0, dd.length ? dd[dd.length - 1].time : 0, state.log, state.dark,
           ts.logicalToCoordinate(0), ts.logicalToCoordinate(100), ...probe].join('|');
         if (s === p.sig) return;
         p.sig = s; p.W = w; p.H = h;
@@ -7111,41 +6913,40 @@
           if (measure && paneOf(measure) === p.key) drawShape(measure, false);
         }
         if (cur && paneOf(cur) === p.key) drawShape(cur, false);
+        const chPt = tool === 'cursor' ? p.cvHover : (tool !== 'brush' ? p.hover : null);
         if (tool === 'brush' && p.hover) {
           cx.strokeStyle = dColor; cx.lineWidth = 1; cx.setLineDash([]);
           cx.beginPath(); cx.arc(p.hover.x, p.hover.y, brushW / 2 + 1, 0, Math.PI * 2); cx.stroke();
-        } else if (tool !== 'cursor' && p.hover) {
-          cx.strokeStyle = state.dark ? '#787b86' : '#9598a1'; cx.lineWidth = 1; cx.setLineDash([3, 3]);
-          cx.beginPath(); cx.moveTo(p.hover.x, 0); cx.lineTo(p.hover.x, h); cx.moveTo(0, p.hover.y); cx.lineTo(w, p.hover.y); cx.stroke();
+        } else if (chPt) {
+          cx.strokeStyle = state.dark ? '#758696' : '#9598a1'; cx.lineWidth = 1; cx.setLineDash([4, 4]);
+          cx.beginPath(); cx.moveTo(chPt.x, 0); cx.lineTo(chPt.x, h); cx.moveTo(0, chPt.y); cx.lineTo(w, chPt.y); cx.stroke();
           cx.setLineDash([]);
         }
         cx.restore();
+        syncHlineLabels(p, scaleW, h);
         if (retryDraw) p.sig = '';
       }
       function frame() {
         requestAnimationFrame(frame);
-        const ts = main.timeScale(), ps = main.priceScale('right'), rps = rsiChart.priceScale('right'), fps = fngChart.priceScale('right');
+        const ts = main.timeScale(), ps = main.priceScale('right'), rps = rsiChart.priceScale('right');
         if (ps.options && rps.options) {
           const au = !!(ps.options().autoScale && rps.options().autoScale);
           if (au !== state.auto) { state.auto = au; $('tgAuto').classList.toggle('on', au); }
         }
-        if (ps.width && rps.width && fps.width) {
+        if (ps.width && rps.width) {
           const wm = ps.width();
           const wr = rsiHidden() ? 0 : rps.width();
-          const wf = fngHidden() ? 0 : fps.width();
-          const target = Math.max(wm || 0, wr || 0, wf || 0);
-          if (target && ((wm && wm !== target) || (wr && wr !== target) || (wf && wf !== target))) {
+          const target = Math.max(wm || 0, wr || 0);
+          if (target && ((wm && wm !== target) || (wr && wr !== target))) {
             main.applyOptions({ rightPriceScale: { minimumWidth: target } });
             rsiChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
-            fngChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
             timeAxisCtrl.snapNow();
           }
         }
         const scaleW = (ps.width && ps.width()) || 72;
-        const bc = bottomChart();
         const rsiOff = $('rsiPane').classList.contains('collapsed');
-        renderPane(PANES.main, scaleW, bc === main ? ((ts.height && ts.height()) || 26) : 0);
-        if (!rsiOff) renderPane(PANES.rsi, scaleW, bc === rsiChart ? ((rsiChart.timeScale().height && rsiChart.timeScale().height()) || 26) : 0);
+        renderPane(PANES.main, scaleW, rsiOff ? ((ts.height && ts.height()) || 26) : 0);
+        if (!rsiOff) renderPane(PANES.rsi, scaleW, (rsiChart.timeScale().height && rsiChart.timeScale().height()) || 26);
       }
 
       /* --- Kiểm tra trúng hình --- */
@@ -7315,7 +7116,7 @@
         if (RANGE_META[t]) syncRangeBtn(t);
         if (FIB_META[t]) syncFibBtn(t);
         tool = t; cur = null; drag = null; brushing = false;
-        PLIST.forEach(p => { p.hover = null; });
+        PLIST.forEach(p => { p.hover = null; p.cvHover = null; });
         if (t !== 'cursor') { measure = null; selId = null; }
         document.querySelectorAll('#dTools [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
         document.querySelectorAll('#favItems .fb').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
@@ -7420,6 +7221,8 @@
               });
               if (np.every(Boolean)) s.pts = np;
             }
+            p.cvHover = { x, y };
+            showSync(x, p.key);
             if (p.key === 'main') showPLabel(y);
             showTLabel(p.chart, x);
             touch(); return;
@@ -7440,8 +7243,16 @@
           }
           if (p.key === 'main') showPLabel(y);
           showTLabel(p.chart, x);
+          showSync(x, p.key);
           const h = hit(x, y);
-          if (!h) setAuto(false, p); else cv.style.cursor = h.handle >= 0 ? 'grab' : 'move';
+          if (!h) {
+            if (p.cvHover) { p.cvHover = null; touch(); }
+            setAuto(false, p);
+          } else {
+            p.cvHover = { x, y };
+            cv.style.cursor = h.handle >= 0 ? 'grab' : 'move';
+            touch();
+          }
         });
         cv.addEventListener('pointerup', e => {
           useP(p);
@@ -7463,7 +7274,7 @@
           }
         });
         cv.addEventListener('pointercancel', () => { endBrush(); if (drag) { drag = null; saveDrawings(); } });
-        cv.addEventListener('pointerleave', () => { if (!drag && !brushing) { p.hover = null; hideSync(); hideTLabel(); if (p.key === 'main') hidePLabel(); touch(); } });
+        cv.addEventListener('pointerleave', () => { if (!drag && !brushing) { p.hover = null; p.cvHover = null; hideSync(); hideTLabel(); if (p.key === 'main') hidePLabel(); touch(); } });
 
         // Khi ở chế độ con trỏ: rê chuột lên hình vẽ thì bật khả năng chọn / kéo
         p.chart && $(p.key === 'main' ? 'main' : 'rsi').addEventListener('pointermove', e => {
@@ -7472,7 +7283,7 @@
           const { x, y } = xyOf(e);
           if (x < 0 || y < 0 || x > W || y > H) return;
           const h = hit(x, y);
-          if (h) { setAuto(true, p); cv.style.cursor = h.handle >= 0 ? 'grab' : 'move'; }
+          if (h) { p.cvHover = { x, y }; setAuto(true, p); cv.style.cursor = h.handle >= 0 ? 'grab' : 'move'; touch(); }
         });
       }
       PLIST.forEach(bindPane);
@@ -7769,14 +7580,18 @@
         const i = drawings.findIndex(d => d.id === selId);
         if (i < 0) return false;
         if (fcTarget && fcTarget.id === selId) closeFibChCfg();
-        drawings.splice(i, 1); selId = null; syncSelBar(); saveDrawings(); touch(); return true;
+        drawings.splice(i, 1); selId = null;
+        if (tool === 'cursor') PLIST.forEach(p => { p.cvHover = null; setAuto(false, p); });
+        syncSelBar(); saveDrawings(); touch(); return true;
       }
       $('dDel').onclick = () => {
         if (deleteSelected()) return;
         if (measure) { measure = null; touch(); return; }
         if (drawings.length && confirm('Xoá tất cả hình vẽ của ' + state.symbol + '?')) {
           closeFibChCfg();
-          drawings = []; selId = null; syncSelBar(); saveDrawings(); touch();
+          drawings = []; selId = null;
+          if (tool === 'cursor') PLIST.forEach(p => { p.cvHover = null; setAuto(false, p); });
+          syncSelBar(); saveDrawings(); touch();
         }
       };
       document.addEventListener('keydown', e => {
@@ -7805,13 +7620,14 @@
         $('clkNow').textContent = `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())} UTC+7`;
         const into = dayMode === 'local' ? (nowSec + TZ) % 86400 : nowSec % 86400;
         $('clkLeft').textContent = (dayMode === 'local' ? 'Hết ngày: ' : 'Nến ngày đóng: ') + hms(86400 - into);
-        const bc = bottomChart();
+        const rsiOff = $('rsiPane').classList.contains('collapsed');
+        const bc = rsiOff ? main : rsiChart;
         const h = (bc.timeScale().height && bc.timeScale().height()) || 26;
         const sw = (main.priceScale('right').width && main.priceScale('right').width()) || 58;
         clock.style.height = h + 'px';
         $('scaleBtns').style.width = sw + 'px';
         $('scaleBtns').style.minWidth = sw + 'px';
-        $('scaleBtns').style.bottom = (bc === main ? h : 0) + 'px';
+        $('scaleBtns').style.bottom = (rsiOff ? h : 0) + 'px';
         clock.title = dayMode === 'local'
           ? 'Đếm ngược đến 00:00 giờ Việt Nam. Bấm để đổi sang giờ đóng nến ngày của Binance (07:00).'
           : 'Đếm ngược đến lúc nến ngày Binance đóng (07:00 giờ Việt Nam). Bấm để đổi sang hết ngày 00:00.';
@@ -7852,7 +7668,7 @@
         ctxMenu.style.left = Math.max(4, Math.min(x, innerWidth - w - 4)) + 'px';
         ctxMenu.style.top = Math.max(4, Math.min(y, innerHeight - h - 4)) + 'px';
       }
-      ['mainPane', 'rsiPane', 'fngPane'].forEach(id => $(id).addEventListener('contextmenu', e => {
+      ['mainPane', 'rsiPane'].forEach(id => $(id).addEventListener('contextmenu', e => {
         e.preventDefault();
         showCtx(e.clientX, e.clientY);
       }));
@@ -7870,10 +7686,10 @@
       window.addEventListener('blur', hideCtx);
       ctxMenu.addEventListener('contextmenu', e => e.preventDefault());
 
-      /* ---------- Đường nét đứt dóng giữa khung giá, RSI và Tham lam / Sợ hãi ---------- */
-      // Khung đang được rê chuột đã có đường dọc sẵn; nối đường dọc sang các khung còn lại đang mở.
-      const vsync = $('vsync'), vsync2 = $('vsync2');
-      function hideSync() { vsync.style.display = 'none'; vsync2.style.display = 'none'; }
+      /* ---------- Đường nét đứt dóng giữa khung giá và RSI ---------- */
+      // Khung đang được rê chuột đã có đường dọc sẵn; nối đường dọc sang khung còn lại đang mở.
+      const vsync = $('vsync');
+      function hideSync() { vsync.style.display = 'none'; }
       function placeVSeg(el, leftPx, topPx, bottomPx) {
         if (bottomPx - topPx < 1) { el.style.display = 'none'; return; }
         el.style.left = leftPx + 'px';
@@ -7884,24 +7700,16 @@
       function showSync(x, from) {
         if (x == null) { hideSync(); return; }
         const rsiOn = !$('rsiPane').classList.contains('collapsed');
-        const fngOn = !$('fngPane').classList.contains('collapsed');
-        if (!rsiOn && !fngOn) { hideSync(); return; }
+        if (!rsiOn) { hideSync(); return; }
         const cr = charts.getBoundingClientRect(), mr = $('mainPane').getBoundingClientRect();
-        const rr = rsiOn ? $('rsiPane').getBoundingClientRect() : null;
-        const fr = fngOn ? $('fngPane').getBoundingClientRect() : null;
-        const bc = bottomChart();
-        const tsH = (bc.timeScale().height && bc.timeScale().height()) || 26;
-        const bottomEdge = (fr ? fr.bottom : rr.bottom) - tsH;
+        const rr = $('rsiPane').getBoundingClientRect();
+        const tsH = (rsiChart.timeScale().height && rsiChart.timeScale().height()) || 26;
+        const bottomEdge = rr.bottom - tsH;
         const leftPx = Math.round(x + mr.left - cr.left);
-        vsync.style.display = 'none';
-        vsync2.style.display = 'none';
         if (from === 'main') {
           placeVSeg(vsync, leftPx, mr.bottom - cr.top, bottomEdge - cr.top);
-        } else if (from === 'rsi' && rr) {
+        } else if (from === 'rsi') {
           placeVSeg(vsync, leftPx, mr.top - cr.top, rr.top - cr.top);
-          if (fr) placeVSeg(vsync2, leftPx, rr.bottom - cr.top, bottomEdge - cr.top);
-        } else if (from === 'fng' && fr) {
-          placeVSeg(vsync, leftPx, mr.top - cr.top, fr.top - cr.top);
         }
       }
       // Bám đúng giữa nến (kể cả các cột trống ở tương lai / quá khứ)
@@ -7949,7 +7757,7 @@
         if (!chart || x == null || !Number.isFinite(x)) { hideTLabel(); return; }
         const time = timeAtChartX(chart, x, fallbackTime);
         if (time == null || !Number.isFinite(time)) { hideTLabel(); return; }
-        const tsChart = bottomChart();
+        const tsChart = $('rsiPane').classList.contains('collapsed') ? main : rsiChart;
         const tsH = (tsChart.timeScale().height && tsChart.timeScale().height()) || 26;
         lastHoverX = x;
         lastHoverChart = chart;
@@ -7968,7 +7776,7 @@
       function showPLabel(y) {
         if (y == null || !Number.isFinite(y)) { hidePLabel(); return; }
         const mp = $('mainPane');
-        const tsH = bottomChart() === main ? ((main.timeScale().height && main.timeScale().height()) || 26) : 0;
+        const tsH = $('rsiPane').classList.contains('collapsed') ? ((main.timeScale().height && main.timeScale().height()) || 26) : 0;
         const plotH = mp.clientHeight - tsH;
         if (plotH <= 0 || y < 0 || y > plotH) { hidePLabel(); return; }
         const price = candles.coordinateToPrice(y);
@@ -7993,11 +7801,6 @@
       $('rsiPane').addEventListener('pointerleave', () => {
         if (lastHoverChart === rsiChart) hideTLabel();
       });
-      $('fngPane').addEventListener('pointerleave', () => {
-        if (lastHoverChart === fngChart) hideTLabel();
-        const ctx = getFngContext();
-        updateFngLegend(ctx.anchor ? ctx.anchor.idx : state.data.length - 1);
-      });
 
       main.subscribeCrosshairMove(param => {
         const x = syncX(main, param);
@@ -8010,19 +7813,6 @@
         x == null ? hideSync() : showSync(x, 'rsi');
         showTLabel(rsiChart, x, param.time);
         hidePLabel();
-      });
-      fngChart.subscribeCrosshairMove(param => {
-        const x = syncX(fngChart, param);
-        x == null ? hideSync() : showSync(x, 'fng');
-        showTLabel(fngChart, x, param.time);
-        hidePLabel();
-        if (!param.time) {
-          const ctx = getFngContext();
-          updateFngLegend(ctx.anchor ? ctx.anchor.idx : state.data.length - 1);
-          return;
-        }
-        const i = state.data.findIndex(bar => bar.time === param.time);
-        if (i >= 0) updateLegend(i);
       });
 
       /* ---------- Watchlist (Tab bên phải giống TradingView) ---------- */
@@ -8488,11 +8278,10 @@
             ha: !!state.ha,
             showEma: !!state.showEma,
             showBb: !!state.showBb,
+            showSb: !!state.showSb,
             showVol: !!state.showVol,
             rsiOpen: !rsiPane.classList.contains('collapsed'),
             rsiH: rsiPane.style.height || '',
-            fngOpen: !fngPane.classList.contains('collapsed'),
-            fngH: fngPane.style.height || '',
             dark: !!state.dark,
             log: !!state.log,
             magnet: !!magnet,
@@ -8535,6 +8324,7 @@
         $('tgHA').classList.toggle('on', state.ha);
         $('tgEma').classList.toggle('on', state.showEma);
         $('tgBb').classList.toggle('on', state.showBb);
+        $('tgSb').classList.toggle('on', state.showSb);
         $('tgVol').classList.toggle('on', state.showVol);
 
         const rsiOpen = savedLayout && typeof savedLayout.rsiOpen === 'boolean' ? savedLayout.rsiOpen : true;
@@ -8543,14 +8333,6 @@
         splitter.classList.toggle('hidden', !rsiOpen);
         if (savedLayout && typeof savedLayout.rsiH === 'string' && savedLayout.rsiH) {
           rsiPane.style.height = savedLayout.rsiH;
-        }
-
-        const fngOpen = savedLayout && typeof savedLayout.fngOpen === 'boolean' ? savedLayout.fngOpen : true;
-        fngPane.classList.toggle('collapsed', !fngOpen);
-        $('tgFng').classList.toggle('on', fngOpen);
-        fngSplitter.classList.toggle('hidden', !fngOpen);
-        if (savedLayout && typeof savedLayout.fngH === 'string' && savedLayout.fngH) {
-          fngPane.style.height = savedLayout.fngH;
         }
         syncPaneTimeScales();
 
@@ -8624,8 +8406,8 @@
       wlConnectWs();
 
       restoreLayout();
-      loadFngCache();
-      fetchFng();
+      loadSbCache();
+      fetchSb();
       load();
       fetchMtf(true);
     })();
