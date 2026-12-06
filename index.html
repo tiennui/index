@@ -66,6 +66,40 @@
       white-space: nowrap;
     }
 
+    #tfWrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex: none;
+    }
+
+    #tfs {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    #tfs:empty {
+      display: none;
+    }
+
+    #btnTfMore {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 6px;
+    }
+
+    #btnTfMore .tf-arr {
+      font-size: 10px;
+      line-height: 1;
+      opacity: .75;
+    }
+
+    #tfCurLbl:empty {
+      display: none;
+    }
+
     .toolbar .sep {
       width: 1px;
       height: 22px;
@@ -2263,6 +2297,61 @@
       color: var(--text);
     }
 
+    #tfMenu {
+      position: fixed;
+      z-index: 95;
+      display: none;
+      min-width: 196px;
+      max-height: calc(100vh - 56px);
+      overflow-y: auto;
+      padding: 6px 0;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .25);
+      user-select: none;
+    }
+
+    #tfMenu.open {
+      display: block;
+    }
+
+    #tfMenu .tm-row {
+      gap: 8px;
+      padding: 5px 10px 5px 12px;
+    }
+
+    #tfMenu .tm-code {
+      width: 34px;
+      font-size: 12.5px;
+      font-weight: 700;
+      flex: none;
+    }
+
+    #tfMenu .tm-lb {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    #tfMenu .tm-row.on .tm-lb {
+      color: var(--accent);
+      opacity: .85;
+    }
+
+    #tfMenu .tm-star {
+      opacity: .42;
+    }
+
+    #tfMenu .tm-row:hover .tm-star {
+      opacity: .75;
+    }
+
+    #tfMenu .tm-star.fav {
+      opacity: 1;
+      color: #f5a623;
+    }
+
     .tm-hr {
       height: 1px;
       background: var(--line);
@@ -3234,7 +3323,12 @@
       <option value="PAXGUSDT">PAXGUSDT (Vàng)</option>
     </select>
     <span class="sep"></span>
-    <div id="tfs"></div>
+    <div id="tfWrap">
+      <div id="tfs"></div>
+      <button class="btn" id="btnTfMore" type="button" aria-haspopup="menu" aria-expanded="false"
+        title="Chọn khung thời gian &amp; đánh dấu sao hiển thị"><span id="tfCurLbl"></span><span
+          class="tf-arr">▾</span></button>
+    </div>
     <span class="sep"></span>
     <button class="btn" id="tgHA" title="Chuyển sang nến Heiken Ashi (RSI, EMA, Backtest vẫn tính trên giá thật)">Heiken
       Ashi</button>
@@ -3827,6 +3921,8 @@
       <span class="tm-lb">Cài đặt Fib channel…</span>
     </div>
   </div>
+
+  <div id="tfMenu" role="menu" aria-label="Chọn khung thời gian"></div>
 
   <div id="fibChCfg" role="dialog" aria-label="Cài đặt Fibonacci">
     <div class="fc-head">
@@ -4611,25 +4707,128 @@
       }
 
       /* ---------- Điều khiển ---------- */
-      const tfBox = $('tfs');
-      const setTfButtons = tf => tfBox.querySelectorAll('.btn').forEach(x => x.classList.toggle('on', x.dataset.tf === tf));
-      TFS.forEach(tf => {
-        const b = document.createElement('button');
-        b.className = 'btn' + (tf === state.interval ? ' on' : '');
-        b.textContent = TF_LABEL[tf] || tf;
-        b.dataset.tf = tf;
-        b.onclick = () => {
-          // Đang backtest: đổi khung nhưng giữ nguyên thời điểm đang phát lại
-          if (rp.phase !== 'off') { if (tf !== state.interval) switchReplayTf(tf); return; }
-          saveCurrentView();
-          state.interval = tf;
-          setTfButtons(tf);
-          saveLayout();
-          load(true);
-          try { renderMtf(); } catch (e) { }
-        };
-        tfBox.appendChild(b);
-      });
+      const TF_FAV_KEY = 'tfFavs_v1';
+      const TF_FAV_DEFAULT = ['1h', '4h', '1d', '3d', '1w'];
+      const TF_NAME = {
+        '1h': '1 giờ', '2h': '2 giờ', '4h': '4 giờ', '6h': '6 giờ', '8h': '8 giờ', '12h': '12 giờ',
+        '1d': '1 ngày', '2d': '2 ngày', '3d': '3 ngày', '1w': '1 tuần', '2w': '2 tuần', '1M': '1 tháng'
+      };
+      let tfFavs = new Set(TF_FAV_DEFAULT);
+      try {
+        const sv = JSON.parse(localStorage.getItem(TF_FAV_KEY) || 'null');
+        if (Array.isArray(sv)) tfFavs = new Set(sv.filter(tf => TFS.includes(tf)));
+        else if (savedLayout && Array.isArray(savedLayout.tfFavs)) tfFavs = new Set(savedLayout.tfFavs.filter(tf => TFS.includes(tf)));
+      } catch (e) { }
+      const saveTfFavs = () => {
+        try { localStorage.setItem(TF_FAV_KEY, JSON.stringify(TFS.filter(tf => tfFavs.has(tf)))); } catch (e) { }
+      };
+
+      const tfBox = $('tfs'), tfMenu = $('tfMenu'), btnTfMore = $('btnTfMore'), tfCurLbl = $('tfCurLbl');
+      function closeTfMenu() {
+        tfMenu.classList.remove('open');
+        btnTfMore.setAttribute('aria-expanded', 'false');
+        btnTfMore.classList.toggle('on', !tfFavs.has(state.interval));
+      }
+      function openTfMenu() {
+        const r = btnTfMore.getBoundingClientRect();
+        tfMenu.classList.add('open');
+        btnTfMore.setAttribute('aria-expanded', 'true');
+        btnTfMore.classList.add('on');
+        const mw = tfMenu.offsetWidth || 196;
+        tfMenu.style.left = Math.round(Math.max(4, Math.min(r.left, innerWidth - mw - 6))) + 'px';
+        tfMenu.style.top = Math.round(r.bottom + 4) + 'px';
+      }
+      function setTfButtons(tf) {
+        tfBox.querySelectorAll('.btn').forEach(x => x.classList.toggle('on', x.dataset.tf === tf));
+        tfMenu.querySelectorAll('.tm-row').forEach(x => x.classList.toggle('on', x.dataset.tf === tf));
+        const unstarred = !tfFavs.has(tf);
+        tfCurLbl.textContent = unstarred ? (TF_LABEL[tf] || tf) : '';
+        btnTfMore.classList.toggle('on', unstarred || tfMenu.classList.contains('open'));
+      }
+      function selectTimeframe(tf) {
+        if (!TFS.includes(tf)) return;
+        closeTfMenu();
+        // Đang backtest: đổi khung nhưng giữ nguyên thời điểm đang phát lại
+        if (rp.phase !== 'off') { if (tf !== state.interval) switchReplayTf(tf); return; }
+        saveCurrentView();
+        state.interval = tf;
+        setTfButtons(tf);
+        saveLayout();
+        load(true);
+        try { renderMtf(); } catch (e) { }
+      }
+      function toggleTfFav(tf) {
+        if (tfFavs.has(tf)) tfFavs.delete(tf);
+        else tfFavs.add(tf);
+        saveTfFavs();
+        renderTfBar();
+        saveLayout();
+      }
+      function renderTfBar() {
+        tfBox.innerHTML = '';
+        TFS.forEach(tf => {
+          if (!tfFavs.has(tf)) return;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn' + (tf === state.interval ? ' on' : '');
+          b.textContent = TF_LABEL[tf] || tf;
+          b.dataset.tf = tf;
+          b.onclick = () => selectTimeframe(tf);
+          tfBox.appendChild(b);
+        });
+        tfMenu.querySelectorAll('.tm-star').forEach(st => {
+          const fav = tfFavs.has(st.dataset.tf);
+          st.classList.toggle('fav', fav);
+          st.textContent = fav ? '★' : '☆';
+          st.title = fav ? 'Bỏ đánh dấu sao (ẩn khỏi thanh)' : 'Đánh dấu sao (hiện lên thanh)';
+        });
+        setTfButtons(state.interval);
+      }
+      (() => {
+        const hd = document.createElement('div');
+        hd.className = 'tm-hd';
+        hd.textContent = 'KHUNG THỜI GIAN';
+        tfMenu.appendChild(hd);
+        TFS.forEach(tf => {
+          const row = document.createElement('div');
+          row.className = 'tm-row' + (tf === state.interval ? ' on' : '');
+          row.dataset.tf = tf;
+          row.setAttribute('role', 'menuitem');
+          row.tabIndex = 0;
+
+          const code = document.createElement('span');
+          code.className = 'tm-code';
+          code.textContent = TF_LABEL[tf] || tf;
+
+          const lb = document.createElement('span');
+          lb.className = 'tm-lb';
+          lb.textContent = TF_NAME[tf] || tf;
+
+          const st = document.createElement('button');
+          st.type = 'button';
+          st.className = 'tm-star';
+          st.dataset.tf = tf;
+          st.setAttribute('aria-label', 'Đánh dấu sao ' + (TF_LABEL[tf] || tf));
+          st.onclick = e => { e.stopPropagation(); toggleTfFav(tf); };
+
+          row.append(code, lb, st);
+          row.onclick = () => selectTimeframe(tf);
+          row.onkeydown = e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectTimeframe(tf); }
+          };
+          tfMenu.appendChild(row);
+        });
+        renderTfBar();
+      })();
+      btnTfMore.onclick = e => {
+        e.stopPropagation();
+        tfMenu.classList.contains('open') ? closeTfMenu() : openTfMenu();
+      };
+      document.addEventListener('pointerdown', e => {
+        if (tfMenu.classList.contains('open') && !tfMenu.contains(e.target) && !btnTfMore.contains(e.target)) closeTfMenu();
+      }, true);
+      window.addEventListener('resize', closeTfMenu);
+      $('toolbar').addEventListener('scroll', closeTfMenu, { passive: true });
       const lgBox = $('lgToggle').closest('.legend');
       function setLegendCollapsed(c) {
         lgBox.classList.toggle('collapsed', c);
@@ -5747,9 +5946,7 @@
       $('mtfBody').addEventListener('click', e => {
         const tr = e.target.closest('tr[data-mtf]');
         if (!tr) return;
-        const tf = tr.dataset.mtf;
-        const btn = tfBox.querySelector(`.btn[data-tf="${tf}"]`);
-        if (btn) btn.click();
+        selectTimeframe(tr.dataset.mtf);
       });
       // Kéo thanh tiêu đề để di chuyển bảng đa khung
       (() => {
@@ -5805,7 +6002,7 @@
       };
       $('cClose').onclick = () => { cfg.classList.remove('open'); $('btnCfg').classList.remove('on'); };
       $('cReset').onclick = () => { state.rsi = { ...RSI_DEFAULT }; fillCfg(); applyCfg(); };
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('bbClose').click(); $('sbClose').click(); $('mtfClose').click(); } });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeTfMenu(); $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('bbClose').click(); $('sbClose').click(); $('mtfClose').click(); } });
 
       /* ---------- Chế độ Log ---------- */
       function applyLogMode() {
@@ -8275,6 +8472,7 @@
           const data = {
             symbol: state.symbol,
             interval: state.interval,
+            tfFavs: TFS.filter(tf => tfFavs.has(tf)),
             ha: !!state.ha,
             showEma: !!state.showEma,
             showBb: !!state.showBb,
@@ -8339,6 +8537,11 @@
         applyLogMode();
         ensureSymbolOption(state.symbol);
         $('symbol').value = state.symbol;
+        if (savedLayout && Array.isArray(savedLayout.tfFavs)) {
+          tfFavs = new Set(savedLayout.tfFavs.filter(tf => TFS.includes(tf)));
+          saveTfFavs();
+        }
+        renderTfBar();
         setTfButtons(state.interval);
 
         if (savedLayout) {
