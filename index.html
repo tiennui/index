@@ -2154,7 +2154,8 @@
       justify-content: center;
     }
 
-    #dTools .tb-grp.open .tb::after {
+    #dTools .tb-grp.open .tb::after,
+    #dTools .tb.open::after {
       display: none;
     }
 
@@ -2350,6 +2351,51 @@
     #tfMenu .tm-star.fav {
       opacity: 1;
       color: #f5a623;
+    }
+
+    #delMenu {
+      position: fixed;
+      z-index: 95;
+      display: none;
+      min-width: 232px;
+      padding: 6px 0;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .25);
+      user-select: none;
+    }
+
+    #delMenu.open {
+      display: block;
+    }
+
+    #delMenu .tm-row {
+      gap: 9px;
+      padding: 7px 12px;
+    }
+
+    #delMenu .tm-ic {
+      width: 20px;
+      height: 20px;
+    }
+
+    #delMenu .tm-cnt {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #delMenu .tm-row.dis {
+      opacity: .42;
+      pointer-events: none;
+    }
+
+    #delMenu .tm-row.danger:hover,
+    #delMenu .tm-row.danger:focus-visible {
+      color: var(--down);
     }
 
     .tm-hr {
@@ -3720,8 +3766,8 @@
             <path d="M3.5 14s4-6.5 10.5-6.5S24.5 14 24.5 14s-4 6.5-10.5 6.5S3.5 14 3.5 14z" />
             <circle cx="14" cy="14" r="3" />
           </svg></button>
-        <button class="tb" id="dDel" data-tip="Xoá hình đang chọn (Delete)" aria-label="Xoá hình vẽ"><svg
-            viewBox="0 0 28 28">
+        <button class="tb" id="dDel" type="button" aria-haspopup="menu" aria-expanded="false"
+          data-tip="Xoá hình vẽ &amp; chỉ báo" aria-label="Xoá hình vẽ &amp; chỉ báo"><svg viewBox="0 0 28 28">
             <path d="M6 8.5h16M11 8.5V5.5h6v3M8.5 8.5l1 14h9l1-14M12 12.5v6.5M16 12.5v6.5" />
           </svg></button>
       </div>
@@ -3923,6 +3969,35 @@
   </div>
 
   <div id="tfMenu" role="menu" aria-label="Chọn khung thời gian"></div>
+
+  <div id="delMenu" role="menu" aria-label="Xoá hình vẽ và chỉ báo">
+    <div class="tm-hd">XOÁ ĐỐI TƯỢNG</div>
+    <div class="tm-row" id="delAllDraw" role="menuitem" tabindex="0">
+      <svg class="tm-ic" viewBox="0 0 28 28">
+        <path d="M7.5 21L21 7.5" />
+        <circle cx="6.5" cy="22" r="2" />
+        <circle cx="22" cy="6.5" r="2" />
+      </svg>
+      <span class="tm-lb">Xoá tất cả hình vẽ</span>
+      <span class="tm-cnt" id="delDrawCnt"></span>
+    </div>
+    <div class="tm-row" id="delAllInd" role="menuitem" tabindex="0">
+      <svg class="tm-ic" viewBox="0 0 28 28">
+        <path d="M4 19l5.5-5.5 4 3.5L21 8.5l3 2" />
+        <path d="M4 23h20" />
+      </svg>
+      <span class="tm-lb">Xoá tất cả chỉ báo</span>
+      <span class="tm-cnt" id="delIndCnt"></span>
+    </div>
+    <div class="tm-hr"></div>
+    <div class="tm-row danger" id="delBoth" role="menuitem" tabindex="0">
+      <svg class="tm-ic" viewBox="0 0 28 28">
+        <path d="M6 8.5h16M11 8.5V5.5h6v3M8.5 8.5l1 14h9l1-14M12 12.5v6.5M16 12.5v6.5" />
+      </svg>
+      <span class="tm-lb">Xoá hình vẽ &amp; chỉ báo</span>
+      <span class="tm-cnt" id="delBothCnt"></span>
+    </div>
+  </div>
 
   <div id="fibChCfg" role="dialog" aria-label="Cài đặt Fibonacci">
     <div class="fc-head">
@@ -7490,6 +7565,7 @@
 
       const rangeMenu = $('rangeMenu'), grpRange = $('grpRange'), btnRangeMore = $('btnRangeMore');
       const fibMenu = $('fibMenu'), grpFib = $('grpFib'), btnFibMore = $('btnFibMore');
+      const delMenu = $('delMenu'), btnDel = $('dDel');
       function closeRangeMenu() {
         rangeMenu.classList.remove('open');
         grpRange.classList.remove('open');
@@ -7500,7 +7576,12 @@
         grpFib.classList.remove('open');
         btnFibMore.setAttribute('aria-expanded', 'false');
       }
-      function closeSubMenus() { closeRangeMenu(); closeFibMenu(); }
+      function closeDelMenu() {
+        delMenu.classList.remove('open');
+        btnDel.classList.remove('open');
+        btnDel.setAttribute('aria-expanded', 'false');
+      }
+      function closeSubMenus() { closeRangeMenu(); closeFibMenu(); closeDelMenu(); }
       function openSubMenu(menu, grp, btn) {
         closeSubMenus();
         const r = grp.getBoundingClientRect();
@@ -7583,6 +7664,7 @@
       document.addEventListener('pointerdown', e => {
         if (rangeMenu.classList.contains('open') && !rangeMenu.contains(e.target) && !grpRange.contains(e.target)) closeRangeMenu();
         if (fibMenu.classList.contains('open') && !fibMenu.contains(e.target) && !grpFib.contains(e.target)) closeFibMenu();
+        if (delMenu.classList.contains('open') && !delMenu.contains(e.target) && !btnDel.contains(e.target)) closeDelMenu();
       }, true);
       window.addEventListener('resize', closeSubMenus);
       window.addEventListener('blur', closeSubMenus);
@@ -7781,16 +7863,93 @@
         if (tool === 'cursor') PLIST.forEach(p => { p.cvHover = null; setAuto(false, p); });
         syncSelBar(); saveDrawings(); touch(); return true;
       }
-      $('dDel').onclick = () => {
-        if (deleteSelected()) return;
-        if (measure) { measure = null; touch(); return; }
-        if (drawings.length && confirm('Xoá tất cả hình vẽ của ' + state.symbol + '?')) {
-          closeFibChCfg();
-          drawings = []; selId = null;
-          if (tool === 'cursor') PLIST.forEach(p => { p.cvHover = null; setAuto(false, p); });
-          syncSelBar(); saveDrawings(); touch();
+      function removeAllDrawings() {
+        closeFibChCfg();
+        drawings = []; selId = null; measure = null;
+        if (cur) { cur = null; justStarted = false; brushing = false; }
+        if (tool === 'cursor') PLIST.forEach(p => { p.cvHover = null; setAuto(false, p); });
+        syncSelBar(); saveDrawings(); touch();
+      }
+      function countActiveIndicators() {
+        return [
+          state.showEma,
+          state.showBb,
+          state.showSb,
+          state.showVol,
+          !rsiPane.classList.contains('collapsed'),
+          mab.on
+        ].filter(Boolean).length;
+      }
+      function removeAllIndicators() {
+        if (state.showEma) {
+          state.showEma = false; $('tgEma').classList.remove('on');
+          emaSeries.forEach(s => s.s.applyOptions({ visible: false }));
+          $('eClose').click();
         }
+        if (state.showBb) {
+          state.showBb = false; $('tgBb').classList.remove('on');
+          bbUpper.applyOptions({ visible: false });
+          bbBasis.applyOptions({ visible: false });
+          bbLower.applyOptions({ visible: false });
+          $('bbClose').click(); touch();
+        }
+        if (state.showSb) {
+          state.showSb = false; $('tgSb').classList.remove('on');
+          renderSimpleBands(); $('sbClose').click();
+        }
+        if (state.showVol) {
+          state.showVol = false; $('tgVol').classList.remove('on');
+          vol.applyOptions({ visible: false });
+        }
+        if (!rsiPane.classList.contains('collapsed')) {
+          rsiPane.classList.add('collapsed');
+          $('tgRsi').classList.remove('on');
+          splitter.classList.add('hidden');
+          lockSync(100); syncPaneTimeScales();
+          $('cClose').click();
+        }
+        if (mab.on) mabOff();
+        if (state.auto) main.priceScale('right').applyOptions({ autoScale: true });
+        saveLayout();
+      }
+      function updateDelMenu() {
+        const drawCnt = drawings.length + (measure ? 1 : 0) + (cur ? 1 : 0);
+        const indCnt = countActiveIndicators();
+        const totalCnt = drawCnt + indCnt;
+        const setRow = (id, cntEl, cnt) => {
+          const row = $(id);
+          row.classList.toggle('dis', cnt <= 0);
+          row.setAttribute('aria-disabled', String(cnt <= 0));
+          $(cntEl).textContent = cnt > 0 ? String(cnt) : '0';
+        };
+        setRow('delAllDraw', 'delDrawCnt', drawCnt);
+        setRow('delAllInd', 'delIndCnt', indCnt);
+        setRow('delBoth', 'delBothCnt', totalCnt);
+      }
+      function openDelMenu() {
+        closeSubMenus();
+        updateDelMenu();
+        const r = btnDel.getBoundingClientRect();
+        delMenu.classList.add('open');
+        btnDel.classList.add('open');
+        btnDel.setAttribute('aria-expanded', 'true');
+        const mh = delMenu.offsetHeight;
+        delMenu.style.left = Math.round(r.right + 4) + 'px';
+        delMenu.style.top = Math.round(Math.max(4, Math.min(r.bottom - mh, innerHeight - mh - 4))) + 'px';
+      }
+      btnDel.onclick = e => {
+        e.stopPropagation();
+        delMenu.classList.contains('open') ? closeDelMenu() : openDelMenu();
       };
+      const bindDelAction = (id, fn) => {
+        const el = $(id);
+        const run = () => { if (el.classList.contains('dis')) return; closeDelMenu(); fn(); };
+        el.onclick = run;
+        el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); } };
+      };
+      bindDelAction('delAllDraw', removeAllDrawings);
+      bindDelAction('delAllInd', removeAllIndicators);
+      bindDelAction('delBoth', () => { removeAllDrawings(); removeAllIndicators(); });
       document.addEventListener('keydown', e => {
         if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
           if (e.key === 'Escape' && fibChDlg.classList.contains('open')) closeFibChCfg();
@@ -7799,7 +7958,7 @@
         if (e.key === 'Delete' || e.key === 'Backspace') { if (deleteSelected()) e.preventDefault(); }
         else if (e.key === 'Escape') {
           if (fibChDlg.classList.contains('open')) closeFibChCfg();
-          else if (rangeMenu.classList.contains('open') || fibMenu.classList.contains('open')) closeSubMenus();
+          else if (rangeMenu.classList.contains('open') || fibMenu.classList.contains('open') || delMenu.classList.contains('open')) closeSubMenus();
           else if (cur) { cur = null; justStarted = false; brushing = false; touch(); }
           else if (tool !== 'cursor') setTool('cursor');
           else { measure = null; selId = null; syncSelBar(); touch(); }
