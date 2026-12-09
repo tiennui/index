@@ -3201,6 +3201,48 @@
       transform: translateY(-50%);
     }
 
+    #vlineBars {
+      position: absolute;
+      left: var(--tbw);
+      top: 0;
+      bottom: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .vline-bar {
+      position: absolute;
+      top: 0;
+      width: 1.5px;
+      transform: translateX(-50%);
+    }
+
+    #vlines {
+      position: absolute;
+      left: var(--tbw);
+      bottom: 0;
+      z-index: 24;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .vline-lbl {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      padding: 0 7px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateX(-50%);
+    }
+
     .chart {
       position: absolute;
       inset: 0;
@@ -3791,6 +3833,10 @@
             <path d="M4 14h20" />
             <circle cx="14" cy="14" r="2.4" />
           </svg></button>
+        <button class="tb" data-tool="vline" data-tip="Đường dọc" aria-label="Đường dọc"><svg viewBox="0 0 28 28">
+            <path d="M14 4v20" />
+            <circle cx="14" cy="14" r="2.4" />
+          </svg></button>
         <button class="tb" data-tool="plabel" data-tip="Nhãn giá" aria-label="Nhãn giá"><svg viewBox="0 0 28 28">
             <path d="M5 23V9a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 23 9v7a1.5 1.5 0 0 1-1.5 1.5H11z" />
           </svg></button>
@@ -3897,6 +3943,8 @@
       </div>
       <div id="vsync"></div>
       <div id="vsync2"></div>
+      <div id="vlineBars"></div>
+      <div id="vlines"></div>
       <div id="tlabel"></div>
       <div id="clock" role="button" tabindex="0"><b id="clkNow">--:--:-- UTC+7</b><span id="clkLeft"></span></div>
       <div id="favBar" role="toolbar" aria-label="Công cụ vẽ yêu thích">
@@ -7122,6 +7170,21 @@
         return { text, w, h, gap, left, top, flipX, flipY };
       }
       function drawShape(s, sel) {
+        if (s.type === 'vline') {
+          const x = X(s.pts[0].t);
+          if (x == null || !isFinite(x)) { retryDraw = true; return; }
+          const col = s.color || '#2962ff';
+          cx.lineWidth = 1.5; cx.strokeStyle = col; cx.fillStyle = col; cx.setLineDash([]);
+          cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.stroke();
+          if (sel) {
+            const py = paneOf(s) === P.key ? Y(s.pts[0].p) : null;
+            const hy = (py != null && isFinite(py) && py >= 14 && py <= H - 16) ? py : H / 2;
+            cx.lineWidth = 2;
+            cx.beginPath(); cx.arc(x, hy, 5, 0, Math.PI * 2);
+            cx.fillStyle = '#fff'; cx.fill(); cx.strokeStyle = col; cx.stroke();
+          }
+          return;
+        }
         const pts = s.pts.map(toPx);
         if (!valid(pts) || pts.some(q => !isFinite(q.x) || !isFinite(q.y))) { retryDraw = true; return; }
         const [a, b] = pts, col = s.color || '#2962ff';
@@ -7307,6 +7370,7 @@
           cx.lineWidth = 2; cx.setLineDash([]);
           pts.forEach((p, i) => {
             if (s.type === 'hline') p = { x: (p.x >= 14 && p.x <= W - 16) ? p.x : W / 2, y: p.y };
+            if (s.type === 'vline') p = { x: p.x, y: (p.y >= 14 && p.y <= H - 16) ? p.y : H / 2 };
             cx.beginPath(); cx.arc(p.x, p.y, 5, 0, Math.PI * 2);
             cx.fillStyle = '#fff'; cx.fill(); cx.strokeStyle = col; cx.stroke();
           });
@@ -7482,6 +7546,41 @@
         ).join('');
       }
 
+      let vlineLblSig = '';
+      function syncVlineLabels(scaleW) {
+        const el = $('vlines'), barsEl = $('vlineBars');
+        if (!el) return;
+        const bc = bottomPaneChart();
+        const tsH = (bc.timeScale().height && bc.timeScale().height()) || 26;
+        const plotW = Math.max(0, $('mainPane').clientWidth - scaleW);
+        const items = [];
+        if (!hideDrawings && plotW > 0) {
+          useP(PANES.main);
+          for (const s of drawings) {
+            if (s.type !== 'vline' || !s.pts.length) continue;
+            const tm = s.pts[0].t;
+            const x = timeToX(tm);
+            if (x == null || !isFinite(x) || x < -40 || x > plotW + 40) continue;
+            const col = s.color || '#2962ff';
+            items.push({ x: +x.toFixed(2), col, txt: fmtTime(tm) });
+          }
+        }
+        const sig = [plotW, tsH, items.map(it => `${it.x}:${it.col}:${it.txt}`).join(';')].join('|');
+        if (sig === vlineLblSig) return;
+        vlineLblSig = sig;
+        el.style.width = plotW + 'px';
+        el.style.height = tsH + 'px';
+        el.innerHTML = items.map(it =>
+          `<div class="vline-lbl" style="left:${it.x}px;background:${it.col};color:${contrastText(it.col)}">${it.txt}</div>`
+        ).join('');
+        if (barsEl) {
+          barsEl.style.width = plotW + 'px';
+          barsEl.innerHTML = items.map(it =>
+            `<div class="vline-bar" style="left:${it.x}px;bottom:${tsH}px;background:${it.col}"></div>`
+          ).join('');
+        }
+      }
+
       function renderPane(p, scaleW, tsH) {
         const ts = p.chart.timeScale();
         const w = Math.max(0, p.el.clientWidth - scaleW), h = Math.max(0, p.el.clientHeight - tsH);
@@ -7535,7 +7634,7 @@
           drawMab();
         }
         if (!hideDrawings) {
-          drawings.forEach(d => { if (paneOf(d) === p.key) drawShape(d, d.id === selId); });
+          drawings.forEach(d => { if (paneOf(d) === p.key || d.type === 'vline') drawShape(d, d.id === selId); });
           if (measure && paneOf(measure) === p.key) drawShape(measure, false);
         }
         if (cur && paneOf(cur) === p.key) drawShape(cur, false);
@@ -7550,6 +7649,7 @@
         }
         cx.restore();
         syncHlineLabels(p, scaleW, h);
+        if (p.key === 'main') syncVlineLabels(scaleW);
         if (retryDraw) p.sig = '';
       }
       function frame() {
@@ -7585,6 +7685,10 @@
         return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
       }
       function hitBody(s, x, y) {
+        if (s.type === 'vline') {
+          const vx = X(s.pts[0].t);
+          return vx != null && isFinite(vx) && Math.abs(x - vx) <= 6;
+        }
         const pts = s.pts.map(toPx); if (!valid(pts)) return false;
         const [a, b] = pts;
         if (s.type === 'brush') {
@@ -7595,6 +7699,7 @@
         }
         if (s.type === 'trend' || s.type === 'arrow') return distSeg(x, y, a.x, a.y, b.x, b.y) <= 7;
         if (s.type === 'hline') return Math.abs(y - a.y) <= 6;
+        if (s.type === 'vline') return Math.abs(x - a.x) <= 6;
         if (s.type === 'prange') {
           const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), mx = (a.x + b.x) / 2;
           const y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
@@ -7642,8 +7747,8 @@
         if (hideDrawings) return null;
         for (let i = drawings.length - 1; i >= 0; i--) {
           const s = drawings[i];
-          if (paneOf(s) !== P.key) continue;
-          if (s.id === selId && s.type !== 'hline' && s.type !== 'brush') {
+          if (paneOf(s) !== P.key && s.type !== 'vline') continue;
+          if (s.id === selId && s.type !== 'hline' && s.type !== 'vline' && s.type !== 'brush') {
             const pts = s.pts.map(toPx);
             if (valid(pts)) {
               const hi = pts.findIndex(p => Math.hypot(x - p.x, y - p.y) <= 9);
@@ -7694,6 +7799,7 @@
       const HINTS = {
         trend: 'Bấm điểm đầu rồi bấm điểm cuối của đường xu hướng',
         hline: 'Bấm để đặt đường ngang',
+        vline: 'Bấm để đặt đường dọc',
         arrow: 'Bấm điểm đầu rồi bấm điểm cuối (đầu mũi tên)',
         plabel: 'Bấm để đặt nhãn giá tại điểm đó',
         prange: 'Bấm hai điểm để đo phạm vi giá',
@@ -7790,7 +7896,7 @@
               cur = { id: uid(), type: 'brush', pane: p.key, pts: [pt], color: dColor, w: brushW };
               brushing = true; brushLast = { x, y }; touch(); return;
             }
-            if (tool === 'hline' || tool === 'plabel') {
+            if (tool === 'hline' || tool === 'vline' || tool === 'plabel') {
               const d = { id: uid(), type: tool, pane: p.key, pts: [pt], color: dColor };
               drawings.push(d); selId = d.id; saveDrawings(); setTool('cursor'); return;
             }
@@ -7812,7 +7918,10 @@
           if (!h) { selId = null; setAuto(false, p); syncSelBar(); touch(); return; }
           e.preventDefault();
           selId = h.s.id; syncColor(); syncSelBar();
-          drag = { id: h.s.id, pane: p.key, handle: h.handle, sx: x, sy: y, orig: h.s.pts.map(toPx) };
+          drag = {
+            id: h.s.id, pane: p.key, handle: h.handle, sx: x, sy: y,
+            orig: h.s.type === 'vline' ? h.s.pts.map(pt => ({ x: X(pt.t), p: pt.p })) : h.s.pts.map(toPx)
+          };
           try { cv.setPointerCapture(e.pointerId); } catch (_) { }
           touch();
         });
@@ -7842,7 +7951,11 @@
           if (drag && drag.pane === p.key) {
             const s = drawings.find(d => d.id === drag.id); if (!s) return;
             if (drag.handle >= 0) { const pt = ptFromEvent(e); if (pt) s.pts[drag.handle] = pt; }
-            else {
+            else if (s.type === 'vline') {
+              const dx = x - drag.sx;
+              const tm = xToTime(drag.orig[0].x + dx);
+              if (tm != null) s.pts = [{ t: tm, p: drag.orig[0].p }];
+            } else {
               const dx = x - drag.sx, dy = y - drag.sy;
               const np = drag.orig.map(o => {
                 const tm = xToTime(o.x + dx), pr = P.series.coordinateToPrice(o.y + dy);
