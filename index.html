@@ -3422,6 +3422,7 @@
     <span class="sep"></span>
     <button class="btn" id="tgHA" title="Chuyển sang nến Heiken Ashi (RSI, EMA, Backtest vẫn tính trên giá thật)">Heiken
       Ashi</button>
+    <button class="btn" id="tgLine" title="Chuyển sang biểu đồ đường (Line theo giá đóng cửa)">Line</button>
     <button class="btn" id="btnCandle" aria-haspopup="dialog" title="Chỉnh màu thân, viền và râu nến">🎨 Màu
       nến</button>
     <button class="btn" id="tgEma">EMA 20/50/200</button>
@@ -3492,16 +3493,21 @@
 
   <div id="bbCfg" role="dialog" aria-label="Cài đặt Bollinger Bands">
     <h4>Cài đặt Bollinger Bands</h4>
-    <div class="f"><label for="bbLen">Chu kỳ (Length)</label><input id="bbLen" type="number" min="2" max="200" step="1"></div>
-    <div class="f"><label for="bbMult">Độ lệch chuẩn (StdDev)</label><input id="bbMult" type="number" min="0.1" max="10" step="0.1"></div>
+    <div class="f"><label for="bbLen">Chu kỳ (Length)</label><input id="bbLen" type="number" min="2" max="200" step="1">
+    </div>
+    <div class="f"><label for="bbMult">Độ lệch chuẩn (StdDev)</label><input id="bbMult" type="number" min="0.1" max="10"
+        step="0.1"></div>
     <div class="f"><label for="bbType">Đường giữa</label><select id="bbType">
         <option value="sma">SMA</option>
         <option value="ema">EMA</option>
       </select></div>
-    <div class="f"><label><input id="bbShowMid" type="checkbox" checked>Hiện đường giữa (Basis)</label><input id="bbMidCol" type="color" aria-label="Màu đường giữa"></div>
-    <div class="f"><label><input id="bbFill" type="checkbox" checked>Tô nền giữa 2 dải</label><input id="bbBandCol" type="color" aria-label="Màu dải trên và dưới"></div>
+    <div class="f"><label><input id="bbShowMid" type="checkbox" checked>Hiện đường giữa (Basis)</label><input
+        id="bbMidCol" type="color" aria-label="Màu đường giữa"></div>
+    <div class="f"><label><input id="bbFill" type="checkbox" checked>Tô nền giữa 2 dải</label><input id="bbBandCol"
+        type="color" aria-label="Màu dải trên và dưới"></div>
     <div class="err" id="bbErr"></div>
-    <div class="acts"><button class="btn" id="bbReset">Mặc định</button><button class="btn on" id="bbClose">Đóng</button>
+    <div class="acts"><button class="btn" id="bbReset">Mặc định</button><button class="btn on"
+        id="bbClose">Đóng</button>
     </div>
   </div>
 
@@ -3510,8 +3516,8 @@
         title="Tải lại Realized Price mới nhất" style="padding:2px 7px;font-size:12px">↻</button></h4>
     <div class="f"><label><input id="sbShowTop" type="checkbox" checked>Cycle Top (Đỉnh chu kỳ)</label><input
         id="sbTopCol" type="color" aria-label="Màu Cycle Top"></div>
-    <div class="f"><label><input id="sbShowMid" type="checkbox" checked>Midline (Đường giữa)</label><input
-        id="sbMidCol" type="color" aria-label="Màu Midline"></div>
+    <div class="f"><label><input id="sbShowMid" type="checkbox" checked>Midline (Đường giữa)</label><input id="sbMidCol"
+        type="color" aria-label="Màu Midline"></div>
     <div class="f"><label><input id="sbShowBot" type="checkbox" checked>Cycle Bottom (Đáy chu kỳ)</label><input
         id="sbBotCol" type="color" aria-label="Màu Cycle Bottom"></div>
     <div class="f"><label><input id="sbShowRp" type="checkbox">Realized Price (Giá vốn)</label><input id="sbRpCol"
@@ -3529,8 +3535,8 @@
         step="1"></div>
     <div class="f"><label for="mcSlow">Độ dài chậm (Slow)</label><input id="mcSlow" type="number" min="2" max="200"
         step="1"></div>
-    <div class="f"><label for="mcSig">Làm mượt Signal</label><input id="mcSig" type="number" min="1" max="200"
-        step="1"></div>
+    <div class="f"><label for="mcSig">Làm mượt Signal</label><input id="mcSig" type="number" min="1" max="200" step="1">
+    </div>
     <div class="f"><label for="mcOscType">Loại MA (Oscillator)</label><select id="mcOscType">
         <option value="ema">EMA</option>
         <option value="sma">SMA</option>
@@ -4170,7 +4176,8 @@
         showBb: (savedLayout && typeof savedLayout.showBb === 'boolean') ? savedLayout.showBb : true,
         showSb: (savedLayout && typeof savedLayout.showSb === 'boolean') ? savedLayout.showSb : true,
         showVol: !!(savedLayout && savedLayout.showVol),
-        ha: !!(savedLayout && savedLayout.ha),
+        ha: !!(savedLayout && savedLayout.ha && !savedLayout.line),
+        line: !!(savedLayout && savedLayout.line),
         dark: !!(savedLayout && savedLayout.dark),
         reqId: 0
       };
@@ -4257,7 +4264,12 @@
           priceLineColor: state.dark ? '#d1d4dc' : '#131722'
         };
       };
-      const candles = main.addCandlestickSeries({ ...candleOpts(), lastValueVisible: false });
+      const candles = main.addCandlestickSeries({ ...candleOpts(), lastValueVisible: false, visible: !state.line });
+      const priceLineSeries = main.addLineSeries({
+        color: '#2962ff', lineWidth: 2, lastValueVisible: false, priceLineVisible: true,
+        priceLineColor: state.dark ? '#d1d4dc' : '#131722', visible: !!state.line
+      });
+      const activePriceSeries = () => state.line ? priceLineSeries : candles;
       const vol = main.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false, visible: state.showVol });
       main.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
 
@@ -4702,12 +4714,45 @@
         return haCache[i];
       }
 
+      function buildLineData() {
+        return state.data.map(b => ({ time: b.time, value: b.close }));
+      }
+      function linePoint(i) {
+        const b = state.data[i];
+        return { time: b.time, value: b.close };
+      }
+      function applyChartStyle() {
+        candles.applyOptions({ visible: !state.line, lastValueVisible: rp.phase !== 'off' });
+        priceLineSeries.applyOptions({
+          visible: !!state.line,
+          priceLineColor: state.dark ? '#d1d4dc' : '#131722',
+          lastValueVisible: rp.phase !== 'off'
+        });
+        if (typeof PANES !== 'undefined' && PANES.main) PANES.main.series = activePriceSeries();
+        if (rp.pos && rp.pos.line) {
+          const oldSeries = rp.pos.series || candles;
+          const newSeries = activePriceSeries();
+          if (oldSeries !== newSeries) {
+            try { oldSeries.removePriceLine(rp.pos.line); } catch (_) { }
+            rp.pos.series = newSeries;
+            rp.pos.line = newSeries.createPriceLine({
+              price: rp.pos.entry, color: '#2962ff', lineWidth: 1,
+              lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: rp.pos.dir > 0 ? 'Long' : 'Short'
+            });
+          }
+        }
+        $('tgHA').classList.toggle('on', !!(state.ha && !state.line));
+        $('tgLine').classList.toggle('on', !!state.line);
+      }
+
       function renderAll(keepRange = true) {
         const p = palette();
         const prevRng = keepRange && state.data.length ? main.timeScale().getVisibleLogicalRange() : null;
         lockSync(80);
         guardViewRestore();
         candles.setData(buildCandles());
+        priceLineSeries.setData(buildLineData());
+        applyChartStyle();
         vol.setData(state.data.map(x => ({ time: x.time, value: x.volume, color: x.close >= x.open ? p.volUp : p.volDn })));
         vol.applyOptions({ visible: state.showVol });
         renderIndicators();
@@ -4983,6 +5028,7 @@
           else state.data.push(bar);
           const p = palette();
           candles.update(candlePoint(state.data.length - 1));
+          priceLineSeries.update(linePoint(state.data.length - 1));
           vol.update({ time: bar.time, value: bar.volume, color: bar.close >= bar.open ? p.volUp : p.volDn });
           renderIndicators();
           updateQuote(bar.close);
@@ -5533,9 +5579,20 @@
       };
       $('tgHA').onclick = e => {
         state.ha = !state.ha;
-        e.currentTarget.classList.toggle('on', state.ha);
+        if (state.ha) state.line = false;
         lockSync(60);
         candles.setData(buildCandles());
+        applyChartStyle();
+        try { touch(); } catch (_) { }
+        saveLayout();
+      };
+      $('tgLine').onclick = () => {
+        state.line = !state.line;
+        if (state.line) state.ha = false;
+        lockSync(60);
+        if (!state.line) candles.setData(buildCandles());
+        applyChartStyle();
+        try { tickTimer(); } catch (_) { }
         try { touch(); } catch (_) { }
         saveLayout();
       };
@@ -5582,8 +5639,8 @@
       function tickTimer() {
         const last = state.data[state.data.length - 1];
         if (!last || rp.phase !== 'off') { timerEl.style.display = 'none'; return; }
-        const shown = state.ha && haCache.length === state.data.length ? haCache[haCache.length - 1] : last;
-        const y = candles.priceToCoordinate(shown.close);
+        const shown = !state.line && state.ha && haCache.length === state.data.length ? haCache[haCache.length - 1] : last;
+        const y = activePriceSeries().priceToCoordinate(shown.close);
         if (y == null) { timerEl.style.display = 'none'; return; }
         let left = Math.max(0, Math.floor(closeTime(last.time) - (Date.now() / 1000 + TZ)));
         const days = Math.floor(left / 86400); left -= days * 86400;
@@ -6077,8 +6134,8 @@
 
           const w1Note = !macroRow ? ''
             : macroRow.dir === biasRow.dir ? ' (1W đồng pha)'
-            : macroRow.dir === 0 ? ' (1W trung tính)'
-            : ' (lưu ý ngược 1W → giảm vol)';
+              : macroRow.dir === 0 ? ' (1W trung tính)'
+                : ' (lưu ý ngược 1W → giảm vol)';
           const pendingTxt = ready ? '' : ' (đang tải thêm lịch sử 1 số khung…)';
 
           let vCls = 'flat', vTxt = `CHỜ · ${bull}↑/${bear}↓`, topCls = '', topTxt = `CHỜ ${bull}/${bear}`;
@@ -6148,7 +6205,7 @@
           const rsiCol = r.zone === 'xlo' ? 'var(--down)' : r.zone === 'xhi' ? 'var(--up)' : '#ab47bc';
           const pTxt = r.pTrend === 1 ? '<span style="color:var(--up)">↑ Tăng</span>'
             : r.pTrend === -1 ? '<span style="color:var(--down)">↓ Giảm</span>'
-            : '<span style="color:var(--muted)">~ Đi ngang</span>';
+              : '<span style="color:var(--muted)">~ Đi ngang</span>';
           const stCls = r.dir === 1 ? 'bull' : r.dir === -1 ? 'bear' : 'flat';
           let stLbl = r.dir === 1 ? 'Tăng' : r.dir === -1 ? 'Giảm' : 'Hồi / Chờ';
           if (r.zone === 'xlo') stLbl = 'Quá bán!';
@@ -6402,15 +6459,17 @@
         if (p !== 'select') { hideRpCurtain(); rbar.removeAttribute('data-prev'); }
         $('tgReplay').classList.toggle('on', p !== 'off');
         candles.applyOptions({ lastValueVisible: p !== 'off' });
+        priceLineSeries.applyOptions({ lastValueVisible: p !== 'off' });
         try { if (p !== 'off') mabOff(); } catch (e) { }
       }
       function pausePlay() {
         clearInterval(rp.timer); rp.timer = null; $('rPlay').textContent = '▶ Chạy';
       }
       function resetTrades() {
-        if (rp.pos && rp.pos.line) candles.removePriceLine(rp.pos.line);
+        if (rp.pos && rp.pos.line) (rp.pos.series || candles).removePriceLine(rp.pos.line);
         rp.pos = null; rp.trades = []; rp.markers = []; rp.balance = rp.start;
         candles.setMarkers([]);
+        priceLineSeries.setMarkers([]);
       }
       function resetReplayUI() {
         rp.switching = false;
@@ -6608,6 +6667,7 @@
         const bar = state.full[state.data.length], p = palette();
         state.data.push(bar);
         candles.update(candlePoint(state.data.length - 1));
+        priceLineSeries.update(linePoint(state.data.length - 1));
         vol.update({ time: bar.time, value: bar.volume, color: bar.close >= bar.open ? p.volUp : p.volDn });
         renderIndicators();
         updateQuote(bar.close);
@@ -6633,9 +6693,10 @@
         if (rp.phase !== 'run' || rp.pos) return;
         const b = lastBar(), qty = rp.balance / b.close, fee = qty * b.close * FEE;
         rp.balance -= fee;
+        const s = activePriceSeries();
         rp.pos = {
-          dir, entry: b.close, qty, fee, time: b.time,
-          line: candles.createPriceLine({
+          dir, entry: b.close, qty, fee, time: b.time, series: s,
+          line: s.createPriceLine({
             price: b.close, color: '#2962ff', lineWidth: 1,
             lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: dir > 0 ? 'Long' : 'Short'
           })
@@ -6645,6 +6706,7 @@
           color: dir > 0 ? '#089981' : '#f23645', shape: dir > 0 ? 'arrowUp' : 'arrowDown', text: dir > 0 ? 'Mua' : 'Bán'
         });
         candles.setMarkers(rp.markers);
+        priceLineSeries.setMarkers(rp.markers);
         updateStats();
       }
       function closePos() {
@@ -6653,9 +6715,10 @@
         rp.balance += gross - fee;
         const net = gross - fee - pos.fee;
         rp.trades.push({ dir: pos.dir, entry: pos.entry, exit: b.close, net, pct: net / (pos.qty * pos.entry) * 100 });
-        candles.removePriceLine(pos.line); rp.pos = null;
+        (pos.series || candles).removePriceLine(pos.line); rp.pos = null;
         rp.markers.push({ time: b.time, position: 'inBar', color: '#f5a623', shape: 'circle', text: 'Đóng' });
         candles.setMarkers(rp.markers);
+        priceLineSeries.setMarkers(rp.markers);
         updateStats();
       }
       $('rBuy').onclick = () => openPos(1);
@@ -7422,10 +7485,11 @@
       function renderPane(p, scaleW, tsH) {
         const ts = p.chart.timeScale();
         const w = Math.max(0, p.el.clientWidth - scaleW), h = Math.max(0, p.el.clientHeight - tsH);
+        const ps = activePriceSeries();
         const probe = p.key === 'main'
-          ? [candles.priceToCoordinate(1000), candles.priceToCoordinate(50000), candles.priceToCoordinate(100000)]
+          ? [ps.priceToCoordinate(1000), ps.priceToCoordinate(50000), ps.priceToCoordinate(100000)]
           : [rsiLine.priceToCoordinate(0), rsiLine.priceToCoordinate(50), rsiLine.priceToCoordinate(100)];
-        const dd = state.data, s = [w, h, scaleW, ver, dd.length, dd.length ? dd[0].time : 0, dd.length ? dd[dd.length - 1].time : 0, state.log, state.dark,
+        const dd = state.data, s = [w, h, scaleW, ver, dd.length, dd.length ? dd[0].time : 0, dd.length ? dd[dd.length - 1].time : 0, state.log, state.dark, state.line,
           ts.logicalToCoordinate(0), ts.logicalToCoordinate(100), ...probe].join('|');
         if (s === p.sig) return;
         p.sig = s; p.W = w; p.H = h;
@@ -7450,7 +7514,7 @@
                 const u = bbCache.up[i], l = bbCache.lo[i];
                 if (u == null || l == null) continue;
                 const x = ts.logicalToCoordinate(i);
-                const yu = candles.priceToCoordinate(u), yl = candles.priceToCoordinate(l);
+                const yu = ps.priceToCoordinate(u), yl = ps.priceToCoordinate(l);
                 if (x == null || yu == null || yl == null) continue;
                 ups.push([x, yu]);
                 los.push([x, yl]);
@@ -8444,7 +8508,7 @@
         const tsH = bottomPaneChart() === main ? ((main.timeScale().height && main.timeScale().height()) || 26) : 0;
         const plotH = mp.clientHeight - tsH;
         if (plotH <= 0 || y < 0 || y > plotH) { hidePLabel(); return; }
-        const price = candles.coordinateToPrice(y);
+        const price = activePriceSeries().coordinateToPrice(y);
         if (price == null || !Number.isFinite(price)) { hidePLabel(); return; }
         lastHoverY = y;
         const w = (main.priceScale('right').width && main.priceScale('right').width()) || 76;
@@ -8960,6 +9024,7 @@
             interval: state.interval,
             tfFavs: TFS.filter(tf => tfFavs.has(tf)),
             ha: !!state.ha,
+            line: !!state.line,
             showEma: !!state.showEma,
             showBb: !!state.showBb,
             showSb: !!state.showSb,
@@ -9007,7 +9072,9 @@
       function restoreLayout() {
         document.documentElement.dataset.theme = state.dark ? 'dark' : 'light';
         $('tgTheme').textContent = state.dark ? 'Giao diện sáng' : 'Giao diện tối';
-        $('tgHA').classList.toggle('on', state.ha);
+        $('tgHA').classList.toggle('on', !!(state.ha && !state.line));
+        $('tgLine').classList.toggle('on', !!state.line);
+        applyChartStyle();
         $('tgEma').classList.toggle('on', state.showEma);
         $('tgBb').classList.toggle('on', state.showBb);
         $('tgSb').classList.toggle('on', state.showSb);
