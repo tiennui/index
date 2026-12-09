@@ -947,8 +947,19 @@
       display: none;
     }
 
+    #haHistPane {
+      height: 15%;
+      max-height: 55%;
+      flex: none;
+    }
+
+    #haHistPane.collapsed {
+      display: none;
+    }
+
     #splitter,
-    #macdSplitter {
+    #macdSplitter,
+    #haHistSplitter {
       height: 7px;
       flex: none;
       cursor: row-resize;
@@ -959,7 +970,8 @@
     }
 
     #splitter::after,
-    #macdSplitter::after {
+    #macdSplitter::after,
+    #haHistSplitter::after {
       content: "";
       position: absolute;
       left: 50%;
@@ -975,24 +987,30 @@
     #splitter:hover,
     #splitter.drag,
     #macdSplitter:hover,
-    #macdSplitter.drag {
+    #macdSplitter.drag,
+    #haHistSplitter:hover,
+    #haHistSplitter.drag {
       background: var(--accent);
     }
 
     #splitter:hover::after,
     #splitter.drag::after,
     #macdSplitter:hover::after,
-    #macdSplitter.drag::after {
+    #macdSplitter.drag::after,
+    #haHistSplitter:hover::after,
+    #haHistSplitter.drag::after {
       background: #fff;
       opacity: .9;
     }
 
     #splitter.hidden,
-    #macdSplitter.hidden {
+    #macdSplitter.hidden,
+    #haHistSplitter.hidden {
       display: none;
     }
 
-    #lgMacd {
+    #lgMacd,
+    #lgHaHist {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -3480,6 +3498,7 @@
     <button class="btn" id="btnCfg" aria-haspopup="dialog">⚙ Cài đặt RSI</button>
     <button class="btn on" id="tgMacd" title="Bật / tắt chỉ báo MACD (12, 26, 9)">MACD</button>
     <button class="btn" id="btnMacd" aria-haspopup="dialog" title="Cài đặt thông số MACD">⚙</button>
+    <button class="btn on" id="tgHaHist" title="Bật / tắt khung Heiken Ashi Histogram (cột xanh/đỏ theo nến Heiken Ashi)">HA Hist</button>
     <button class="btn mtf-pill" id="btnMtf" aria-haspopup="dialog"
       title="Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D / 12H / 4H theo RSI + 2 đường TB">📊 Đa khung <span
         class="mtf-badge" id="mtfTopBadge">–</span></button>
@@ -3941,6 +3960,14 @@
         </div>
         <div class="chart" id="macd"></div>
       </div>
+      <div id="haHistSplitter" role="separator" aria-orientation="horizontal"
+        title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
+      <div class="pane" id="haHistPane">
+        <div class="legend">
+          <div class="row" id="lgHaHist"></div>
+        </div>
+        <div class="chart" id="haHist"></div>
+      </div>
       <div id="vsync"></div>
       <div id="vsync2"></div>
       <div id="vlineBars"></div>
@@ -4280,6 +4307,8 @@
       const rsiChart = LightweightCharts.createChart($('rsi'), chartOptions());
       rsiChart.applyOptions({ timeScale: { visible: false } });
       const macdChart = LightweightCharts.createChart($('macd'), chartOptions());
+      macdChart.applyOptions({ timeScale: { visible: false } });
+      const haHistChart = LightweightCharts.createChart($('haHist'), chartOptions());
 
       const p0 = palette();
       /* Nến: mặc định trắng đen (tự đảo theo nền sáng/tối), hỗ trợ tùy chỉnh màu và lưu localStorage */
@@ -4414,7 +4443,28 @@
       macdChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.1, bottom: 0.1 } });
       let macdCache = { m: [], s: [], h: [] };
 
-      // Bộ điều khiển trục thời gian chung (Master TimeAxis Controller) cho main, rsiChart & macdChart
+      /* ---------- Biểu đồ Heiken Ashi Histogram (cột xanh/đỏ theo thân nến HA) ---------- */
+      const haHistSeries = haHistChart.addHistogramSeries({
+        base: 0, priceLineVisible: false, lastValueVisible: true,
+        priceFormat: { type: 'custom', formatter: v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%', minMove: 0.01 }
+      });
+      let haHistZeroLine = null;
+      function setHaHistZeroLine() {
+        if (haHistZeroLine) { haHistSeries.removePriceLine(haHistZeroLine); haHistZeroLine = null; }
+        haHistZeroLine = haHistSeries.createPriceLine({
+          price: 0,
+          color: state.dark ? 'rgba(255,255,255,0.24)' : 'rgba(120,123,134,0.45)',
+          lineWidth: 1,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          axisLabelVisible: false,
+          title: ''
+        });
+      }
+      setHaHistZeroLine();
+      haHistChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.12, bottom: 0.12 } });
+      let haHistCache = [];
+
+      // Bộ điều khiển trục thời gian chung (Master TimeAxis Controller) cho main, rsiChart, macdChart & haHistChart
       const rsiHidden = () => {
         const el = $('rsiPane');
         return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
@@ -4423,7 +4473,12 @@
         const el = $('macdPane');
         return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
       };
+      const haHistHidden = () => {
+        const el = $('haHistPane');
+        return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
+      };
       const bottomPaneChart = () => {
+        if (!$('haHistPane').classList.contains('collapsed')) return haHistChart;
         if (!$('macdPane').classList.contains('collapsed')) return macdChart;
         if (!$('rsiPane').classList.contains('collapsed')) return rsiChart;
         return main;
@@ -4433,6 +4488,7 @@
         main.applyOptions({ timeScale: { visible: bc === main } });
         rsiChart.applyOptions({ timeScale: { visible: bc === rsiChart } });
         macdChart.applyOptions({ timeScale: { visible: bc === macdChart } });
+        haHistChart.applyOptions({ timeScale: { visible: bc === haHistChart } });
         try { tickClock(); } catch (_) { }
       }
       const sameRng = (a, b) => !!(a && b && Math.abs(a.from - b.from) < 1e-4 && Math.abs(a.to - b.to) < 1e-4);
@@ -4459,6 +4515,11 @@
             try { macdChart.timeScale().setVisibleLogicalRange(masterRange); }
             finally { syncingChart = null; }
           }
+          if (!haHistHidden() && skipChart !== haHistChart) {
+            syncingChart = haHistChart;
+            try { haHistChart.timeScale().setVisibleLogicalRange(masterRange); }
+            finally { syncingChart = null; }
+          }
         }
 
         function onChartRange(srcChart, r) {
@@ -4481,11 +4542,17 @@
             try { macdChart.timeScale().setVisibleLogicalRange(masterRange); }
             finally { syncingChart = null; }
           }
+          if (!haHistHidden()) {
+            syncingChart = haHistChart;
+            try { haHistChart.timeScale().setVisibleLogicalRange(masterRange); }
+            finally { syncingChart = null; }
+          }
         }
 
         main.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(main, r));
         rsiChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(rsiChart, r));
         macdChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(macdChart, r));
+        haHistChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(haHistChart, r));
 
         return {
           setRange: r => pushToCharts(r, null),
@@ -4513,6 +4580,8 @@
       $('rsiPane').addEventListener('wheel', settleSync, { passive: true });
       $('macdPane').addEventListener('pointerup', settleSync);
       $('macdPane').addEventListener('wheel', settleSync, { passive: true });
+      $('haHistPane').addEventListener('pointerup', settleSync);
+      $('haHistPane').addEventListener('wheel', settleSync, { passive: true });
 
       /* ---------- Chỉ báo ---------- */
       function sma(values, n) {
@@ -4661,6 +4730,7 @@
         try { touch(); } catch (e) { }
         cache = { R, E, W };
         renderMacd(t, c);
+        renderHaHist(d);
         renderSimpleBands();
         const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
         updateLegend(anchor ? anchor.idx : d.length - 1);
@@ -4739,6 +4809,45 @@
           `<span style="color:${macdCfg.sigCol}"><b>${fmtMacd(sv)}</b></span>`;
       }
 
+      function renderHaHist(d) {
+        if (!d || !d.length) {
+          haHistCache = [];
+          haHistSeries.setData([]);
+          updateHaHistLegend(-1);
+          return;
+        }
+        const pal = palette();
+        const vals = new Array(d.length);
+        const seriesData = new Array(d.length);
+        let prevHa = null;
+        for (let i = 0; i < d.length; i++) {
+          const ha = haCalc(d[i], prevHa);
+          prevHa = ha;
+          const pct = ha.open ? ((ha.close - ha.open) / ha.open) * 100 : 0;
+          const up = ha.close >= ha.open;
+          vals[i] = { pct, up };
+          seriesData[i] = { time: ha.time, value: pct, color: up ? pal.up : pal.down };
+        }
+        haHistCache = vals;
+        haHistSeries.setData(seriesData);
+        if (!haHistHidden()) timeAxisCtrl.snapNow();
+      }
+      function updateHaHistLegend(i) {
+        const el = $('lgHaHist');
+        if (!el) return;
+        const idx = (i != null && i >= 0 && i < haHistCache.length) ? i : (haHistCache.length - 1);
+        const it = idx >= 0 ? haHistCache[idx] : null;
+        if (!it) {
+          el.innerHTML = '<span style="color:var(--muted);font-weight:600">Heiken Ashi Histogram</span><span style="color:var(--muted)">–</span>';
+          return;
+        }
+        const col = it.up ? 'var(--up)' : 'var(--down)';
+        const sg = it.pct >= 0 ? '+' : '';
+        el.innerHTML =
+          `<span style="color:var(--muted);font-weight:600">Heiken Ashi Histogram</span>` +
+          `<span style="color:${col}"><b>${it.up ? 'Xanh' : 'Đỏ'} (${sg}${it.pct.toFixed(2)}%)</b></span>`;
+      }
+
       /* ---------- Nến Heiken Ashi ---------- */
       let haCache = [];
       function haCalc(b, prev) {
@@ -4815,6 +4924,7 @@
       function updateLegend(i) {
         updateSbLegend(i);
         updateMacdLegend(i);
+        updateHaHistLegend(i);
         const d = state.data[i]; if (!d) return;
         const prev = state.data[i - 1];
         const diff = prev ? d.close - prev.close : d.close - d.open;
@@ -5008,6 +5118,7 @@
         main.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         rsiChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         macdChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
+        haHistChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         titlePrice = null; // đổi mã / khung: bỏ giá cũ cho tới khi có giá mới
         updateTitle();
         $('loading').textContent = 'Đang tải dữ liệu từ Binance…';
@@ -5654,9 +5765,11 @@
         main.applyOptions({ crosshair: { horzLine: { labelVisible: false } } });
         rsiChart.applyOptions(chartOptions());
         macdChart.applyOptions(chartOptions());
+        haHistChart.applyOptions(chartOptions());
         syncPaneTimeScales();
         setLevels();
         setMacdZeroLine();
+        setHaHistZeroLine();
         candles.applyOptions(candleOpts());
         if (candleDlg.classList.contains('open')) fillCandleCfg();
         saveLayout();
@@ -5706,10 +5819,16 @@
       main.timeScale().subscribeVisibleLogicalRangeChange(tickTimer);
       main.priceScale('right').applyOptions({});
 
-      /* ---------- Kéo để đổi kích thước khung RSI & MACD ---------- */
+      /* ---------- Kéo để đổi kích thước khung RSI, MACD & HA Histogram ---------- */
       const splitter = $('splitter'), rsiPane = $('rsiPane'), charts = document.querySelector('.charts');
       const macdSplitter = $('macdSplitter'), macdPane = $('macdPane');
-      function bindRowSplitter(spEl, paneEl, otherPaneEl, otherSpEl) {
+      const haHistSplitter = $('haHistSplitter'), haHistPane = $('haHistPane');
+      const subRowSpecs = [
+        [splitter, rsiPane],
+        [macdSplitter, macdPane],
+        [haHistSplitter, haHistPane]
+      ];
+      function bindRowSplitter(spEl, paneEl) {
         let sY = 0, sH = 0;
         spEl.addEventListener('pointerdown', e => {
           sY = e.clientY; sH = paneEl.getBoundingClientRect().height;
@@ -5718,9 +5837,13 @@
         });
         spEl.addEventListener('pointermove', e => {
           if (!spEl.hasPointerCapture(e.pointerId)) return;
-          const otherH = otherPaneEl.classList.contains('collapsed') ? 0 : (otherPaneEl.getBoundingClientRect().height + otherSpEl.offsetHeight);
+          let otherH = 0;
+          for (const [oSp, oPane] of subRowSpecs) {
+            if (oPane === paneEl || oPane.classList.contains('collapsed')) continue;
+            otherH += oPane.getBoundingClientRect().height + oSp.offsetHeight;
+          }
           const total = charts.getBoundingClientRect().height - spEl.offsetHeight - otherH;
-          const h = Math.min(Math.max(60, total - 120), Math.max(60, sH + (sY - e.clientY)));
+          const h = Math.min(Math.max(54, total - 110), Math.max(54, sH + (sY - e.clientY)));
           paneEl.style.height = h + 'px';
         });
         const finish = e => {
@@ -5732,8 +5855,7 @@
         spEl.addEventListener('pointercancel', finish);
         spEl.addEventListener('dblclick', () => { paneEl.style.height = ''; saveLayout(); });
       }
-      bindRowSplitter(splitter, rsiPane, macdPane, macdSplitter);
-      bindRowSplitter(macdSplitter, macdPane, rsiPane, splitter);
+      subRowSpecs.forEach(([sp, pn]) => bindRowSplitter(sp, pn));
 
       // Bật / tắt hẳn khung RSI
       $('tgRsi').onclick = e => {
@@ -5812,6 +5934,20 @@
       $('mcClose').onclick = () => { macdDlg.classList.remove('open'); $('btnMacd').classList.remove('on'); };
       $('mcReset').onclick = () => { macdCfg = { ...MACD_DEFAULT }; fillMacdCfg(); applyMacdCfg(); };
       refreshMacdLabel();
+
+      // Bật / tắt khung Heiken Ashi Histogram
+      $('tgHaHist').onclick = e => {
+        const on = haHistPane.classList.toggle('collapsed') === false;
+        e.currentTarget.classList.toggle('on', on);
+        haHistSplitter.classList.toggle('hidden', !on);
+        lockSync(100);
+        syncPaneTimeScales();
+        if (on) {
+          const mr = main.timeScale().getVisibleLogicalRange();
+          requestAnimationFrame(() => { if (mr && !haHistHidden()) setSyncedRange(mr); });
+        }
+        saveLayout();
+      };
 
       function barTargetUtc(bar) {
         if (!bar) return null;
@@ -6287,6 +6423,7 @@
           if (anchor) {
             updateSbLegend(anchor.idx);
             updateMacdLegend(anchor.idx);
+            updateHaHistLegend(anchor.idx);
           }
         });
       }
@@ -7654,20 +7791,22 @@
       }
       function frame() {
         requestAnimationFrame(frame);
-        const ts = main.timeScale(), ps = main.priceScale('right'), rps = rsiChart.priceScale('right'), mps = macdChart.priceScale('right');
+        const ts = main.timeScale(), ps = main.priceScale('right'), rps = rsiChart.priceScale('right'), mps = macdChart.priceScale('right'), hps = haHistChart.priceScale('right');
         if (ps.options && rps.options) {
           const au = !!(ps.options().autoScale && rps.options().autoScale);
           if (au !== state.auto) { state.auto = au; $('tgAuto').classList.toggle('on', au); }
         }
-        if (ps.width && rps.width && mps.width) {
+        if (ps.width && rps.width && mps.width && hps.width) {
           const wm = ps.width();
           const wr = rsiHidden() ? 0 : rps.width();
           const wmc = macdHidden() ? 0 : mps.width();
-          const target = Math.max(wm || 0, wr || 0, wmc || 0);
-          if (target && ((wm && wm !== target) || (wr && wr !== target) || (wmc && wmc !== target))) {
+          const wha = haHistHidden() ? 0 : hps.width();
+          const target = Math.max(wm || 0, wr || 0, wmc || 0, wha || 0);
+          if (target && ((wm && wm !== target) || (wr && wr !== target) || (wmc && wmc !== target) || (wha && wha !== target))) {
             main.applyOptions({ rightPriceScale: { minimumWidth: target } });
             rsiChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
             macdChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
+            haHistChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
             timeAxisCtrl.snapNow();
           }
         }
@@ -8348,6 +8487,7 @@
           state.showVol,
           !rsiPane.classList.contains('collapsed'),
           !macdPane.classList.contains('collapsed'),
+          !haHistPane.classList.contains('collapsed'),
           mab.on
         ].filter(Boolean).length;
       }
@@ -8385,6 +8525,12 @@
           macdSplitter.classList.add('hidden');
           lockSync(100); syncPaneTimeScales();
           $('mcClose').click();
+        }
+        if (!haHistPane.classList.contains('collapsed')) {
+          haHistPane.classList.add('collapsed');
+          $('tgHaHist').classList.remove('on');
+          haHistSplitter.classList.add('hidden');
+          lockSync(100); syncPaneTimeScales();
         }
         if (mab.on) mabOff();
         if (state.auto) main.priceScale('right').applyOptions({ autoScale: true });
@@ -8479,6 +8625,7 @@
         main.priceScale('right').applyOptions({ autoScale: v });
         rsiChart.priceScale('right').applyOptions({ autoScale: v });
         macdChart.priceScale('right').applyOptions({ autoScale: v });
+        haHistChart.priceScale('right').applyOptions({ autoScale: v });
       }
       $('tgAuto').onclick = () => setAutoScale(!state.auto);
 
@@ -8502,7 +8649,7 @@
         ctxMenu.style.left = Math.max(4, Math.min(x, innerWidth - w - 4)) + 'px';
         ctxMenu.style.top = Math.max(4, Math.min(y, innerHeight - h - 4)) + 'px';
       }
-      ['mainPane', 'rsiPane', 'macdPane'].forEach(id => $(id).addEventListener('contextmenu', e => {
+      ['mainPane', 'rsiPane', 'macdPane', 'haHistPane'].forEach(id => $(id).addEventListener('contextmenu', e => {
         e.preventDefault();
         showCtx(e.clientX, e.clientY);
       }));
@@ -8533,26 +8680,25 @@
       }
       function showSync(x, from) {
         if (x == null) { hideSync(); return; }
-        const rsiOn = !$('rsiPane').classList.contains('collapsed');
-        const macdOn = !$('macdPane').classList.contains('collapsed');
-        if (!rsiOn && !macdOn) { hideSync(); return; }
-        const cr = charts.getBoundingClientRect(), mr = $('mainPane').getBoundingClientRect();
-        const rr = rsiOn ? $('rsiPane').getBoundingClientRect() : null;
-        const mcr = macdOn ? $('macdPane').getBoundingClientRect() : null;
+        const openPanes = ['mainPane', 'rsiPane', 'macdPane', 'haHistPane']
+          .map(id => $(id))
+          .filter(el => el && !el.classList.contains('collapsed'));
+        if (openPanes.length <= 1) { hideSync(); return; }
+        const idMap = { main: 'mainPane', rsi: 'rsiPane', macd: 'macdPane', hahist: 'haHistPane' };
+        const curEl = $(idMap[from]);
+        if (!curEl || curEl.classList.contains('collapsed')) { hideSync(); return; }
+        const cr = charts.getBoundingClientRect();
+        const mr = $('mainPane').getBoundingClientRect();
+        const curR = curEl.getBoundingClientRect();
+        const lastR = openPanes[openPanes.length - 1].getBoundingClientRect();
         const bc = bottomPaneChart();
         const tsH = (bc.timeScale().height && bc.timeScale().height()) || 26;
-        const bottomEdge = (mcr ? mcr.bottom : rr.bottom) - tsH;
+        const bottomEdge = lastR.bottom - tsH;
         const leftPx = Math.round(x + mr.left - cr.left);
         vsync.style.display = 'none';
         vsync2.style.display = 'none';
-        if (from === 'main') {
-          placeVSeg(vsync, leftPx, mr.bottom - cr.top, bottomEdge - cr.top);
-        } else if (from === 'rsi' && rr) {
-          placeVSeg(vsync, leftPx, mr.top - cr.top, rr.top - cr.top);
-          if (mcr) placeVSeg(vsync2, leftPx, rr.bottom - cr.top, bottomEdge - cr.top);
-        } else if (from === 'macd' && mcr) {
-          placeVSeg(vsync, leftPx, mr.top - cr.top, mcr.top - cr.top);
-        }
+        if (from !== 'main') placeVSeg(vsync, leftPx, mr.top - cr.top, curR.top - cr.top);
+        if (curR.bottom < bottomEdge) placeVSeg(from === 'main' ? vsync : vsync2, leftPx, curR.bottom - cr.top, bottomEdge - cr.top);
       }
       // Bám đúng giữa nến (kể cả các cột trống ở tương lai / quá khứ)
       const syncX = (chart, param) => {
@@ -8648,6 +8794,11 @@
         const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
         updateMacdLegend(anchor ? anchor.idx : state.data.length - 1);
       });
+      $('haHistPane').addEventListener('pointerleave', () => {
+        if (lastHoverChart === haHistChart) hideTLabel();
+        const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+        updateHaHistLegend(anchor ? anchor.idx : state.data.length - 1);
+      });
 
       main.subscribeCrosshairMove(param => {
         const x = syncX(main, param);
@@ -8669,6 +8820,19 @@
         if (!param.time) {
           const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
           updateMacdLegend(anchor ? anchor.idx : state.data.length - 1);
+          return;
+        }
+        const i = state.data.findIndex(bar => bar.time === param.time);
+        if (i >= 0) updateLegend(i);
+      });
+      haHistChart.subscribeCrosshairMove(param => {
+        const x = syncX(haHistChart, param);
+        x == null ? hideSync() : showSync(x, 'hahist');
+        showTLabel(haHistChart, x, param.time);
+        hidePLabel();
+        if (!param.time) {
+          const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+          updateHaHistLegend(anchor ? anchor.idx : state.data.length - 1);
           return;
         }
         const i = state.data.findIndex(bar => bar.time === param.time);
@@ -9146,6 +9310,8 @@
             rsiH: rsiPane.style.height || '',
             macdOpen: !macdPane.classList.contains('collapsed'),
             macdH: macdPane.style.height || '',
+            haHistOpen: !haHistPane.classList.contains('collapsed'),
+            haHistH: haHistPane.style.height || '',
             dark: !!state.dark,
             log: !!state.log,
             magnet: !!magnet,
@@ -9206,6 +9372,13 @@
         macdSplitter.classList.toggle('hidden', !macdOpen);
         if (savedLayout && typeof savedLayout.macdH === 'string' && savedLayout.macdH) {
           macdPane.style.height = savedLayout.macdH;
+        }
+        const haHistOpen = savedLayout && typeof savedLayout.haHistOpen === 'boolean' ? savedLayout.haHistOpen : true;
+        haHistPane.classList.toggle('collapsed', !haHistOpen);
+        $('tgHaHist').classList.toggle('on', haHistOpen);
+        haHistSplitter.classList.toggle('hidden', !haHistOpen);
+        if (savedLayout && typeof savedLayout.haHistH === 'string' && savedLayout.haHistH) {
+          haHistPane.style.height = savedLayout.haHistH;
         }
         syncPaneTimeScales();
 
