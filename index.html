@@ -4639,6 +4639,7 @@
       };
 
       let cache = {};
+      let rsi2dMarkers = [];
       function renderIndicators() {
         const d = state.data, t = d.map(x => x.time), c = d.map(x => x.close);
         lockSync(60);
@@ -4758,7 +4759,6 @@
         updateLegend(anchor ? anchor.idx : d.length - 1);
         try { scheduleMtfRender(true); } catch (e) { }
       }
-      let rsi2dMarkers = [];
       function syncPriceMarkers() {
         const merged = rp.markers.length
           ? rsi2dMarkers.concat(rp.markers).sort((a, b) => a.time - b.time)
@@ -7540,7 +7540,6 @@
           cx.lineWidth = 2; cx.setLineDash([]);
           pts.forEach((p, i) => {
             if (s.type === 'hline') p = { x: (p.x >= 14 && p.x <= W - 16) ? p.x : W / 2, y: p.y };
-            if (s.type === 'vline') p = { x: p.x, y: (p.y >= 14 && p.y <= H - 16) ? p.y : H / 2 };
             cx.beginPath(); cx.arc(p.x, p.y, 5, 0, Math.PI * 2);
             cx.fillStyle = '#fff'; cx.fill(); cx.strokeStyle = col; cx.stroke();
           });
@@ -7732,10 +7731,11 @@
             const x = timeToX(tm);
             if (x == null || !isFinite(x) || x < -40 || x > plotW + 40) continue;
             const col = s.color || '#2962ff';
-            items.push({ x: +x.toFixed(2), col, txt: fmtTime(tm) });
+            const w = s.w || 1.5;
+            items.push({ x: +x.toFixed(2), col, w, txt: fmtTime(tm) });
           }
         }
-        const sig = [plotW, tsH, items.map(it => `${it.x}:${it.col}:${it.txt}`).join(';')].join('|');
+        const sig = [plotW, tsH, items.map(it => `${it.x}:${it.col}:${it.w}:${it.txt}`).join(';')].join('|');
         if (sig === vlineLblSig) return;
         vlineLblSig = sig;
         el.style.width = plotW + 'px';
@@ -7746,7 +7746,7 @@
         if (barsEl) {
           barsEl.style.width = plotW + 'px';
           barsEl.innerHTML = items.map(it =>
-            `<div class="vline-bar" style="left:${it.x}px;bottom:${tsH}px;background:${it.col}"></div>`
+            `<div class="vline-bar" style="left:${it.x}px;width:${it.w}px;bottom:${tsH}px;background:${it.col}"></div>`
           ).join('');
         }
       }
@@ -7819,14 +7819,16 @@
         }
         cx.restore();
         syncHlineLabels(p, scaleW, h);
-        if (p.key === 'main') syncVlineLabels(scaleW);
         if (retryDraw) p.sig = '';
       }
       function frame() {
         requestAnimationFrame(frame);
         const ts = main.timeScale(), ps = main.priceScale('right'), rps = rsiChart.priceScale('right'), mps = macdChart.priceScale('right'), hps = haHistChart.priceScale('right');
-        if (ps.options && rps.options) {
-          const au = !!(ps.options().autoScale && rps.options().autoScale);
+        if (ps.options && rps.options && mps.options && hps.options) {
+          const au = !!(ps.options().autoScale
+            && (rsiHidden() || rps.options().autoScale)
+            && (macdHidden() || mps.options().autoScale)
+            && (haHistHidden() || hps.options().autoScale));
           if (au !== state.auto) { state.auto = au; $('tgAuto').classList.toggle('on', au); }
         }
         if (ps.width && rps.width && mps.width && hps.width) {
@@ -7848,6 +7850,7 @@
         const rsiOff = $('rsiPane').classList.contains('collapsed');
         renderPane(PANES.main, scaleW, bc === main ? ((ts.height && ts.height()) || 26) : 0);
         if (!rsiOff) renderPane(PANES.rsi, scaleW, bc === rsiChart ? ((rsiChart.timeScale().height && rsiChart.timeScale().height()) || 26) : 0);
+        syncVlineLabels(scaleW);
       }
 
       /* --- Kiểm tra trúng hình --- */
@@ -7871,7 +7874,6 @@
         }
         if (s.type === 'trend' || s.type === 'arrow') return distSeg(x, y, a.x, a.y, b.x, b.y) <= 7;
         if (s.type === 'hline') return Math.abs(y - a.y) <= 6;
-        if (s.type === 'vline') return Math.abs(x - a.x) <= 6;
         if (s.type === 'prange') {
           const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), mx = (a.x + b.x) / 2;
           const y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
@@ -8519,6 +8521,7 @@
           state.showBb,
           state.showSb,
           state.showVol,
+          state.rsiCross,
           !rsiPane.classList.contains('collapsed'),
           !macdPane.classList.contains('collapsed'),
           !haHistPane.classList.contains('collapsed'),
@@ -8545,6 +8548,10 @@
         if (state.showVol) {
           state.showVol = false; $('tgVol').classList.remove('on');
           vol.applyOptions({ visible: false });
+        }
+        if (state.rsiCross) {
+          state.rsiCross = false; $('tgRsiCross').classList.remove('on');
+          if (state.data.length) renderIndicators();
         }
         if (!rsiPane.classList.contains('collapsed')) {
           rsiPane.classList.add('collapsed');
@@ -9482,6 +9489,7 @@
           localStorage.removeItem(LAYOUT_KEY);
           localStorage.removeItem(VIEWS_KEY);
           localStorage.removeItem(WL_UI_KEY);
+          localStorage.removeItem(TF_FAV_KEY);
           localStorage.removeItem('lgCollapsed');
         } catch (e) { }
         location.reload();
