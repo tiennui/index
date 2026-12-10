@@ -7981,7 +7981,7 @@
         fib: 'Bấm điểm đầu và điểm cuối của sóng',
         fibch: 'Bấm điểm 1 và điểm 2 để tạo đường gốc, rồi bấm điểm 3 để mở rộng Fib channel',
         measure: 'Bấm hai điểm để đo giá và thời gian',
-        brush: 'Giữ chuột và rê để vẽ tự do · Esc để thoát cọ'
+        brush: 'Giữ chuột và rê để vẽ tự do'
       };
       function syncRangeBtn(rt) {
         const meta = RANGE_META[rt]; if (!meta) return;
@@ -8044,8 +8044,9 @@
       function endBrush() {
         if (!brushing) return;
         brushing = false;
-        if (cur && cur.type === 'brush') { drawings.push(cur); saveDrawings(); }
-        cur = null; touch();
+        if (cur && cur.type === 'brush') { drawings.push(cur); selId = cur.id; saveDrawings(); }
+        cur = null;
+        setTool('cursor');
       }
       function syncColor() {
         const s = drawings.find(d => d.id === selId);
