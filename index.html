@@ -2271,7 +2271,8 @@
 
     /* Menu con công cụ vẽ (Công cụ đo, Fibonacci) */
     #rangeMenu,
-    #fibMenu {
+    #fibMenu,
+    #markMenu {
       position: fixed;
       z-index: 95;
       display: none;
@@ -2286,7 +2287,8 @@
     }
 
     #rangeMenu.open,
-    #fibMenu.open {
+    #fibMenu.open,
+    #markMenu.open {
       display: block;
     }
 
@@ -3852,6 +3854,16 @@
             <path d="M14.5 7H21v6.5" />
             <circle cx="6.5" cy="21.5" r="2.2" />
           </svg></button>
+        <div class="tb-grp" id="grpMark">
+          <button class="tb" id="btnMark" data-tool="arrowup"
+            data-tip="Arrow mark up (bấm ▸ để mở Mũi tên đánh dấu)" aria-label="Arrow mark up"><svg viewBox="0 0 28 28">
+              <path d="M14 5l8 8h-5v9h-6v-9H6z" />
+            </svg></button>
+          <button class="tb-more" id="btnMarkMore" type="button" aria-haspopup="menu" aria-expanded="false"
+            aria-label="Mở menu Mũi tên đánh dấu" title="Mũi tên đánh dấu"><svg viewBox="0 0 8 12">
+              <path d="M2 2l4 4-4 4" />
+            </svg></button>
+        </div>
         <button class="tb" data-tool="hline" data-tip="Đường ngang" aria-label="Đường ngang"><svg viewBox="0 0 28 28">
             <path d="M4 14h20" />
             <circle cx="14" cy="14" r="2.4" />
@@ -4130,6 +4142,26 @@
           d="M14 5v2.2M14 20.8V23M5 14h2.2M20.8 14H23M7.6 7.6l1.6 1.6M18.8 18.8l1.6 1.6M20.4 7.6l-1.6 1.6M9.2 18.8l-1.6 1.6" />
       </svg>
       <span class="tm-lb">Cài đặt Fib channel…</span>
+    </div>
+  </div>
+
+  <div id="markMenu" role="menu" aria-label="Mũi tên đánh dấu">
+    <div class="tm-hd">MŨI TÊN ĐÁNH DẤU</div>
+    <div class="tm-row" data-mtool="arrowup" role="menuitem" tabindex="0">
+      <svg class="tm-ic" viewBox="0 0 28 28">
+        <path d="M14 5l8 8h-5v9h-6v-9H6z" />
+      </svg>
+      <span class="tm-lb">Arrow mark up</span>
+      <button class="tm-star" type="button" data-star="arrowup" aria-label="Yêu thích Arrow mark up"
+        title="Ghim lên thanh yêu thích">☆</button>
+    </div>
+    <div class="tm-row" data-mtool="arrowdn" role="menuitem" tabindex="0">
+      <svg class="tm-ic" viewBox="0 0 28 28">
+        <path d="M14 23l-8-8h5V6h6v9h5z" />
+      </svg>
+      <span class="tm-lb">Arrow mark down</span>
+      <button class="tm-star" type="button" data-star="arrowdn" aria-label="Yêu thích Arrow mark down"
+        title="Ghim lên thanh yêu thích">☆</button>
     </div>
   </div>
 
@@ -7392,6 +7424,28 @@
           cx.lineCap = 'butt';
         } else if (s.type === 'hline') {
           cx.beginPath(); cx.moveTo(0, a.y); cx.lineTo(W, a.y); cx.stroke();
+        } else if (s.type === 'arrowup') {
+          cx.beginPath();
+          cx.moveTo(a.x, a.y);
+          cx.lineTo(a.x + 9, a.y + 10);
+          cx.lineTo(a.x + 3.5, a.y + 10);
+          cx.lineTo(a.x + 3.5, a.y + 20);
+          cx.lineTo(a.x - 3.5, a.y + 20);
+          cx.lineTo(a.x - 3.5, a.y + 10);
+          cx.lineTo(a.x - 9, a.y + 10);
+          cx.closePath();
+          cx.fill();
+        } else if (s.type === 'arrowdn') {
+          cx.beginPath();
+          cx.moveTo(a.x, a.y);
+          cx.lineTo(a.x + 9, a.y - 10);
+          cx.lineTo(a.x + 3.5, a.y - 10);
+          cx.lineTo(a.x + 3.5, a.y - 20);
+          cx.lineTo(a.x - 3.5, a.y - 20);
+          cx.lineTo(a.x - 3.5, a.y - 10);
+          cx.lineTo(a.x - 9, a.y - 10);
+          cx.closePath();
+          cx.fill();
         } else if (s.type === 'prange') {
           const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), mx = (a.x + b.x) / 2;
           const up = s.pts[1].p >= s.pts[0].p;
@@ -7874,6 +7928,8 @@
         }
         if (s.type === 'trend' || s.type === 'arrow') return distSeg(x, y, a.x, a.y, b.x, b.y) <= 7;
         if (s.type === 'hline') return Math.abs(y - a.y) <= 6;
+        if (s.type === 'arrowup') return Math.abs(x - a.x) <= 11 && y >= a.y - 3 && y <= a.y + 23;
+        if (s.type === 'arrowdn') return Math.abs(x - a.x) <= 11 && y <= a.y + 3 && y >= a.y - 23;
         if (s.type === 'prange') {
           const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), mx = (a.x + b.x) / 2;
           const y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
@@ -7922,7 +7978,7 @@
         for (let i = drawings.length - 1; i >= 0; i--) {
           const s = drawings[i];
           if (paneOf(s) !== P.key && s.type !== 'vline') continue;
-          if (s.id === selId && s.type !== 'hline' && s.type !== 'vline' && s.type !== 'brush') {
+          if (s.id === selId && s.type !== 'hline' && s.type !== 'vline' && s.type !== 'arrowup' && s.type !== 'arrowdn' && s.type !== 'brush') {
             const pts = s.pts.map(toPx);
             if (valid(pts)) {
               const hi = pts.findIndex(p => Math.hypot(x - p.x, y - p.y) <= 9);
@@ -7959,11 +8015,23 @@
           svg: '<svg viewBox="0 0 28 28"><path d="M8.2 12.2L20.2 6.8M8.2 18.2L20.5 12.6M6.5 23.2L20.5 16.8"/><circle cx="6.5" cy="13" r="2"/><circle cx="22" cy="6" r="2"/><circle cx="6.5" cy="19" r="2"/></svg>'
         }
       };
-      const SUB_META = { ...RANGE_META, ...FIB_META };
+      const MARK_META = {
+        arrowup: {
+          name: 'Arrow mark up',
+          svg: '<svg viewBox="0 0 28 28"><path d="M14 5l8 8h-5v9h-6v-9H6z"/></svg>'
+        },
+        arrowdn: {
+          name: 'Arrow mark down',
+          svg: '<svg viewBox="0 0 28 28"><path d="M14 23l-8-8h5V6h6v9h5z"/></svg>'
+        }
+      };
+      const SUB_META = { ...RANGE_META, ...FIB_META, ...MARK_META };
       let activeRangeTool = 'prange';
       try { const sv = localStorage.getItem('activeRangeTool'); if (sv && RANGE_META[sv]) activeRangeTool = sv; } catch (e) { }
       let activeFibTool = 'fibch';
       try { const sv = localStorage.getItem('activeFibTool'); if (sv && FIB_META[sv]) activeFibTool = sv; } catch (e) { }
+      let activeMarkTool = 'arrowup';
+      try { const sv = localStorage.getItem('activeMarkTool'); if (sv && MARK_META[sv]) activeMarkTool = sv; } catch (e) { }
       let favTools = [];
       try {
         const sv = JSON.parse(localStorage.getItem('favDrawTools') || '[]');
@@ -7975,6 +8043,8 @@
         hline: 'Bấm để đặt đường ngang',
         vline: 'Bấm để đặt đường dọc',
         arrow: 'Bấm điểm đầu rồi bấm điểm cuối (đầu mũi tên)',
+        arrowup: 'Bấm để đặt mũi tên lên (Arrow mark up)',
+        arrowdn: 'Bấm để đặt mũi tên xuống (Arrow mark down)',
         plabel: 'Bấm để đặt nhãn giá tại điểm đó',
         prange: 'Bấm hai điểm để đo phạm vi giá',
         drange: 'Bấm hai điểm để đo phạm vi ngày',
@@ -8007,6 +8077,17 @@
         b.innerHTML = meta.svg;
         document.querySelectorAll('#fibMenu .tm-row[data-ftool]').forEach(r => r.classList.toggle('on', r.dataset.ftool === ft));
       }
+      function syncMarkBtn(mt) {
+        const meta = MARK_META[mt]; if (!meta) return;
+        activeMarkTool = mt;
+        try { localStorage.setItem('activeMarkTool', mt); } catch (e) { }
+        const b = $('btnMark');
+        b.dataset.tool = mt;
+        b.dataset.tip = meta.name + ' (bấm ▸ để mở Mũi tên đánh dấu)';
+        b.setAttribute('aria-label', meta.name);
+        b.innerHTML = meta.svg;
+        document.querySelectorAll('#markMenu .tm-row[data-mtool]').forEach(r => r.classList.toggle('on', r.dataset.mtool === mt));
+      }
       function syncSelBar() {
         const s = drawings.find(d => d.id === selId);
         const isFib = !!(s && (s.type === 'fib' || s.type === 'fibch'));
@@ -8024,6 +8105,7 @@
         if (t !== 'cursor' && hideDrawings) setHideDrawings(false);
         if (RANGE_META[t]) syncRangeBtn(t);
         if (FIB_META[t]) syncFibBtn(t);
+        if (MARK_META[t]) syncMarkBtn(t);
         tool = t; cur = null; drag = null; brushing = false;
         PLIST.forEach(p => { p.hover = null; p.cvHover = null; });
         if (t !== 'cursor') { measure = null; selId = null; }
@@ -8071,8 +8153,9 @@
               cur = { id: uid(), type: 'brush', pane: p.key, pts: [pt], color: dColor, w: brushW };
               brushing = true; brushLast = { x, y }; touch(); return;
             }
-            if (tool === 'hline' || tool === 'vline' || tool === 'plabel') {
-              const d = { id: uid(), type: tool, pane: p.key, pts: [pt], color: dColor, w: brushW };
+            if (tool === 'hline' || tool === 'vline' || tool === 'plabel' || tool === 'arrowup' || tool === 'arrowdn') {
+              const col = tool === 'arrowup' ? '#089981' : tool === 'arrowdn' ? '#f23645' : dColor;
+              const d = { id: uid(), type: tool, pane: p.key, pts: [pt], color: col, w: brushW };
               drawings.push(d); selId = d.id; saveDrawings(); setTool('cursor'); return;
             }
             if (!cur) {
@@ -8210,6 +8293,7 @@
 
       const rangeMenu = $('rangeMenu'), grpRange = $('grpRange'), btnRangeMore = $('btnRangeMore');
       const fibMenu = $('fibMenu'), grpFib = $('grpFib'), btnFibMore = $('btnFibMore');
+      const markMenu = $('markMenu'), grpMark = $('grpMark'), btnMarkMore = $('btnMarkMore');
       const delMenu = $('delMenu'), btnDel = $('dDel');
       function closeRangeMenu() {
         rangeMenu.classList.remove('open');
@@ -8221,12 +8305,17 @@
         grpFib.classList.remove('open');
         btnFibMore.setAttribute('aria-expanded', 'false');
       }
+      function closeMarkMenu() {
+        markMenu.classList.remove('open');
+        grpMark.classList.remove('open');
+        btnMarkMore.setAttribute('aria-expanded', 'false');
+      }
       function closeDelMenu() {
         delMenu.classList.remove('open');
         btnDel.classList.remove('open');
         btnDel.setAttribute('aria-expanded', 'false');
       }
-      function closeSubMenus() { closeRangeMenu(); closeFibMenu(); closeDelMenu(); }
+      function closeSubMenus() { closeRangeMenu(); closeFibMenu(); closeMarkMenu(); closeDelMenu(); }
       function openSubMenu(menu, grp, btn) {
         closeSubMenus();
         const r = grp.getBoundingClientRect();
@@ -8239,9 +8328,10 @@
       }
       function toggleRangeMenu() { rangeMenu.classList.contains('open') ? closeRangeMenu() : openSubMenu(rangeMenu, grpRange, btnRangeMore); }
       function toggleFibMenu() { fibMenu.classList.contains('open') ? closeFibMenu() : openSubMenu(fibMenu, grpFib, btnFibMore); }
+      function toggleMarkMenu() { markMenu.classList.contains('open') ? closeMarkMenu() : openSubMenu(markMenu, grpMark, btnMarkMore); }
 
       function renderFavBar() {
-        document.querySelectorAll('#rangeMenu .tm-star, #fibMenu .tm-star').forEach(st => {
+        document.querySelectorAll('#rangeMenu .tm-star, #fibMenu .tm-star, #markMenu .tm-star').forEach(st => {
           const on = favTools.includes(st.dataset.star);
           st.classList.toggle('fav', on);
           st.textContent = on ? '★' : '☆';
@@ -8277,12 +8367,19 @@
             else { closeSubMenus(); setTool(b.dataset.tool); }
           };
           b.addEventListener('contextmenu', e => { e.preventDefault(); toggleFibMenu(); });
+        } else if (b.id === 'btnMark') {
+          b.onclick = () => {
+            if (tool === b.dataset.tool) toggleMarkMenu();
+            else { closeSubMenus(); setTool(b.dataset.tool); }
+          };
+          b.addEventListener('contextmenu', e => { e.preventDefault(); toggleMarkMenu(); });
         } else {
           b.onclick = () => { closeSubMenus(); setTool(b.dataset.tool); };
         }
       });
       btnRangeMore.onclick = e => { e.stopPropagation(); toggleRangeMenu(); };
       btnFibMore.onclick = e => { e.stopPropagation(); toggleFibMenu(); };
+      btnMarkMore.onclick = e => { e.stopPropagation(); toggleMarkMenu(); };
       rangeMenu.querySelectorAll('.tm-row').forEach(row => {
         const pick = () => { closeSubMenus(); setTool(row.dataset.rtool); };
         row.onclick = e => { if (!e.target.closest('.tm-star')) pick(); };
@@ -8293,11 +8390,16 @@
         row.onclick = e => { if (!e.target.closest('.tm-star')) pick(); };
         row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
       });
+      markMenu.querySelectorAll('.tm-row[data-mtool]').forEach(row => {
+        const pick = () => { closeSubMenus(); setTool(row.dataset.mtool); };
+        row.onclick = e => { if (!e.target.closest('.tm-star')) pick(); };
+        row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+      });
       $('fibRetMenuCfg').onclick = () => { closeSubMenus(); openFibCfg(null, 'fib'); };
       $('fibRetMenuCfg').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeSubMenus(); openFibCfg(null, 'fib'); } };
       $('fibMenuCfg').onclick = () => { closeSubMenus(); openFibCfg(null, 'fibch'); };
       $('fibMenuCfg').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeSubMenus(); openFibCfg(null, 'fibch'); } };
-      document.querySelectorAll('#rangeMenu .tm-star, #fibMenu .tm-star').forEach(st => {
+      document.querySelectorAll('#rangeMenu .tm-star, #fibMenu .tm-star, #markMenu .tm-star').forEach(st => {
         st.onclick = e => {
           e.stopPropagation();
           const k = st.dataset.star, idx = favTools.indexOf(k);
@@ -8309,6 +8411,7 @@
       document.addEventListener('pointerdown', e => {
         if (rangeMenu.classList.contains('open') && !rangeMenu.contains(e.target) && !grpRange.contains(e.target)) closeRangeMenu();
         if (fibMenu.classList.contains('open') && !fibMenu.contains(e.target) && !grpFib.contains(e.target)) closeFibMenu();
+        if (markMenu.classList.contains('open') && !markMenu.contains(e.target) && !grpMark.contains(e.target)) closeMarkMenu();
         if (delMenu.classList.contains('open') && !delMenu.contains(e.target) && !btnDel.contains(e.target)) closeDelMenu();
       }, true);
       window.addEventListener('resize', closeSubMenus);
@@ -8463,6 +8566,7 @@
 
       syncRangeBtn(activeRangeTool);
       syncFibBtn(activeFibTool);
+      syncMarkBtn(activeMarkTool);
       renderFavBar();
       const EYE_OPEN_SVG = '<svg viewBox="0 0 28 28"><path d="M3.5 14s4-6.5 10.5-6.5S24.5 14 24.5 14s-4 6.5-10.5 6.5S3.5 14 3.5 14z"/><circle cx="14" cy="14" r="3"/></svg>';
       const EYE_OFF_SVG = '<svg viewBox="0 0 28 28"><path d="M3.5 14s4-6.5 10.5-6.5c2.2 0 4.1.7 5.7 1.6M24.5 14s-4 6.5-10.5 6.5c-2.2 0-4.1-.7-5.7-1.6"/><path d="M12.1 12.1a3 3 0 0 0 3.8 3.8"/><path d="M5 23L23 5"/></svg>';
@@ -8623,7 +8727,7 @@
         if (e.key === 'Delete' || e.key === 'Backspace') { if (deleteSelected()) e.preventDefault(); }
         else if (e.key === 'Escape') {
           if (fibChDlg.classList.contains('open')) closeFibChCfg();
-          else if (rangeMenu.classList.contains('open') || fibMenu.classList.contains('open') || delMenu.classList.contains('open')) closeSubMenus();
+          else if (rangeMenu.classList.contains('open') || fibMenu.classList.contains('open') || markMenu.classList.contains('open') || delMenu.classList.contains('open')) closeSubMenus();
           else if (cur) { cur = null; justStarted = false; brushing = false; touch(); }
           else if (tool !== 'cursor') setTool('cursor');
           else { measure = null; selId = null; syncSelBar(); touch(); }
