@@ -4886,9 +4886,10 @@
           const ha = haCalc(d[i], prevHa);
           prevHa = ha;
           const pct = ha.open ? ((ha.close - ha.open) / ha.open) * 100 : 0;
+          const val = Math.max(-1, Math.min(1, pct));
           const up = ha.close >= ha.open;
           vals[i] = { pct, up };
-          seriesData[i] = { time: ha.time, value: pct, color: up ? pal.up : pal.down };
+          seriesData[i] = { time: ha.time, value: val, color: up ? pal.up : pal.down };
         }
         haHistCache = vals;
         haHistSeries.setData(seriesData);
