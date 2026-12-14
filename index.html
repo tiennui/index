@@ -3560,7 +3560,7 @@
     <button class="btn on" id="tgMacd" title="Bật / tắt chỉ báo MACD (12, 26, 9)">MACD</button>
     <button class="btn" id="btnMacd" aria-haspopup="dialog" title="Cài đặt thông số MACD">⚙</button>
     <button class="btn on" id="tgHaHist" title="Bật / tắt khung Heiken Ashi Histogram (cột xanh/đỏ theo nến Heiken Ashi)">HA Hist</button>
-    <button class="btn on" id="tgCmcFng" title="Bật / tắt khung CoinMarketCap Crypto Fear &amp; Greed Index (0–100)">F&amp;G CMC<span class="fng-val" id="cmcFngTop">–</span></button>
+    <button class="btn on" id="tgCmcFng" title="Bật / tắt khung Crypto Fear &amp; Greed Index — Alternative.me (02/2018 → nay)">F&amp;G<span class="fng-val" id="cmcFngTop">–</span></button>
     <button class="btn mtf-pill" id="btnMtf" aria-haspopup="dialog"
       title="Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D / 12H / 4H theo RSI + 2 đường TB">📊 Đa khung <span
         class="mtf-badge" id="mtfTopBadge">–</span></button>
@@ -4568,7 +4568,7 @@
       haHistChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.12, bottom: 0.12 } });
       let haHistCache = [];
 
-      /* ---------- Biểu đồ CoinMarketCap Fear & Greed Index (0–100) ---------- */
+      /* ---------- Biểu đồ Crypto Fear & Greed Index — Alternative.me (0–100, từ 02/2018) ---------- */
       const cmcFngLow = cmcFngChart.addBaselineSeries({
         baseValue: { type: 'price', price: 0 },
         topLineColor: 'transparent', bottomLineColor: 'transparent', lineWidth: 1,
@@ -4578,7 +4578,7 @@
         autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } })
       });
       const cmcFngHigh = cmcFngChart.addBaselineSeries({
-        baseValue: { type: 'price', price: 80 },
+        baseValue: { type: 'price', price: 75 },
         topLineColor: 'transparent', bottomLineColor: 'transparent', lineWidth: 1,
         topFillColor1: 'rgba(8,153,129,0.13)', topFillColor2: 'rgba(8,153,129,0.13)',
         bottomFillColor1: 'rgba(8,153,129,0.13)', bottomFillColor2: 'rgba(8,153,129,0.13)',
@@ -4595,10 +4595,9 @@
         cmcFngLevelLines.forEach(l => cmcFngLine.removePriceLine(l));
         const midCol = state.dark ? 'rgba(255,255,255,0.22)' : 'rgba(120,123,134,0.38)';
         cmcFngLevelLines = [
-          [20, 'rgba(234,57,67,0.55)'],
-          [40, midCol],
-          [60, midCol],
-          [80, 'rgba(8,153,129,0.55)']
+          [25, 'rgba(234,57,67,0.55)'],
+          [50, midCol],
+          [75, 'rgba(8,153,129,0.55)']
         ].map(([price, color]) => cmcFngLine.createPriceLine({
           price, color, lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: false, title: ''
         }));
@@ -6188,15 +6187,15 @@
         saveLayout();
       };
 
-      /* ---------- CoinMarketCap Crypto Fear & Greed Index ---------- */
-      const CMC_FNG_CACHE_KEY = 'cmcFngCache_v1';
-      const cmcFngState = { items: [], barVals: [], fetchedAt: 0, source: 'CoinMarketCap', loading: false, err: '' };
+      /* ---------- Crypto Fear & Greed Index (Alternative.me · 02/2018 → nay) ---------- */
+      const CMC_FNG_CACHE_KEY = 'altFngCache_v1';
+      const cmcFngState = { items: [], barVals: [], fetchedAt: 0, source: 'Alternative.me', loading: false, err: '' };
       function cmcFngMeta(v) {
         if (v == null || !Number.isFinite(v)) return { label: 'Chưa có dữ liệu', color: '#787b86', bg: 'rgba(120,123,134,0.16)' };
-        if (v < 20) return { label: 'Extreme Fear', color: '#ea3943', bg: 'rgba(234,57,67,0.16)' };
-        if (v < 40) return { label: 'Fear', color: '#f58220', bg: 'rgba(245,130,32,0.16)' };
-        if (v < 60) return { label: 'Neutral', color: '#e6a700', bg: 'rgba(243,186,47,0.18)' };
-        if (v < 80) return { label: 'Greed', color: '#8cc63f', bg: 'rgba(140,198,63,0.18)' };
+        if (v <= 24) return { label: 'Extreme Fear', color: '#ea3943', bg: 'rgba(234,57,67,0.16)' };
+        if (v <= 46) return { label: 'Fear', color: '#f58220', bg: 'rgba(245,130,32,0.16)' };
+        if (v <= 54) return { label: 'Neutral', color: '#e6a700', bg: 'rgba(243,186,47,0.18)' };
+        if (v <= 74) return { label: 'Greed', color: '#8cc63f', bg: 'rgba(140,198,63,0.18)' };
         return { label: 'Extreme Greed', color: '#089981', bg: 'rgba(8,153,129,0.16)' };
       }
       function cmcFngFindAt(utcSec) {
@@ -6223,8 +6222,8 @@
         if (!el) return;
         const srcTxt = cmcFngState.source ? `<span style="color:var(--muted);font-size:11px">(${cmcFngState.source})</span>` : '';
         el.innerHTML = v == null
-          ? `<span style="color:var(--muted);font-weight:600">CMC Fear &amp; Greed</span><span style="color:var(--muted)">${cmcFngState.loading ? 'Đang tải…' : (cmcFngState.err || '–')}</span>`
-          : `<span style="color:var(--muted);font-weight:600">CMC Fear &amp; Greed</span><span class="fng-tag" style="color:${m.color};background:${m.bg}">${v} · ${m.label}</span>${srcTxt}`;
+          ? `<span style="color:var(--muted);font-weight:600">Fear &amp; Greed</span><span style="color:var(--muted)">${cmcFngState.loading ? 'Đang tải…' : (cmcFngState.err || '–')}</span>`
+          : `<span style="color:var(--muted);font-weight:600">Fear &amp; Greed</span><span class="fng-tag" style="color:${m.color};background:${m.bg}">${v} · ${m.label}</span>${srcTxt}`;
       }
       function renderCmcFngSeries() {
         const d = state.data;
@@ -6240,7 +6239,7 @@
           const v = cmcFngFindAt(barTargetUtc(d[i]));
           vals[i] = v;
           lineData[i] = v == null ? { time: t } : { time: t, value: v, color: cmcFngMeta(v).color };
-          lowData[i] = { time: t, value: 20 };
+          lowData[i] = { time: t, value: 25 };
           highData[i] = { time: t, value: 100 };
         }
         cmcFngState.barVals = vals;
@@ -6259,7 +6258,7 @@
           if (sv && Array.isArray(sv.items) && sv.items.length) {
             cmcFngState.items = sv.items;
             cmcFngState.fetchedAt = sv.fetchedAt || 0;
-            cmcFngState.source = sv.source || 'CoinMarketCap';
+            cmcFngState.source = 'Alternative.me';
             if (state.data.length) renderCmcFngSeries();
             else updateCmcFngLegend(-1);
           }
@@ -6271,61 +6270,28 @@
         cmcFngState.loading = true;
         cmcFngState.err = '';
         updateCmcFngLegend(-1);
-        const nowSec = Math.floor(Date.now() / 1000) + 86400;
-        const cmcChartUrl = `https://api.coinmarketcap.com/data-api/v3/fear-greed/chart?start=1688169600&end=${nowSec}`;
-        let items = null, src = 'CoinMarketCap';
-        // 1) CMC public-api v3 (trực tiếp, có CORS=*)
         try {
-          const res = await fetch('https://pro-api.coinmarketcap.com/public-api/v3/fear-and-greed/historical?limit=500');
-          if (res.ok) {
-            const j = await res.json();
-            if (j && Array.isArray(j.data) && j.data.length) {
-              items = j.data.map(x => ({ ts: parseInt(x.timestamp, 10), v: Math.round(Number(x.value)) }));
-              src = 'CoinMarketCap';
+          const res = await fetch('https://api.alternative.me/fng/?limit=0');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const j = await res.json();
+          if (j && Array.isArray(j.data) && j.data.length) {
+            const byDay = new Map();
+            for (const x of j.data) {
+              const ts = parseInt(x.timestamp, 10), v = parseInt(x.value, 10);
+              if (Number.isFinite(ts) && Number.isFinite(v)) byDay.set(Math.floor(ts / 86400), { ts, v });
             }
-          }
-        } catch (_) { }
-        // 2) CMC data-api chart qua proxy CORS (full lịch sử từ 07/2023)
-        if (!items) {
-          try {
-            const res = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(cmcChartUrl));
-            if (res.ok) {
-              const j = await res.json();
-              if (j && j.data && Array.isArray(j.data.dataList) && j.data.dataList.length) {
-                items = j.data.dataList.map(x => ({ ts: parseInt(x.timestamp, 10), v: Math.round(Number(x.score)) }));
-                src = 'CoinMarketCap';
-              }
+            const clean = Array.from(byDay.values()).sort((a, b) => a.ts - b.ts);
+            if (clean.length) {
+              cmcFngState.items = clean;
+              cmcFngState.fetchedAt = Date.now();
+              cmcFngState.source = 'Alternative.me';
+              try { localStorage.setItem(CMC_FNG_CACHE_KEY, JSON.stringify({ fetchedAt: cmcFngState.fetchedAt, items: clean })); } catch (e) { }
             }
-          } catch (_) { }
-        }
-        // 3) Dự phòng Alternative.me nếu CMC giới hạn truy cập ẩn danh
-        if (!items) {
-          try {
-            const res = await fetch('https://api.alternative.me/fng/?limit=0');
-            if (res.ok) {
-              const j = await res.json();
-              if (j && Array.isArray(j.data) && j.data.length) {
-                items = j.data.map(x => ({ ts: parseInt(x.timestamp, 10), v: parseInt(x.value, 10) }));
-                src = 'Alternative.me · dự phòng';
-              }
-            }
-          } catch (_) { }
-        }
-        if (items) {
-          const clean = items.filter(x => Number.isFinite(x.ts) && Number.isFinite(x.v)).sort((a, b) => a.ts - b.ts);
-          const dedup = [];
-          for (const it of clean) {
-            if (dedup.length && dedup[dedup.length - 1].ts === it.ts) dedup[dedup.length - 1] = it;
-            else dedup.push(it);
+          } else {
+            cmcFngState.err = cmcFngState.items.length ? '' : 'Không có dữ liệu Fear & Greed';
           }
-          if (dedup.length) {
-            cmcFngState.items = dedup;
-            cmcFngState.fetchedAt = Date.now();
-            cmcFngState.source = src;
-            try { localStorage.setItem(CMC_FNG_CACHE_KEY, JSON.stringify({ fetchedAt: cmcFngState.fetchedAt, source: src, items: dedup })); } catch (e) { }
-          }
-        } else {
-          cmcFngState.err = cmcFngState.items.length ? 'Dùng dữ liệu đã lưu' : 'Không tải được CMC Fear & Greed';
+        } catch (e) {
+          cmcFngState.err = cmcFngState.items.length ? '' : 'Không tải được Alternative.me';
         }
         cmcFngState.loading = false;
         if (state.data.length) renderCmcFngSeries();
