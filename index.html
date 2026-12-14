@@ -957,9 +957,20 @@
       display: none;
     }
 
+    #fngPane {
+      height: 17%;
+      max-height: 55%;
+      flex: none;
+    }
+
+    #fngPane.collapsed {
+      display: none;
+    }
+
     #splitter,
     #macdSplitter,
-    #haHistSplitter {
+    #haHistSplitter,
+    #fngSplitter {
       height: 7px;
       flex: none;
       cursor: row-resize;
@@ -971,7 +982,8 @@
 
     #splitter::after,
     #macdSplitter::after,
-    #haHistSplitter::after {
+    #haHistSplitter::after,
+    #fngSplitter::after {
       content: "";
       position: absolute;
       left: 50%;
@@ -989,7 +1001,9 @@
     #macdSplitter:hover,
     #macdSplitter.drag,
     #haHistSplitter:hover,
-    #haHistSplitter.drag {
+    #haHistSplitter.drag,
+    #fngSplitter:hover,
+    #fngSplitter.drag {
       background: var(--accent);
     }
 
@@ -998,23 +1012,42 @@
     #macdSplitter:hover::after,
     #macdSplitter.drag::after,
     #haHistSplitter:hover::after,
-    #haHistSplitter.drag::after {
+    #haHistSplitter.drag::after,
+    #fngSplitter:hover::after,
+    #fngSplitter.drag::after {
       background: #fff;
       opacity: .9;
     }
 
     #splitter.hidden,
     #macdSplitter.hidden,
-    #haHistSplitter.hidden {
+    #haHistSplitter.hidden,
+    #fngSplitter.hidden {
       display: none;
     }
 
-    #lgMacd {
+    #lgMacd,
+    #lgCmcFng {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
       font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #lgCmcFng .fng-tag {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fng-val {
+      display: inline-block;
+      margin-left: 3px;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
@@ -3171,6 +3204,28 @@
       opacity: 0.95;
     }
 
+    #realPrice {
+      position: absolute;
+      right: 0;
+      z-index: 6;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      color: #fff;
+      border-radius: 2px 0 0 2px;
+      padding: 3px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 14px;
+      letter-spacing: -0.2px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      background: var(--up);
+      transform: translateY(-50%);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    }
+
     #hoverPrice {
       position: absolute;
       right: 0;
@@ -3505,6 +3560,7 @@
     <button class="btn on" id="tgMacd" title="Bật / tắt chỉ báo MACD (12, 26, 9)">MACD</button>
     <button class="btn" id="btnMacd" aria-haspopup="dialog" title="Cài đặt thông số MACD">⚙</button>
     <button class="btn on" id="tgHaHist" title="Bật / tắt khung Heiken Ashi Histogram (cột xanh/đỏ theo nến Heiken Ashi)">HA Hist</button>
+    <button class="btn on" id="tgCmcFng" title="Bật / tắt khung CoinMarketCap Crypto Fear &amp; Greed Index (0–100)">F&amp;G CMC<span class="fng-val" id="cmcFngTop">–</span></button>
     <button class="btn mtf-pill" id="btnMtf" aria-haspopup="dialog"
       title="Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D / 12H / 4H theo RSI + 2 đường TB">📊 Đa khung <span
         class="mtf-badge" id="mtfTopBadge">–</span></button>
@@ -3948,6 +4004,7 @@
         <div class="chart" id="main"></div>
         <div id="rpCurtain"><span class="rpc-tag" id="rpCurtainTag"></span></div>
         <div id="timer"></div>
+        <div id="realPrice"></div>
         <div id="hoverPrice"></div>
         <div id="hlines" class="hline-labels"></div>
         <canvas id="draw"></canvas>
@@ -3983,6 +4040,14 @@
           <div class="row" id="lgHaHist"></div>
         </div>
         <div class="chart" id="haHist"></div>
+      </div>
+      <div id="fngSplitter" role="separator" aria-orientation="horizontal"
+        title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
+      <div class="pane" id="fngPane">
+        <div class="legend">
+          <div class="row" id="lgCmcFng"></div>
+        </div>
+        <div class="chart" id="cmcFng"></div>
       </div>
       <div id="vsync"></div>
       <div id="vsync2"></div>
@@ -4346,6 +4411,8 @@
       const macdChart = LightweightCharts.createChart($('macd'), chartOptions());
       macdChart.applyOptions({ timeScale: { visible: false } });
       const haHistChart = LightweightCharts.createChart($('haHist'), chartOptions());
+      haHistChart.applyOptions({ timeScale: { visible: false } });
+      const cmcFngChart = LightweightCharts.createChart($('cmcFng'), chartOptions());
 
       const p0 = palette();
       /* Nến: mặc định trắng đen (tự đảo theo nền sáng/tối), hỗ trợ tùy chỉnh màu và lưu localStorage */
@@ -4501,7 +4568,45 @@
       haHistChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.12, bottom: 0.12 } });
       let haHistCache = [];
 
-      // Bộ điều khiển trục thời gian chung (Master TimeAxis Controller) cho main, rsiChart, macdChart & haHistChart
+      /* ---------- Biểu đồ CoinMarketCap Fear & Greed Index (0–100) ---------- */
+      const cmcFngLow = cmcFngChart.addBaselineSeries({
+        baseValue: { type: 'price', price: 0 },
+        topLineColor: 'transparent', bottomLineColor: 'transparent', lineWidth: 1,
+        topFillColor1: 'rgba(234,57,67,0.13)', topFillColor2: 'rgba(234,57,67,0.13)',
+        bottomFillColor1: 'rgba(234,57,67,0.13)', bottomFillColor2: 'rgba(234,57,67,0.13)',
+        priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+        autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } })
+      });
+      const cmcFngHigh = cmcFngChart.addBaselineSeries({
+        baseValue: { type: 'price', price: 80 },
+        topLineColor: 'transparent', bottomLineColor: 'transparent', lineWidth: 1,
+        topFillColor1: 'rgba(8,153,129,0.13)', topFillColor2: 'rgba(8,153,129,0.13)',
+        bottomFillColor1: 'rgba(8,153,129,0.13)', bottomFillColor2: 'rgba(8,153,129,0.13)',
+        priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
+        autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } })
+      });
+      const cmcFngLine = cmcFngChart.addLineSeries({
+        color: '#f3ba2f', lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
+        priceFormat: { type: 'price', precision: 0, minMove: 1 },
+        autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } })
+      });
+      let cmcFngLevelLines = [];
+      function setCmcFngLevels() {
+        cmcFngLevelLines.forEach(l => cmcFngLine.removePriceLine(l));
+        const midCol = state.dark ? 'rgba(255,255,255,0.22)' : 'rgba(120,123,134,0.38)';
+        cmcFngLevelLines = [
+          [20, 'rgba(234,57,67,0.55)'],
+          [40, midCol],
+          [60, midCol],
+          [80, 'rgba(8,153,129,0.55)']
+        ].map(([price, color]) => cmcFngLine.createPriceLine({
+          price, color, lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: false, title: ''
+        }));
+      }
+      setCmcFngLevels();
+      cmcFngChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.06, bottom: 0.06 } });
+
+      // Bộ điều khiển trục thời gian chung (Master TimeAxis Controller) cho main, rsiChart, macdChart, haHistChart & cmcFngChart
       const rsiHidden = () => {
         const el = $('rsiPane');
         return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
@@ -4514,7 +4619,12 @@
         const el = $('haHistPane');
         return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
       };
+      const cmcFngHidden = () => {
+        const el = $('fngPane');
+        return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
+      };
       const bottomPaneChart = () => {
+        if (!$('fngPane').classList.contains('collapsed')) return cmcFngChart;
         if (!$('haHistPane').classList.contains('collapsed')) return haHistChart;
         if (!$('macdPane').classList.contains('collapsed')) return macdChart;
         if (!$('rsiPane').classList.contains('collapsed')) return rsiChart;
@@ -4526,6 +4636,7 @@
         rsiChart.applyOptions({ timeScale: { visible: bc === rsiChart } });
         macdChart.applyOptions({ timeScale: { visible: bc === macdChart } });
         haHistChart.applyOptions({ timeScale: { visible: bc === haHistChart } });
+        cmcFngChart.applyOptions({ timeScale: { visible: bc === cmcFngChart } });
         try { tickClock(); } catch (_) { }
       }
       const sameRng = (a, b) => !!(a && b && Math.abs(a.from - b.from) < 1e-4 && Math.abs(a.to - b.to) < 1e-4);
@@ -4557,6 +4668,11 @@
             try { haHistChart.timeScale().setVisibleLogicalRange(masterRange); }
             finally { syncingChart = null; }
           }
+          if (!cmcFngHidden() && skipChart !== cmcFngChart) {
+            syncingChart = cmcFngChart;
+            try { cmcFngChart.timeScale().setVisibleLogicalRange(masterRange); }
+            finally { syncingChart = null; }
+          }
         }
 
         function onChartRange(srcChart, r) {
@@ -4584,12 +4700,18 @@
             try { haHistChart.timeScale().setVisibleLogicalRange(masterRange); }
             finally { syncingChart = null; }
           }
+          if (!cmcFngHidden()) {
+            syncingChart = cmcFngChart;
+            try { cmcFngChart.timeScale().setVisibleLogicalRange(masterRange); }
+            finally { syncingChart = null; }
+          }
         }
 
         main.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(main, r));
         rsiChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(rsiChart, r));
         macdChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(macdChart, r));
         haHistChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(haHistChart, r));
+        cmcFngChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(cmcFngChart, r));
 
         return {
           setRange: r => pushToCharts(r, null),
@@ -4619,6 +4741,8 @@
       $('macdPane').addEventListener('wheel', settleSync, { passive: true });
       $('haHistPane').addEventListener('pointerup', settleSync);
       $('haHistPane').addEventListener('wheel', settleSync, { passive: true });
+      $('fngPane').addEventListener('pointerup', settleSync);
+      $('fngPane').addEventListener('wheel', settleSync, { passive: true });
 
       /* ---------- Chỉ báo ---------- */
       function sma(values, n) {
@@ -4786,6 +4910,7 @@
         cache = { R, E, W };
         renderMacd(t, c);
         renderHaHist(d);
+        renderCmcFngSeries();
         renderSimpleBands();
         const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
         updateLegend(anchor ? anchor.idx : d.length - 1);
@@ -4988,6 +5113,7 @@
         updateSbLegend(i);
         updateMacdLegend(i);
         updateHaHistLegend(i);
+        updateCmcFngLegend(i);
         const d = state.data[i]; if (!d) return;
         const prev = state.data[i - 1];
         const diff = prev ? d.close - prev.close : d.close - d.open;
@@ -5182,6 +5308,7 @@
         rsiChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         macdChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         haHistChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
+        cmcFngChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         titlePrice = null; // đổi mã / khung: bỏ giá cũ cho tới khi có giá mới
         updateTitle();
         $('loading').textContent = 'Đang tải dữ liệu từ Binance…';
@@ -5805,6 +5932,7 @@
         lockSync(60);
         candles.setData(buildCandles());
         applyChartStyle();
+        try { tickTimer(); } catch (_) { }
         try { touch(); } catch (_) { }
         saveLayout();
       };
@@ -5829,10 +5957,12 @@
         rsiChart.applyOptions(chartOptions());
         macdChart.applyOptions(chartOptions());
         haHistChart.applyOptions(chartOptions());
+        cmcFngChart.applyOptions(chartOptions());
         syncPaneTimeScales();
         setLevels();
         setMacdZeroLine();
         setHaHistZeroLine();
+        setCmcFngLevels();
         candles.applyOptions(candleOpts());
         if (candleDlg.classList.contains('open')) fillCandleCfg();
         saveLayout();
@@ -5841,7 +5971,15 @@
 
       /* ---------- Đếm ngược đóng nến (dưới nhãn giá) ---------- */
       const SECS = { '1h': 3600, '2h': 7200, '4h': 14400, '6h': 21600, '8h': 28800, '12h': 43200, '1d': 86400, '2d': 172800, '3d': 259200, '1w': 604800, '2w': 1209600 };
-      const timerEl = $('timer');
+      const timerEl = $('timer'), realPriceEl = $('realPrice');
+      let realPriceLine = null;
+      function clearRealPriceOverlay() {
+        if (realPriceEl) realPriceEl.style.display = 'none';
+        if (realPriceLine) {
+          try { candles.removePriceLine(realPriceLine); } catch (_) { }
+          realPriceLine = null;
+        }
+      }
       function closeTime(openSec, tf = state.interval) {
         if (tf === '1M') {
           const d = new Date((openSec - TZ) * 1000);
@@ -5862,34 +6000,66 @@
       const pad2 = n => String(n).padStart(2, '0');
       function tickTimer() {
         const last = state.data[state.data.length - 1];
-        if (!last || rp.phase !== 'off') { timerEl.style.display = 'none'; return; }
-        const shown = !state.line && state.ha && haCache.length === state.data.length ? haCache[haCache.length - 1] : last;
+        if (!last || rp.phase !== 'off') { timerEl.style.display = 'none'; clearRealPriceOverlay(); return; }
+        const isHa = !state.line && state.ha && haCache.length === state.data.length;
+        const shown = isHa ? haCache[haCache.length - 1] : last;
         const y = activePriceSeries().priceToCoordinate(shown.close);
-        if (y == null) { timerEl.style.display = 'none'; return; }
+        if (y == null) { timerEl.style.display = 'none'; clearRealPriceOverlay(); return; }
         let left = Math.max(0, Math.floor(closeTime(last.time) - (Date.now() / 1000 + TZ)));
         const days = Math.floor(left / 86400); left -= days * 86400;
         const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
-        const cdStr = (days ? days + 'd ' : '') + `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+        const cdStr = days ? `${days}d ${h}h` : `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
         const prStr = fmt(shown.close);
+        const pal = palette();
+        const haCol = shown.close >= shown.open ? pal.up : pal.down;
         timerEl.innerHTML = `<span class="t-pr">${prStr}</span><span class="t-cd">${cdStr}</span>`;
         const w = (main.priceScale('right').width && main.priceScale('right').width()) || 76;
         timerEl.style.width = w + 'px';
         timerEl.style.top = y + 'px';
-        timerEl.style.background = shown.close >= shown.open ? palette().up : palette().down;
+        timerEl.style.background = haCol;
         timerEl.style.display = 'block';
+        if (isHa) {
+          const yReal = candles.priceToCoordinate(last.close);
+          const realCol = last.close >= last.open ? pal.up : pal.down;
+          if (realPriceLine) { try { candles.removePriceLine(realPriceLine); } catch (_) { } realPriceLine = null; }
+          realPriceLine = candles.createPriceLine({
+            price: last.close, color: realCol, lineWidth: 1,
+            lineStyle: LightweightCharts.LineStyle.Dotted, axisLabelVisible: false, title: ''
+          });
+          if (yReal != null && Number.isFinite(yReal)) {
+            realPriceEl.textContent = fmt(last.close);
+            realPriceEl.style.width = w + 'px';
+            realPriceEl.style.background = realCol;
+            realPriceEl.style.display = 'flex';
+            const hHa = timerEl.offsetHeight || 28;
+            const hReal = realPriceEl.offsetHeight || 20;
+            const minGap = (hHa + hReal) / 2 + 1;
+            let topReal = yReal;
+            if (Math.abs(topReal - y) < minGap) {
+              topReal = (last.close <= shown.close) ? (y + minGap) : (y - minGap);
+            }
+            realPriceEl.style.top = topReal + 'px';
+          } else {
+            realPriceEl.style.display = 'none';
+          }
+        } else {
+          clearRealPriceOverlay();
+        }
       }
       setInterval(tickTimer, 500);
       main.timeScale().subscribeVisibleLogicalRangeChange(tickTimer);
       main.priceScale('right').applyOptions({});
 
-      /* ---------- Kéo để đổi kích thước khung RSI, MACD & HA Histogram ---------- */
+      /* ---------- Kéo để đổi kích thước khung RSI, MACD, HA Histogram & CMC F&G ---------- */
       const splitter = $('splitter'), rsiPane = $('rsiPane'), charts = document.querySelector('.charts');
       const macdSplitter = $('macdSplitter'), macdPane = $('macdPane');
       const haHistSplitter = $('haHistSplitter'), haHistPane = $('haHistPane');
+      const fngSplitter = $('fngSplitter'), fngPane = $('fngPane');
       const subRowSpecs = [
         [splitter, rsiPane],
         [macdSplitter, macdPane],
-        [haHistSplitter, haHistPane]
+        [haHistSplitter, haHistPane],
+        [fngSplitter, fngPane]
       ];
       function bindRowSplitter(spEl, paneEl) {
         let sY = 0, sH = 0;
@@ -6014,6 +6184,164 @@
         if (on) {
           const mr = main.timeScale().getVisibleLogicalRange();
           requestAnimationFrame(() => { if (mr && !haHistHidden()) setSyncedRange(mr); });
+        }
+        saveLayout();
+      };
+
+      /* ---------- CoinMarketCap Crypto Fear & Greed Index ---------- */
+      const CMC_FNG_CACHE_KEY = 'cmcFngCache_v1';
+      const cmcFngState = { items: [], barVals: [], fetchedAt: 0, source: 'CoinMarketCap', loading: false, err: '' };
+      function cmcFngMeta(v) {
+        if (v == null || !Number.isFinite(v)) return { label: 'Chưa có dữ liệu', color: '#787b86', bg: 'rgba(120,123,134,0.16)' };
+        if (v < 20) return { label: 'Extreme Fear', color: '#ea3943', bg: 'rgba(234,57,67,0.16)' };
+        if (v < 40) return { label: 'Fear', color: '#f58220', bg: 'rgba(245,130,32,0.16)' };
+        if (v < 60) return { label: 'Neutral', color: '#e6a700', bg: 'rgba(243,186,47,0.18)' };
+        if (v < 80) return { label: 'Greed', color: '#8cc63f', bg: 'rgba(140,198,63,0.18)' };
+        return { label: 'Extreme Greed', color: '#089981', bg: 'rgba(8,153,129,0.16)' };
+      }
+      function cmcFngFindAt(utcSec) {
+        const arr = cmcFngState.items;
+        if (!arr.length || utcSec < arr[0].ts) return null;
+        let lo = 0, hi = arr.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (arr[mid].ts <= utcSec) lo = mid; else hi = mid - 1;
+        }
+        return arr[lo].v;
+      }
+      function updateCmcFngLegend(i) {
+        const el = $('lgCmcFng'), topEl = $('cmcFngTop');
+        const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+        const idx = (i != null && i >= 0 && i < cmcFngState.barVals.length) ? i : (anchor ? anchor.idx : cmcFngState.barVals.length - 1);
+        let v = (idx >= 0 && idx < cmcFngState.barVals.length) ? cmcFngState.barVals[idx] : null;
+        if (v == null && cmcFngState.items.length) v = cmcFngState.items[cmcFngState.items.length - 1].v;
+        const m = cmcFngMeta(v);
+        if (topEl) {
+          topEl.textContent = v == null ? '–' : String(v);
+          topEl.style.color = v == null ? '' : m.color;
+        }
+        if (!el) return;
+        const srcTxt = cmcFngState.source ? `<span style="color:var(--muted);font-size:11px">(${cmcFngState.source})</span>` : '';
+        el.innerHTML = v == null
+          ? `<span style="color:var(--muted);font-weight:600">CMC Fear &amp; Greed</span><span style="color:var(--muted)">${cmcFngState.loading ? 'Đang tải…' : (cmcFngState.err || '–')}</span>`
+          : `<span style="color:var(--muted);font-weight:600">CMC Fear &amp; Greed</span><span class="fng-tag" style="color:${m.color};background:${m.bg}">${v} · ${m.label}</span>${srcTxt}`;
+      }
+      function renderCmcFngSeries() {
+        const d = state.data;
+        if (!d.length) {
+          cmcFngState.barVals = [];
+          cmcFngLine.setData([]); cmcFngLow.setData([]); cmcFngHigh.setData([]);
+          updateCmcFngLegend(-1);
+          return;
+        }
+        const vals = new Array(d.length), lineData = new Array(d.length), lowData = new Array(d.length), highData = new Array(d.length);
+        for (let i = 0; i < d.length; i++) {
+          const t = d[i].time;
+          const v = cmcFngFindAt(barTargetUtc(d[i]));
+          vals[i] = v;
+          lineData[i] = v == null ? { time: t } : { time: t, value: v, color: cmcFngMeta(v).color };
+          lowData[i] = { time: t, value: 20 };
+          highData[i] = { time: t, value: 100 };
+        }
+        cmcFngState.barVals = vals;
+        const lastValid = vals.reduce((acc, v) => v != null ? v : acc, null);
+        if (lastValid != null) cmcFngLine.applyOptions({ color: cmcFngMeta(lastValid).color });
+        cmcFngLow.setData(lowData);
+        cmcFngHigh.setData(highData);
+        cmcFngLine.setData(lineData);
+        if (!cmcFngHidden()) timeAxisCtrl.snapNow();
+        const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+        updateCmcFngLegend(anchor ? anchor.idx : d.length - 1);
+      }
+      function loadCmcFngCache() {
+        try {
+          const sv = JSON.parse(localStorage.getItem(CMC_FNG_CACHE_KEY) || 'null');
+          if (sv && Array.isArray(sv.items) && sv.items.length) {
+            cmcFngState.items = sv.items;
+            cmcFngState.fetchedAt = sv.fetchedAt || 0;
+            cmcFngState.source = sv.source || 'CoinMarketCap';
+            if (state.data.length) renderCmcFngSeries();
+            else updateCmcFngLegend(-1);
+          }
+        } catch (e) { }
+      }
+      async function fetchCmcFng(force = false) {
+        if (cmcFngState.loading) return;
+        if (!force && cmcFngState.items.length && Date.now() - cmcFngState.fetchedAt < 3 * 3600 * 1000) return;
+        cmcFngState.loading = true;
+        cmcFngState.err = '';
+        updateCmcFngLegend(-1);
+        const nowSec = Math.floor(Date.now() / 1000) + 86400;
+        const cmcChartUrl = `https://api.coinmarketcap.com/data-api/v3/fear-greed/chart?start=1688169600&end=${nowSec}`;
+        let items = null, src = 'CoinMarketCap';
+        // 1) CMC public-api v3 (trực tiếp, có CORS=*)
+        try {
+          const res = await fetch('https://pro-api.coinmarketcap.com/public-api/v3/fear-and-greed/historical?limit=500');
+          if (res.ok) {
+            const j = await res.json();
+            if (j && Array.isArray(j.data) && j.data.length) {
+              items = j.data.map(x => ({ ts: parseInt(x.timestamp, 10), v: Math.round(Number(x.value)) }));
+              src = 'CoinMarketCap';
+            }
+          }
+        } catch (_) { }
+        // 2) CMC data-api chart qua proxy CORS (full lịch sử từ 07/2023)
+        if (!items) {
+          try {
+            const res = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(cmcChartUrl));
+            if (res.ok) {
+              const j = await res.json();
+              if (j && j.data && Array.isArray(j.data.dataList) && j.data.dataList.length) {
+                items = j.data.dataList.map(x => ({ ts: parseInt(x.timestamp, 10), v: Math.round(Number(x.score)) }));
+                src = 'CoinMarketCap';
+              }
+            }
+          } catch (_) { }
+        }
+        // 3) Dự phòng Alternative.me nếu CMC giới hạn truy cập ẩn danh
+        if (!items) {
+          try {
+            const res = await fetch('https://api.alternative.me/fng/?limit=0');
+            if (res.ok) {
+              const j = await res.json();
+              if (j && Array.isArray(j.data) && j.data.length) {
+                items = j.data.map(x => ({ ts: parseInt(x.timestamp, 10), v: parseInt(x.value, 10) }));
+                src = 'Alternative.me · dự phòng';
+              }
+            }
+          } catch (_) { }
+        }
+        if (items) {
+          const clean = items.filter(x => Number.isFinite(x.ts) && Number.isFinite(x.v)).sort((a, b) => a.ts - b.ts);
+          const dedup = [];
+          for (const it of clean) {
+            if (dedup.length && dedup[dedup.length - 1].ts === it.ts) dedup[dedup.length - 1] = it;
+            else dedup.push(it);
+          }
+          if (dedup.length) {
+            cmcFngState.items = dedup;
+            cmcFngState.fetchedAt = Date.now();
+            cmcFngState.source = src;
+            try { localStorage.setItem(CMC_FNG_CACHE_KEY, JSON.stringify({ fetchedAt: cmcFngState.fetchedAt, source: src, items: dedup })); } catch (e) { }
+          }
+        } else {
+          cmcFngState.err = cmcFngState.items.length ? 'Dùng dữ liệu đã lưu' : 'Không tải được CMC Fear & Greed';
+        }
+        cmcFngState.loading = false;
+        if (state.data.length) renderCmcFngSeries();
+        else updateCmcFngLegend(-1);
+      }
+      setInterval(() => fetchCmcFng(false), 3 * 3600 * 1000);
+      $('tgCmcFng').onclick = e => {
+        const on = fngPane.classList.toggle('collapsed') === false;
+        e.currentTarget.classList.toggle('on', on);
+        fngSplitter.classList.toggle('hidden', !on);
+        lockSync(100);
+        syncPaneTimeScales();
+        if (on) {
+          const mr = main.timeScale().getVisibleLogicalRange();
+          requestAnimationFrame(() => { if (mr && !cmcFngHidden()) setSyncedRange(mr); });
+          if (!cmcFngState.items.length) fetchCmcFng(true);
         }
         saveLayout();
       };
@@ -6493,6 +6821,7 @@
             updateSbLegend(anchor.idx);
             updateMacdLegend(anchor.idx);
             updateHaHistLegend(anchor.idx);
+            updateCmcFngLegend(anchor.idx);
           }
         });
       }
@@ -7878,25 +8207,28 @@
       }
       function frame() {
         requestAnimationFrame(frame);
-        const ts = main.timeScale(), ps = main.priceScale('right'), rps = rsiChart.priceScale('right'), mps = macdChart.priceScale('right'), hps = haHistChart.priceScale('right');
-        if (ps.options && rps.options && mps.options && hps.options) {
+        const ts = main.timeScale(), ps = main.priceScale('right'), rps = rsiChart.priceScale('right'), mps = macdChart.priceScale('right'), hps = haHistChart.priceScale('right'), fps = cmcFngChart.priceScale('right');
+        if (ps.options && rps.options && mps.options && hps.options && fps.options) {
           const au = !!(ps.options().autoScale
             && (rsiHidden() || rps.options().autoScale)
             && (macdHidden() || mps.options().autoScale)
-            && (haHistHidden() || hps.options().autoScale));
+            && (haHistHidden() || hps.options().autoScale)
+            && (cmcFngHidden() || fps.options().autoScale));
           if (au !== state.auto) { state.auto = au; $('tgAuto').classList.toggle('on', au); }
         }
-        if (ps.width && rps.width && mps.width && hps.width) {
+        if (ps.width && rps.width && mps.width && hps.width && fps.width) {
           const wm = ps.width();
           const wr = rsiHidden() ? 0 : rps.width();
           const wmc = macdHidden() ? 0 : mps.width();
           const wha = haHistHidden() ? 0 : hps.width();
-          const target = Math.max(wm || 0, wr || 0, wmc || 0, wha || 0);
-          if (target && ((wm && wm !== target) || (wr && wr !== target) || (wmc && wmc !== target) || (wha && wha !== target))) {
+          const wfg = cmcFngHidden() ? 0 : fps.width();
+          const target = Math.max(wm || 0, wr || 0, wmc || 0, wha || 0, wfg || 0);
+          if (target && ((wm && wm !== target) || (wr && wr !== target) || (wmc && wmc !== target) || (wha && wha !== target) || (wfg && wfg !== target))) {
             main.applyOptions({ rightPriceScale: { minimumWidth: target } });
             rsiChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
             macdChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
             haHistChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
+            cmcFngChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
             timeAxisCtrl.snapNow();
           }
         }
@@ -8630,6 +8962,7 @@
           !rsiPane.classList.contains('collapsed'),
           !macdPane.classList.contains('collapsed'),
           !haHistPane.classList.contains('collapsed'),
+          !fngPane.classList.contains('collapsed'),
           mab.on
         ].filter(Boolean).length;
       }
@@ -8676,6 +9009,12 @@
           haHistPane.classList.add('collapsed');
           $('tgHaHist').classList.remove('on');
           haHistSplitter.classList.add('hidden');
+          lockSync(100); syncPaneTimeScales();
+        }
+        if (!fngPane.classList.contains('collapsed')) {
+          fngPane.classList.add('collapsed');
+          $('tgCmcFng').classList.remove('on');
+          fngSplitter.classList.add('hidden');
           lockSync(100); syncPaneTimeScales();
         }
         if (mab.on) mabOff();
@@ -8772,6 +9111,7 @@
         rsiChart.priceScale('right').applyOptions({ autoScale: v });
         macdChart.priceScale('right').applyOptions({ autoScale: v });
         haHistChart.priceScale('right').applyOptions({ autoScale: v });
+        cmcFngChart.priceScale('right').applyOptions({ autoScale: v });
       }
       $('tgAuto').onclick = () => setAutoScale(!state.auto);
 
@@ -8795,7 +9135,7 @@
         ctxMenu.style.left = Math.max(4, Math.min(x, innerWidth - w - 4)) + 'px';
         ctxMenu.style.top = Math.max(4, Math.min(y, innerHeight - h - 4)) + 'px';
       }
-      ['mainPane', 'rsiPane', 'macdPane', 'haHistPane'].forEach(id => $(id).addEventListener('contextmenu', e => {
+      ['mainPane', 'rsiPane', 'macdPane', 'haHistPane', 'fngPane'].forEach(id => $(id).addEventListener('contextmenu', e => {
         e.preventDefault();
         showCtx(e.clientX, e.clientY);
       }));
@@ -8826,11 +9166,11 @@
       }
       function showSync(x, from) {
         if (x == null) { hideSync(); return; }
-        const openPanes = ['mainPane', 'rsiPane', 'macdPane', 'haHistPane']
+        const openPanes = ['mainPane', 'rsiPane', 'macdPane', 'haHistPane', 'fngPane']
           .map(id => $(id))
           .filter(el => el && !el.classList.contains('collapsed'));
         if (openPanes.length <= 1) { hideSync(); return; }
-        const idMap = { main: 'mainPane', rsi: 'rsiPane', macd: 'macdPane', hahist: 'haHistPane' };
+        const idMap = { main: 'mainPane', rsi: 'rsiPane', macd: 'macdPane', hahist: 'haHistPane', fng: 'fngPane' };
         const curEl = $(idMap[from]);
         if (!curEl || curEl.classList.contains('collapsed')) { hideSync(); return; }
         const cr = charts.getBoundingClientRect();
@@ -8945,6 +9285,11 @@
         const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
         updateHaHistLegend(anchor ? anchor.idx : state.data.length - 1);
       });
+      $('fngPane').addEventListener('pointerleave', () => {
+        if (lastHoverChart === cmcFngChart) hideTLabel();
+        const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+        updateCmcFngLegend(anchor ? anchor.idx : state.data.length - 1);
+      });
 
       main.subscribeCrosshairMove(param => {
         const x = syncX(main, param);
@@ -8979,6 +9324,19 @@
         if (!param.time) {
           const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
           updateHaHistLegend(anchor ? anchor.idx : state.data.length - 1);
+          return;
+        }
+        const i = state.data.findIndex(bar => bar.time === param.time);
+        if (i >= 0) updateLegend(i);
+      });
+      cmcFngChart.subscribeCrosshairMove(param => {
+        const x = syncX(cmcFngChart, param);
+        x == null ? hideSync() : showSync(x, 'fng');
+        showTLabel(cmcFngChart, x, param.time);
+        hidePLabel();
+        if (!param.time) {
+          const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+          updateCmcFngLegend(anchor ? anchor.idx : state.data.length - 1);
           return;
         }
         const i = state.data.findIndex(bar => bar.time === param.time);
@@ -9459,6 +9817,8 @@
             macdH: macdPane.style.height || '',
             haHistOpen: !haHistPane.classList.contains('collapsed'),
             haHistH: haHistPane.style.height || '',
+            cmcFngOpen: !fngPane.classList.contains('collapsed'),
+            cmcFngH: fngPane.style.height || '',
             dark: !!state.dark,
             log: !!state.log,
             magnet: !!magnet,
@@ -9528,6 +9888,13 @@
         haHistSplitter.classList.toggle('hidden', !haHistOpen);
         if (savedLayout && typeof savedLayout.haHistH === 'string' && savedLayout.haHistH) {
           haHistPane.style.height = savedLayout.haHistH;
+        }
+        const cmcFngOpen = savedLayout && typeof savedLayout.cmcFngOpen === 'boolean' ? savedLayout.cmcFngOpen : true;
+        fngPane.classList.toggle('collapsed', !cmcFngOpen);
+        $('tgCmcFng').classList.toggle('on', cmcFngOpen);
+        fngSplitter.classList.toggle('hidden', !cmcFngOpen);
+        if (savedLayout && typeof savedLayout.cmcFngH === 'string' && savedLayout.cmcFngH) {
+          fngPane.style.height = savedLayout.cmcFngH;
         }
         syncPaneTimeScales();
 
@@ -9607,6 +9974,8 @@
       wlConnectWs();
 
       restoreLayout();
+      loadCmcFngCache();
+      fetchCmcFng();
       loadSbCache();
       fetchSb();
       load();
