@@ -185,6 +185,309 @@
       min-height: 0;
       position: relative;
       padding-left: var(--tbw);
+      background: var(--bg);
+    }
+
+    /* ---------- Chế độ Đa khung biểu đồ (Multi-Chart Layout kiểu TradingView) ---------- */
+    #multiGrid {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+      gap: 0;
+      background: var(--line);
+      position: relative;
+    }
+
+    #multiGrid.ml-2v {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr;
+      gap: 3px;
+    }
+
+    #multiGrid.ml-2h {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 3px;
+    }
+
+    #multiGrid.ml-3v {
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: 1fr;
+      gap: 3px;
+    }
+
+    #multiGrid.ml-3l {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 3px;
+    }
+
+    #multiGrid.ml-3l > #pane1Cell {
+      grid-row: 1 / 3;
+    }
+
+    #multiGrid.ml-3t {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 3px;
+    }
+
+    #multiGrid.ml-3t > #pane1Cell {
+      grid-column: 1 / 3;
+    }
+
+    #multiGrid.ml-4 {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 3px;
+    }
+
+    #multiGrid:not(.ml-1) > .mp-active {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      z-index: 3;
+    }
+
+    .mp-cell {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .mp-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: var(--bg);
+    }
+
+    #multiGrid.ml-max {
+      grid-template-columns: 1fr !important;
+      grid-template-rows: 1fr !important;
+      gap: 0 !important;
+    }
+
+    #multiGrid.ml-max > :not(.mp-maximized) {
+      display: none !important;
+    }
+
+    #multiGrid.ml-max > .mp-maximized {
+      grid-column: 1 / -1 !important;
+      grid-row: 1 / -1 !important;
+    }
+
+    #btnPane1Max {
+      display: none;
+      position: absolute;
+      top: 6px;
+      right: 84px;
+      z-index: 25;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      line-height: 1;
+      opacity: .78;
+    }
+
+    #btnPane1Max:hover {
+      opacity: 1;
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    #multiGrid:not(.ml-1) #btnPane1Max {
+      display: inline-flex;
+    }
+
+    #btnLayout {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+    }
+
+    #btnLayout svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    #layoutMenu {
+      position: fixed;
+      top: 46px;
+      right: 12px;
+      z-index: 120;
+      display: none;
+      min-width: 256px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .24);
+      padding: 10px 12px;
+      color: var(--text);
+    }
+
+    #layoutMenu.open {
+      display: block;
+    }
+
+    #layoutMenu .lm-hd {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    #layoutMenu .lm-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    #layoutMenu .lm-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 4px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+    }
+
+    #layoutMenu .lm-opt:hover {
+      background: var(--hover);
+    }
+
+    #layoutMenu .lm-opt.on {
+      background: var(--active);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    #layoutMenu .lm-opt svg {
+      width: 24px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    #layoutMenu .lm-sep {
+      height: 1px;
+      background: var(--line);
+      margin: 8px 0;
+    }
+
+    #layoutMenu .lm-sync {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    #layoutMenu .lm-chk {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #layoutMenu .lm-chk input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Chế độ nhúng (khung phụ 2..4 trong bố cục đa khung) */
+    #btnEmbedDraw,
+    #btnPaneMax {
+      display: none;
+    }
+
+    body.is-embed .toolbar {
+      height: 34px;
+      padding: 0 6px;
+      gap: 2px;
+      font-size: 12px;
+    }
+
+    body.is-embed .btn {
+      padding: 3px 6px;
+      font-size: 12px;
+    }
+
+    body.is-embed select {
+      padding: 3px 6px;
+      font-size: 12px;
+    }
+
+    body.is-embed #btnLayout,
+    body.is-embed #btnMtf,
+    body.is-embed #tgReplay,
+    body.is-embed #tgMaBt,
+    body.is-embed #tgTheme,
+    body.is-embed #btnSaveLayout,
+    body.is-embed .live,
+    body.is-embed #btnCandle,
+    body.is-embed #btnEma,
+    body.is-embed #btnBb,
+    body.is-embed #tgSb,
+    body.is-embed #btnSb,
+    body.is-embed #tgVol,
+    body.is-embed #btnCfg,
+    body.is-embed #btnMacd,
+    body.is-embed #wlSplitter,
+    body.is-embed #wlPanel,
+    body.is-embed #wlRail,
+    body.is-embed .quote {
+      display: none !important;
+    }
+
+    body.is-embed #btnEmbedDraw,
+    body.is-embed #btnPaneMax {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.is-embed #btnPaneMax {
+      margin-left: auto;
+    }
+
+    body.is-embed:not(.embed-draw) {
+      --tbw: 0px;
+    }
+
+    body.is-embed:not(.embed-draw) #dTools {
+      display: none !important;
     }
 
     #wlSplitter {
@@ -947,16 +1250,6 @@
       display: none;
     }
 
-    #haHistPane {
-      height: 15%;
-      max-height: 55%;
-      flex: none;
-    }
-
-    #haHistPane.collapsed {
-      display: none;
-    }
-
     #fngPane {
       height: 17%;
       max-height: 55%;
@@ -969,7 +1262,6 @@
 
     #splitter,
     #macdSplitter,
-    #haHistSplitter,
     #fngSplitter {
       height: 7px;
       flex: none;
@@ -982,7 +1274,6 @@
 
     #splitter::after,
     #macdSplitter::after,
-    #haHistSplitter::after,
     #fngSplitter::after {
       content: "";
       position: absolute;
@@ -1000,8 +1291,6 @@
     #splitter.drag,
     #macdSplitter:hover,
     #macdSplitter.drag,
-    #haHistSplitter:hover,
-    #haHistSplitter.drag,
     #fngSplitter:hover,
     #fngSplitter.drag {
       background: var(--accent);
@@ -1011,8 +1300,6 @@
     #splitter.drag::after,
     #macdSplitter:hover::after,
     #macdSplitter.drag::after,
-    #haHistSplitter:hover::after,
-    #haHistSplitter.drag::after,
     #fngSplitter:hover::after,
     #fngSplitter.drag::after {
       background: #fff;
@@ -1021,7 +1308,6 @@
 
     #splitter.hidden,
     #macdSplitter.hidden,
-    #haHistSplitter.hidden,
     #fngSplitter.hidden {
       display: none;
     }
@@ -1049,10 +1335,6 @@
       margin-left: 3px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-    }
-
-    #haHistPane .legend {
-      display: none;
     }
 
     /* Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D */
@@ -3556,10 +3838,8 @@
     <button class="btn" id="tgVol">Vol</button>
     <button class="btn on" id="tgRsi">RSI</button>
     <button class="btn" id="btnCfg" aria-haspopup="dialog">⚙ Cài đặt RSI</button>
-    <button class="btn on" id="tgRsiCross" title="Bật / tắt đánh dấu cây nến khi 2 đường trung bình RSI (EMA &amp; WMA) cắt nhau">Cắt RSI</button>
     <button class="btn on" id="tgMacd" title="Bật / tắt chỉ báo MACD (12, 26, 9)">MACD</button>
     <button class="btn" id="btnMacd" aria-haspopup="dialog" title="Cài đặt thông số MACD">⚙</button>
-    <button class="btn on" id="tgHaHist" title="Bật / tắt khung Heiken Ashi Histogram (cột xanh/đỏ theo nến Heiken Ashi)">HA Hist</button>
     <button class="btn on" id="tgCmcFng" title="Bật / tắt khung Crypto Fear &amp; Greed Index — Alternative.me (02/2018 → nay)">F&amp;G<span class="fng-val" id="cmcFngTop">–</span></button>
     <button class="btn mtf-pill" id="btnMtf" aria-haspopup="dialog"
       title="Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D / 12H / 4H theo RSI + 2 đường TB">📊 Đa khung <span
@@ -3570,9 +3850,58 @@
       title="Backtest tự động: MA nhanh cắt lên MA chậm thì vào Long, stoploss tại điểm giao nhau (chạy trên khung đang chọn)">Backtest
       MA</button>
     <button class="btn" id="tgTheme">Giao diện tối</button>
+    <button class="btn" id="btnLayout" type="button" aria-haspopup="menu" aria-expanded="false"
+      title="Chọn bố cục đa khung thời gian (kiểu TradingView)">
+      <svg id="layoutIcon" viewBox="0 0 22 18">
+        <rect x="2" y="2" width="18" height="14" rx="2" />
+      </svg>
+    </button>
     <button class="btn" id="btnSaveLayout"
       title="Lưu bố cục, cài đặt và góc nhìn hiện tại (cũng tự động lưu mỗi khi bạn thay đổi)">💾 Lưu bố cục</button>
+    <button class="btn" id="btnEmbedDraw" type="button" title="Bật / tắt thanh công cụ vẽ cho khung này">✎</button>
+    <button class="btn" id="btnPaneMax" type="button" title="Phóng to / Thu nhỏ khung này (Alt+Enter)">⤢</button>
     <div class="live"><span class="dot" id="dot"></span><span id="status">Đang kết nối…</span></div>
+  </div>
+
+  <div id="layoutMenu" role="menu" aria-label="Bố cục đa khung">
+    <div class="lm-hd">Chọn bố cục biểu đồ</div>
+    <div class="lm-grid">
+      <button class="lm-opt on" data-ml="1" type="button" title="1 biểu đồ">
+        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /></svg>
+        <span>1 khung</span>
+      </button>
+      <button class="lm-opt" data-ml="2v" type="button" title="2 biểu đồ chia dọc (trái / phải)">
+        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /><path d="M12 2v16" /></svg>
+        <span>2 dọc</span>
+      </button>
+      <button class="lm-opt" data-ml="2h" type="button" title="2 biểu đồ chia ngang (trên / dưới)">
+        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /><path d="M2 10h20" /></svg>
+        <span>2 ngang</span>
+      </button>
+      <button class="lm-opt" data-ml="3v" type="button" title="3 biểu đồ chia dọc">
+        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /><path d="M8.7 2v16M15.3 2v16" /></svg>
+        <span>3 dọc</span>
+      </button>
+      <button class="lm-opt" data-ml="3l" type="button" title="1 biểu đồ lớn bên trái + 2 bên phải">
+        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /><path d="M12 2v16M12 10h10" /></svg>
+        <span>1 trái · 2</span>
+      </button>
+      <button class="lm-opt" data-ml="3t" type="button" title="1 biểu đồ lớn phía trên + 2 phía dưới">
+        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /><path d="M2 10h20M12 10v8" /></svg>
+        <span>1 trên · 2</span>
+      </button>
+      <button class="lm-opt" data-ml="4" type="button" title="4 biểu đồ (lưới 2×2)">
+        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /><path d="M12 2v16M2 10h20" /></svg>
+        <span>4 khung</span>
+      </button>
+    </div>
+    <div class="lm-sep"></div>
+    <div class="lm-hd">Đồng bộ trong bố cục</div>
+    <div class="lm-sync">
+      <label class="lm-chk"><input type="checkbox" id="mlSyncSym" checked> Mã giao dịch (Symbol)</label>
+      <label class="lm-chk"><input type="checkbox" id="mlSyncCross" checked> Con trỏ thời gian (Crosshair)</label>
+      <label class="lm-chk"><input type="checkbox" id="mlSyncTheme" checked> Giao diện sáng / tối</label>
+    </div>
   </div>
 
   <div id="ctxMenu" role="menu" aria-label="Menu biểu đồ">
@@ -3893,7 +4222,9 @@
   </div>
 
   <div class="workspace">
-    <div class="charts">
+    <div id="multiGrid" class="ml-1">
+    <div class="charts mp-active" id="pane1Cell">
+      <button id="btnPane1Max" type="button" title="Phóng to / Thu nhỏ khung chính (Alt+Enter)">⤢</button>
       <div id="dTools" role="toolbar" aria-label="Công cụ vẽ" aria-orientation="vertical">
         <button class="tb on" data-tool="cursor" data-tip="Con trỏ (Esc)" aria-label="Con trỏ"><svg viewBox="0 0 28 28">
             <path d="M8 5l13 9-5.6 1.4L12.6 21z" />
@@ -4033,14 +4364,6 @@
         </div>
         <div class="chart" id="macd"></div>
       </div>
-      <div id="haHistSplitter" role="separator" aria-orientation="horizontal"
-        title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
-      <div class="pane" id="haHistPane">
-        <div class="legend">
-          <div class="row" id="lgHaHist"></div>
-        </div>
-        <div class="chart" id="haHist"></div>
-      </div>
       <div id="fngSplitter" role="separator" aria-orientation="horizontal"
         title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
       <div class="pane" id="fngPane">
@@ -4072,6 +4395,7 @@
           Cài đặt</button>
         <button class="sb-btn del" id="sbDel" type="button" title="Xoá (Delete)">🗑</button>
       </div>
+    </div>
     </div>
     <div id="wlSplitter" role="separator" aria-orientation="vertical"
       title="Kéo để đổi chiều rộng · bấm đúp để đặt lại"></div>
@@ -4329,7 +4653,12 @@
       const HOSTS = ['https://api.binance.com', 'https://data-api.binance.vision'];
       const TZ = 7 * 3600; // múi giờ hiển thị: UTC+7 (dịch thời gian nến +7 giờ)
 
-      const LAYOUT_KEY = 'chartLayout_v1', VIEWS_KEY = 'chartViews_v1';
+      const URL_PARAMS = new URLSearchParams(location.search);
+      const IS_EMBED = URL_PARAMS.get('embed') === '1';
+      const PANE_ID = IS_EMBED ? (parseInt(URL_PARAMS.get('pane'), 10) || 2) : 1;
+      if (IS_EMBED) document.body.classList.add('is-embed');
+      const LAYOUT_KEY = IS_EMBED ? ('chartLayout_pane' + PANE_ID + '_v1') : 'chartLayout_v1';
+      const VIEWS_KEY = IS_EMBED ? ('chartViews_pane' + PANE_ID + '_v1') : 'chartViews_v1';
       let savedLayout = null;
       try { savedLayout = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null'); } catch (e) { }
       let savedViews = {};
@@ -4344,18 +4673,20 @@
         restoreTimer = setTimeout(() => { restoringView = false; }, 160);
       }
 
+      const urlSym = (URL_PARAMS.get('sym') || '').trim().toUpperCase();
+      const urlTf = (URL_PARAMS.get('tf') || '').trim();
+      const urlDark = URL_PARAMS.get('dark');
       const state = {
-        symbol: (savedLayout && typeof savedLayout.symbol === 'string' && savedLayout.symbol.trim()) ? savedLayout.symbol.trim().toUpperCase() : 'BTCUSDT',
-        interval: (savedLayout && TFS.includes(savedLayout.interval)) ? savedLayout.interval : '1d',
+        symbol: (IS_EMBED && urlSym) ? urlSym : ((savedLayout && typeof savedLayout.symbol === 'string' && savedLayout.symbol.trim()) ? savedLayout.symbol.trim().toUpperCase() : 'BTCUSDT'),
+        interval: (savedLayout && TFS.includes(savedLayout.interval)) ? savedLayout.interval : ((IS_EMBED && TFS.includes(urlTf)) ? urlTf : '1d'),
         data: [], ws: null, wsTimer: null,
         showEma: !!(savedLayout && savedLayout.showEma),
         showBb: (savedLayout && typeof savedLayout.showBb === 'boolean') ? savedLayout.showBb : true,
-        showSb: (savedLayout && typeof savedLayout.showSb === 'boolean') ? savedLayout.showSb : true,
+        showSb: (savedLayout && typeof savedLayout.showSb === 'boolean') ? savedLayout.showSb : !IS_EMBED,
         showVol: !!(savedLayout && savedLayout.showVol),
-        rsiCross: (savedLayout && typeof savedLayout.rsiCross === 'boolean') ? savedLayout.rsiCross : true,
         ha: !!(savedLayout && savedLayout.ha && !savedLayout.line),
         line: !!(savedLayout && savedLayout.line),
-        dark: !!(savedLayout && savedLayout.dark),
+        dark: (IS_EMBED && (urlDark === '1' || urlDark === '0')) ? (urlDark === '1') : !!(savedLayout && savedLayout.dark),
         reqId: 0
       };
 
@@ -4410,8 +4741,6 @@
       rsiChart.applyOptions({ timeScale: { visible: false } });
       const macdChart = LightweightCharts.createChart($('macd'), chartOptions());
       macdChart.applyOptions({ timeScale: { visible: false } });
-      const haHistChart = LightweightCharts.createChart($('haHist'), chartOptions());
-      haHistChart.applyOptions({ timeScale: { visible: false } });
       const cmcFngChart = LightweightCharts.createChart($('cmcFng'), chartOptions());
 
       const p0 = palette();
@@ -4547,27 +4876,6 @@
       macdChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.1, bottom: 0.1 } });
       let macdCache = { m: [], s: [], h: [] };
 
-      /* ---------- Biểu đồ Heiken Ashi Histogram (cột xanh/đỏ theo thân nến HA) ---------- */
-      const haHistSeries = haHistChart.addHistogramSeries({
-        base: 0, priceLineVisible: false, lastValueVisible: true,
-        priceFormat: { type: 'custom', formatter: v => (v >= 0 ? '+' : '') + v.toFixed(2) + '%', minMove: 0.01 }
-      });
-      let haHistZeroLine = null;
-      function setHaHistZeroLine() {
-        if (haHistZeroLine) { haHistSeries.removePriceLine(haHistZeroLine); haHistZeroLine = null; }
-        haHistZeroLine = haHistSeries.createPriceLine({
-          price: 0,
-          color: state.dark ? 'rgba(255,255,255,0.24)' : 'rgba(120,123,134,0.45)',
-          lineWidth: 1,
-          lineStyle: LightweightCharts.LineStyle.Dashed,
-          axisLabelVisible: false,
-          title: ''
-        });
-      }
-      setHaHistZeroLine();
-      haHistChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.12, bottom: 0.12 } });
-      let haHistCache = [];
-
       /* ---------- Biểu đồ Crypto Fear & Greed Index — Alternative.me (0–100, từ 02/2018) ---------- */
       const cmcFngLow = cmcFngChart.addBaselineSeries({
         baseValue: { type: 'price', price: 0 },
@@ -4605,7 +4913,7 @@
       setCmcFngLevels();
       cmcFngChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.06, bottom: 0.06 } });
 
-      // Bộ điều khiển trục thời gian chung (Master TimeAxis Controller) cho main, rsiChart, macdChart, haHistChart & cmcFngChart
+      // Bộ điều khiển trục thời gian chung (Master TimeAxis Controller) cho main, rsiChart, macdChart & cmcFngChart
       const rsiHidden = () => {
         const el = $('rsiPane');
         return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
@@ -4614,17 +4922,12 @@
         const el = $('macdPane');
         return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
       };
-      const haHistHidden = () => {
-        const el = $('haHistPane');
-        return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
-      };
       const cmcFngHidden = () => {
         const el = $('fngPane');
         return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
       };
       const bottomPaneChart = () => {
         if (!$('fngPane').classList.contains('collapsed')) return cmcFngChart;
-        if (!$('haHistPane').classList.contains('collapsed')) return haHistChart;
         if (!$('macdPane').classList.contains('collapsed')) return macdChart;
         if (!$('rsiPane').classList.contains('collapsed')) return rsiChart;
         return main;
@@ -4634,7 +4937,6 @@
         main.applyOptions({ timeScale: { visible: bc === main } });
         rsiChart.applyOptions({ timeScale: { visible: bc === rsiChart } });
         macdChart.applyOptions({ timeScale: { visible: bc === macdChart } });
-        haHistChart.applyOptions({ timeScale: { visible: bc === haHistChart } });
         cmcFngChart.applyOptions({ timeScale: { visible: bc === cmcFngChart } });
         try { tickClock(); } catch (_) { }
       }
@@ -4660,11 +4962,6 @@
           if (!macdHidden() && skipChart !== macdChart) {
             syncingChart = macdChart;
             try { macdChart.timeScale().setVisibleLogicalRange(masterRange); }
-            finally { syncingChart = null; }
-          }
-          if (!haHistHidden() && skipChart !== haHistChart) {
-            syncingChart = haHistChart;
-            try { haHistChart.timeScale().setVisibleLogicalRange(masterRange); }
             finally { syncingChart = null; }
           }
           if (!cmcFngHidden() && skipChart !== cmcFngChart) {
@@ -4694,11 +4991,6 @@
             try { macdChart.timeScale().setVisibleLogicalRange(masterRange); }
             finally { syncingChart = null; }
           }
-          if (!haHistHidden()) {
-            syncingChart = haHistChart;
-            try { haHistChart.timeScale().setVisibleLogicalRange(masterRange); }
-            finally { syncingChart = null; }
-          }
           if (!cmcFngHidden()) {
             syncingChart = cmcFngChart;
             try { cmcFngChart.timeScale().setVisibleLogicalRange(masterRange); }
@@ -4709,7 +5001,6 @@
         main.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(main, r));
         rsiChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(rsiChart, r));
         macdChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(macdChart, r));
-        haHistChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(haHistChart, r));
         cmcFngChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(cmcFngChart, r));
 
         return {
@@ -4738,8 +5029,6 @@
       $('rsiPane').addEventListener('wheel', settleSync, { passive: true });
       $('macdPane').addEventListener('pointerup', settleSync);
       $('macdPane').addEventListener('wheel', settleSync, { passive: true });
-      $('haHistPane').addEventListener('pointerup', settleSync);
-      $('haHistPane').addEventListener('wheel', settleSync, { passive: true });
       $('fngPane').addEventListener('pointerup', settleSync);
       $('fngPane').addEventListener('wheel', settleSync, { passive: true });
 
@@ -4794,7 +5083,6 @@
       };
 
       let cache = {};
-      let rsi2dMarkers = [];
       function renderIndicators() {
         const d = state.data, t = d.map(x => x.time), c = d.map(x => x.close);
         lockSync(60);
@@ -4819,23 +5107,8 @@
           else if (R[i] <= state.rsi.xlo) cols.push({ time: t[i], value: 1, color: 'rgba(242,54,69,0.35)' });
         }
         rsiCols.setData(cols);
-        // Đánh dấu cây nến khi 2 đường trung bình RSI (EMA & WMA) cắt nhau (mọi khung thời gian)
-        rsi2dMarkers = [];
-        const rsiCrossMarks = [];
-        if (state.rsiCross) {
-          for (let i = 1; i < d.length; i++) {
-            if (E[i - 1] == null || W[i - 1] == null || E[i] == null || W[i] == null) continue;
-            if (E[i - 1] <= W[i - 1] && E[i] > W[i]) {
-              rsi2dMarkers.push({ time: t[i], position: 'belowBar', color: '#089981', shape: 'arrowUp', text: 'RSI↑' });
-              rsiCrossMarks.push({ time: t[i], position: 'belowBar', color: '#089981', shape: 'circle', text: '' });
-            } else if (E[i - 1] >= W[i - 1] && E[i] < W[i]) {
-              rsi2dMarkers.push({ time: t[i], position: 'aboveBar', color: '#f23645', shape: 'arrowDown', text: 'RSI↓' });
-              rsiCrossMarks.push({ time: t[i], position: 'aboveBar', color: '#f23645', shape: 'circle', text: '' });
-            }
-          }
-        }
         rsiLine.setMarkers([]);
-        rsiEma.setMarkers(rsiCrossMarks);
+        rsiEma.setMarkers([]);
         syncPriceMarkers();
 
         // Các vùng nền: [đáy, đỉnh, màu]
@@ -4908,7 +5181,6 @@
         try { touch(); } catch (e) { }
         cache = { R, E, W };
         renderMacd(t, c);
-        renderHaHist(d);
         renderCmcFngSeries();
         renderSimpleBands();
         const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
@@ -4916,11 +5188,8 @@
         try { scheduleMtfRender(true); } catch (e) { }
       }
       function syncPriceMarkers() {
-        const merged = rp.markers.length
-          ? rsi2dMarkers.concat(rp.markers).sort((a, b) => a.time - b.time)
-          : rsi2dMarkers;
-        candles.setMarkers(merged);
-        priceLineSeries.setMarkers(merged);
+        candles.setMarkers(rp.markers);
+        priceLineSeries.setMarkers(rp.markers);
       }
 
       function fmtMacd(v) {
@@ -4993,46 +5262,6 @@
           `<span style="color:${hCol}"><b>${fmtMacd(hv)}</b></span>` +
           `<span style="color:${macdCfg.macdCol}"><b>${fmtMacd(mv)}</b></span>` +
           `<span style="color:${macdCfg.sigCol}"><b>${fmtMacd(sv)}</b></span>`;
-      }
-
-      function renderHaHist(d) {
-        if (!d || !d.length) {
-          haHistCache = [];
-          haHistSeries.setData([]);
-          updateHaHistLegend(-1);
-          return;
-        }
-        const pal = palette();
-        const vals = new Array(d.length);
-        const seriesData = new Array(d.length);
-        let prevHa = null;
-        for (let i = 0; i < d.length; i++) {
-          const ha = haCalc(d[i], prevHa);
-          prevHa = ha;
-          const pct = ha.open ? ((ha.close - ha.open) / ha.open) * 100 : 0;
-          const val = Math.max(-1, Math.min(1, pct));
-          const up = ha.close >= ha.open;
-          vals[i] = { pct, up };
-          seriesData[i] = { time: ha.time, value: val, color: up ? pal.up : pal.down };
-        }
-        haHistCache = vals;
-        haHistSeries.setData(seriesData);
-        if (!haHistHidden()) timeAxisCtrl.snapNow();
-      }
-      function updateHaHistLegend(i) {
-        const el = $('lgHaHist');
-        if (!el) return;
-        const idx = (i != null && i >= 0 && i < haHistCache.length) ? i : (haHistCache.length - 1);
-        const it = idx >= 0 ? haHistCache[idx] : null;
-        if (!it) {
-          el.innerHTML = '<span style="color:var(--muted);font-weight:600">Heiken Ashi Histogram</span><span style="color:var(--muted)">–</span>';
-          return;
-        }
-        const col = it.up ? 'var(--up)' : 'var(--down)';
-        const sg = it.pct >= 0 ? '+' : '';
-        el.innerHTML =
-          `<span style="color:var(--muted);font-weight:600">Heiken Ashi Histogram</span>` +
-          `<span style="color:${col}"><b>${it.up ? 'Xanh' : 'Đỏ'} (${sg}${it.pct.toFixed(2)}%)</b></span>`;
       }
 
       /* ---------- Nến Heiken Ashi ---------- */
@@ -5111,7 +5340,6 @@
       function updateLegend(i) {
         updateSbLegend(i);
         updateMacdLegend(i);
-        updateHaHistLegend(i);
         updateCmcFngLegend(i);
         const d = state.data[i]; if (!d) return;
         const prev = state.data[i - 1];
@@ -5306,7 +5534,6 @@
         main.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         rsiChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         macdChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
-        haHistChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         cmcFngChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         titlePrice = null; // đổi mã / khung: bỏ giá cũ cho tới khi có giá mới
         updateTitle();
@@ -5534,7 +5761,7 @@
           sel.appendChild(opt);
         }
       }
-      function selectSymbol(sym) {
+      function selectSymbol(sym, fromSync = false) {
         if (!sym) return;
         ensureSymbolOption(sym);
         $('symbol').value = sym;
@@ -5544,7 +5771,8 @@
         try { wlSyncActive(); } catch (e) { }
         saveLayout();
         load();
-        try { fetchMtf(true); } catch (e) { }
+        if (!IS_EMBED) { try { fetchMtf(true); } catch (e) { } }
+        if (!fromSync && typeof mlEmitSymbol === 'function') mlEmitSymbol(sym);
       }
       $('symbol').onchange = e => selectSymbol(e.target.value);
       $('tgEma').onclick = e => {
@@ -5946,27 +6174,26 @@
         saveLayout();
       };
       $('tgVol').onclick = e => { state.showVol = !state.showVol; e.currentTarget.classList.toggle('on', state.showVol); vol.applyOptions({ visible: state.showVol }); saveLayout(); };
-      $('tgTheme').onclick = e => {
-        state.dark = !state.dark;
+      function applyTheme(isDark, fromSync = false) {
+        state.dark = !!isDark;
         document.documentElement.dataset.theme = state.dark ? 'dark' : 'light';
-        e.currentTarget.textContent = state.dark ? 'Giao diện sáng' : 'Giao diện tối';
-        const p = palette();
+        $('tgTheme').textContent = state.dark ? 'Giao diện sáng' : 'Giao diện tối';
         main.applyOptions(chartOptions());
         main.applyOptions({ crosshair: { horzLine: { labelVisible: false } } });
         rsiChart.applyOptions(chartOptions());
         macdChart.applyOptions(chartOptions());
-        haHistChart.applyOptions(chartOptions());
         cmcFngChart.applyOptions(chartOptions());
         syncPaneTimeScales();
         setLevels();
         setMacdZeroLine();
-        setHaHistZeroLine();
         setCmcFngLevels();
         candles.applyOptions(candleOpts());
         if (candleDlg.classList.contains('open')) fillCandleCfg();
         saveLayout();
         renderAll();
-      };
+        if (!fromSync && typeof mlEmitTheme === 'function') mlEmitTheme(state.dark);
+      }
+      $('tgTheme').onclick = () => applyTheme(!state.dark, false);
 
       /* ---------- Đếm ngược đóng nến (dưới nhãn giá) ---------- */
       const SECS = { '1h': 3600, '2h': 7200, '4h': 14400, '6h': 21600, '8h': 28800, '12h': 43200, '1d': 86400, '2d': 172800, '3d': 259200, '1w': 604800, '2w': 1209600 };
@@ -6049,15 +6276,13 @@
       main.timeScale().subscribeVisibleLogicalRangeChange(tickTimer);
       main.priceScale('right').applyOptions({});
 
-      /* ---------- Kéo để đổi kích thước khung RSI, MACD, HA Histogram & CMC F&G ---------- */
+      /* ---------- Kéo để đổi kích thước khung RSI, MACD & F&G ---------- */
       const splitter = $('splitter'), rsiPane = $('rsiPane'), charts = document.querySelector('.charts');
       const macdSplitter = $('macdSplitter'), macdPane = $('macdPane');
-      const haHistSplitter = $('haHistSplitter'), haHistPane = $('haHistPane');
       const fngSplitter = $('fngSplitter'), fngPane = $('fngPane');
       const subRowSpecs = [
         [splitter, rsiPane],
         [macdSplitter, macdPane],
-        [haHistSplitter, haHistPane],
         [fngSplitter, fngPane]
       ];
       function bindRowSplitter(spEl, paneEl) {
@@ -6100,12 +6325,6 @@
           const mr = main.timeScale().getVisibleLogicalRange();
           requestAnimationFrame(() => { if (mr && !rsiHidden()) setSyncedRange(mr); });
         }
-        saveLayout();
-      };
-      $('tgRsiCross').onclick = e => {
-        state.rsiCross = !state.rsiCross;
-        e.currentTarget.classList.toggle('on', state.rsiCross);
-        if (state.data.length) renderIndicators();
         saveLayout();
       };
 
@@ -6172,20 +6391,6 @@
       $('mcClose').onclick = () => { macdDlg.classList.remove('open'); $('btnMacd').classList.remove('on'); };
       $('mcReset').onclick = () => { macdCfg = { ...MACD_DEFAULT }; fillMacdCfg(); applyMacdCfg(); };
       refreshMacdLabel();
-
-      // Bật / tắt khung Heiken Ashi Histogram
-      $('tgHaHist').onclick = e => {
-        const on = haHistPane.classList.toggle('collapsed') === false;
-        e.currentTarget.classList.toggle('on', on);
-        haHistSplitter.classList.toggle('hidden', !on);
-        lockSync(100);
-        syncPaneTimeScales();
-        if (on) {
-          const mr = main.timeScale().getVisibleLogicalRange();
-          requestAnimationFrame(() => { if (mr && !haHistHidden()) setSyncedRange(mr); });
-        }
-        saveLayout();
-      };
 
       /* ---------- Crypto Fear & Greed Index (Alternative.me · 02/2018 → nay) ---------- */
       const CMC_FNG_CACHE_KEY = 'altFngCache_v1';
@@ -6786,7 +6991,6 @@
           if (anchor) {
             updateSbLegend(anchor.idx);
             updateMacdLegend(anchor.idx);
-            updateHaHistLegend(anchor.idx);
             updateCmcFngLegend(anchor.idx);
           }
         });
@@ -8173,27 +8377,24 @@
       }
       function frame() {
         requestAnimationFrame(frame);
-        const ts = main.timeScale(), ps = main.priceScale('right'), rps = rsiChart.priceScale('right'), mps = macdChart.priceScale('right'), hps = haHistChart.priceScale('right'), fps = cmcFngChart.priceScale('right');
-        if (ps.options && rps.options && mps.options && hps.options && fps.options) {
+        const ts = main.timeScale(), ps = main.priceScale('right'), rps = rsiChart.priceScale('right'), mps = macdChart.priceScale('right'), fps = cmcFngChart.priceScale('right');
+        if (ps.options && rps.options && mps.options && fps.options) {
           const au = !!(ps.options().autoScale
             && (rsiHidden() || rps.options().autoScale)
             && (macdHidden() || mps.options().autoScale)
-            && (haHistHidden() || hps.options().autoScale)
             && (cmcFngHidden() || fps.options().autoScale));
           if (au !== state.auto) { state.auto = au; $('tgAuto').classList.toggle('on', au); }
         }
-        if (ps.width && rps.width && mps.width && hps.width && fps.width) {
+        if (ps.width && rps.width && mps.width && fps.width) {
           const wm = ps.width();
           const wr = rsiHidden() ? 0 : rps.width();
           const wmc = macdHidden() ? 0 : mps.width();
-          const wha = haHistHidden() ? 0 : hps.width();
           const wfg = cmcFngHidden() ? 0 : fps.width();
-          const target = Math.max(wm || 0, wr || 0, wmc || 0, wha || 0, wfg || 0);
-          if (target && ((wm && wm !== target) || (wr && wr !== target) || (wmc && wmc !== target) || (wha && wha !== target) || (wfg && wfg !== target))) {
+          const target = Math.max(wm || 0, wr || 0, wmc || 0, wfg || 0);
+          if (target && ((wm && wm !== target) || (wr && wr !== target) || (wmc && wmc !== target) || (wfg && wfg !== target))) {
             main.applyOptions({ rightPriceScale: { minimumWidth: target } });
             rsiChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
             macdChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
-            haHistChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
             cmcFngChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
             timeAxisCtrl.snapNow();
           }
@@ -8924,10 +9125,8 @@
           state.showBb,
           state.showSb,
           state.showVol,
-          state.rsiCross,
           !rsiPane.classList.contains('collapsed'),
           !macdPane.classList.contains('collapsed'),
-          !haHistPane.classList.contains('collapsed'),
           !fngPane.classList.contains('collapsed'),
           mab.on
         ].filter(Boolean).length;
@@ -8953,10 +9152,6 @@
           state.showVol = false; $('tgVol').classList.remove('on');
           vol.applyOptions({ visible: false });
         }
-        if (state.rsiCross) {
-          state.rsiCross = false; $('tgRsiCross').classList.remove('on');
-          if (state.data.length) renderIndicators();
-        }
         if (!rsiPane.classList.contains('collapsed')) {
           rsiPane.classList.add('collapsed');
           $('tgRsi').classList.remove('on');
@@ -8970,12 +9165,6 @@
           macdSplitter.classList.add('hidden');
           lockSync(100); syncPaneTimeScales();
           $('mcClose').click();
-        }
-        if (!haHistPane.classList.contains('collapsed')) {
-          haHistPane.classList.add('collapsed');
-          $('tgHaHist').classList.remove('on');
-          haHistSplitter.classList.add('hidden');
-          lockSync(100); syncPaneTimeScales();
         }
         if (!fngPane.classList.contains('collapsed')) {
           fngPane.classList.add('collapsed');
@@ -9076,7 +9265,6 @@
         main.priceScale('right').applyOptions({ autoScale: v });
         rsiChart.priceScale('right').applyOptions({ autoScale: v });
         macdChart.priceScale('right').applyOptions({ autoScale: v });
-        haHistChart.priceScale('right').applyOptions({ autoScale: v });
         cmcFngChart.priceScale('right').applyOptions({ autoScale: v });
       }
       $('tgAuto').onclick = () => setAutoScale(!state.auto);
@@ -9101,7 +9289,7 @@
         ctxMenu.style.left = Math.max(4, Math.min(x, innerWidth - w - 4)) + 'px';
         ctxMenu.style.top = Math.max(4, Math.min(y, innerHeight - h - 4)) + 'px';
       }
-      ['mainPane', 'rsiPane', 'macdPane', 'haHistPane', 'fngPane'].forEach(id => $(id).addEventListener('contextmenu', e => {
+      ['mainPane', 'rsiPane', 'macdPane', 'fngPane'].forEach(id => $(id).addEventListener('contextmenu', e => {
         e.preventDefault();
         showCtx(e.clientX, e.clientY);
       }));
@@ -9132,16 +9320,12 @@
       }
       function showSync(x, from) {
         if (x == null) { hideSync(); return; }
-        const openPanes = ['mainPane', 'rsiPane', 'macdPane', 'haHistPane', 'fngPane']
+        const openPanes = ['mainPane', 'rsiPane', 'macdPane', 'fngPane']
           .map(id => $(id))
           .filter(el => el && !el.classList.contains('collapsed'));
-        if (openPanes.length <= 1) { hideSync(); return; }
-        const idMap = { main: 'mainPane', rsi: 'rsiPane', macd: 'macdPane', hahist: 'haHistPane', fng: 'fngPane' };
-        const curEl = $(idMap[from]);
-        if (!curEl || curEl.classList.contains('collapsed')) { hideSync(); return; }
+        if (!openPanes.length) { hideSync(); return; }
         const cr = charts.getBoundingClientRect();
         const mr = $('mainPane').getBoundingClientRect();
-        const curR = curEl.getBoundingClientRect();
         const lastR = openPanes[openPanes.length - 1].getBoundingClientRect();
         const bc = bottomPaneChart();
         const tsH = (bc.timeScale().height && bc.timeScale().height()) || 26;
@@ -9149,6 +9333,15 @@
         const leftPx = Math.round(x + mr.left - cr.left);
         vsync.style.display = 'none';
         vsync2.style.display = 'none';
+        if (from === 'remote') {
+          placeVSeg(vsync, leftPx, mr.top - cr.top, bottomEdge - cr.top);
+          return;
+        }
+        if (openPanes.length <= 1) { hideSync(); return; }
+        const idMap = { main: 'mainPane', rsi: 'rsiPane', macd: 'macdPane', fng: 'fngPane' };
+        const curEl = $(idMap[from]);
+        if (!curEl || curEl.classList.contains('collapsed')) { hideSync(); return; }
+        const curR = curEl.getBoundingClientRect();
         if (from !== 'main') placeVSeg(vsync, leftPx, mr.top - cr.top, curR.top - cr.top);
         if (curR.bottom < bottomEdge) placeVSeg(from === 'main' ? vsync : vsync2, leftPx, curR.bottom - cr.top, bottomEdge - cr.top);
       }
@@ -9237,24 +9430,23 @@
       $('mainPane').addEventListener('pointerleave', () => {
         hidePLabel();
         if (lastHoverChart === main) hideTLabel();
+        if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(null);
       });
       $('rsiPane').addEventListener('pointerleave', () => {
         if (lastHoverChart === rsiChart) hideTLabel();
+        if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(null);
       });
       $('macdPane').addEventListener('pointerleave', () => {
         if (lastHoverChart === macdChart) hideTLabel();
         const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
         updateMacdLegend(anchor ? anchor.idx : state.data.length - 1);
-      });
-      $('haHistPane').addEventListener('pointerleave', () => {
-        if (lastHoverChart === haHistChart) hideTLabel();
-        const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
-        updateHaHistLegend(anchor ? anchor.idx : state.data.length - 1);
+        if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(null);
       });
       $('fngPane').addEventListener('pointerleave', () => {
         if (lastHoverChart === cmcFngChart) hideTLabel();
         const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
         updateCmcFngLegend(anchor ? anchor.idx : state.data.length - 1);
+        if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(null);
       });
 
       main.subscribeCrosshairMove(param => {
@@ -9262,34 +9454,24 @@
         x == null ? hideSync() : showSync(x, 'main');
         showTLabel(main, x, param.time);
         param.point ? showPLabel(param.point.y) : hidePLabel();
+        if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(param.time || null);
       });
       rsiChart.subscribeCrosshairMove(param => {
         const x = syncX(rsiChart, param);
         x == null ? hideSync() : showSync(x, 'rsi');
         showTLabel(rsiChart, x, param.time);
         hidePLabel();
+        if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(param.time || null);
       });
       macdChart.subscribeCrosshairMove(param => {
         const x = syncX(macdChart, param);
         x == null ? hideSync() : showSync(x, 'macd');
         showTLabel(macdChart, x, param.time);
         hidePLabel();
+        if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(param.time || null);
         if (!param.time) {
           const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
           updateMacdLegend(anchor ? anchor.idx : state.data.length - 1);
-          return;
-        }
-        const i = state.data.findIndex(bar => bar.time === param.time);
-        if (i >= 0) updateLegend(i);
-      });
-      haHistChart.subscribeCrosshairMove(param => {
-        const x = syncX(haHistChart, param);
-        x == null ? hideSync() : showSync(x, 'hahist');
-        showTLabel(haHistChart, x, param.time);
-        hidePLabel();
-        if (!param.time) {
-          const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
-          updateHaHistLegend(anchor ? anchor.idx : state.data.length - 1);
           return;
         }
         const i = state.data.findIndex(bar => bar.time === param.time);
@@ -9300,6 +9482,7 @@
         x == null ? hideSync() : showSync(x, 'fng');
         showTLabel(cmcFngChart, x, param.time);
         hidePLabel();
+        if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(param.time || null);
         if (!param.time) {
           const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
           updateCmcFngLegend(anchor ? anchor.idx : state.data.length - 1);
@@ -9776,13 +9959,10 @@
             showBb: !!state.showBb,
             showSb: !!state.showSb,
             showVol: !!state.showVol,
-            rsiCross: !!state.rsiCross,
             rsiOpen: !rsiPane.classList.contains('collapsed'),
             rsiH: rsiPane.style.height || '',
             macdOpen: !macdPane.classList.contains('collapsed'),
             macdH: macdPane.style.height || '',
-            haHistOpen: !haHistPane.classList.contains('collapsed'),
-            haHistH: haHistPane.style.height || '',
             cmcFngOpen: !fngPane.classList.contains('collapsed'),
             cmcFngH: fngPane.style.height || '',
             dark: !!state.dark,
@@ -9832,7 +10012,6 @@
         $('tgBb').classList.toggle('on', state.showBb);
         $('tgSb').classList.toggle('on', state.showSb);
         $('tgVol').classList.toggle('on', state.showVol);
-        $('tgRsiCross').classList.toggle('on', state.rsiCross);
 
         const rsiOpen = savedLayout && typeof savedLayout.rsiOpen === 'boolean' ? savedLayout.rsiOpen : true;
         rsiPane.classList.toggle('collapsed', !rsiOpen);
@@ -9841,21 +10020,14 @@
         if (savedLayout && typeof savedLayout.rsiH === 'string' && savedLayout.rsiH) {
           rsiPane.style.height = savedLayout.rsiH;
         }
-        const macdOpen = savedLayout && typeof savedLayout.macdOpen === 'boolean' ? savedLayout.macdOpen : true;
+        const macdOpen = savedLayout && typeof savedLayout.macdOpen === 'boolean' ? savedLayout.macdOpen : !IS_EMBED;
         macdPane.classList.toggle('collapsed', !macdOpen);
         $('tgMacd').classList.toggle('on', macdOpen);
         macdSplitter.classList.toggle('hidden', !macdOpen);
         if (savedLayout && typeof savedLayout.macdH === 'string' && savedLayout.macdH) {
           macdPane.style.height = savedLayout.macdH;
         }
-        const haHistOpen = savedLayout && typeof savedLayout.haHistOpen === 'boolean' ? savedLayout.haHistOpen : true;
-        haHistPane.classList.toggle('collapsed', !haHistOpen);
-        $('tgHaHist').classList.toggle('on', haHistOpen);
-        haHistSplitter.classList.toggle('hidden', !haHistOpen);
-        if (savedLayout && typeof savedLayout.haHistH === 'string' && savedLayout.haHistH) {
-          haHistPane.style.height = savedLayout.haHistH;
-        }
-        const cmcFngOpen = savedLayout && typeof savedLayout.cmcFngOpen === 'boolean' ? savedLayout.cmcFngOpen : true;
+        const cmcFngOpen = savedLayout && typeof savedLayout.cmcFngOpen === 'boolean' ? savedLayout.cmcFngOpen : !IS_EMBED;
         fngPane.classList.toggle('collapsed', !cmcFngOpen);
         $('tgCmcFng').classList.toggle('on', cmcFngOpen);
         fngSplitter.classList.toggle('hidden', !cmcFngOpen);
@@ -9933,11 +10105,231 @@
         location.reload();
       };
 
+      /* ---------- Chế độ Đa khung biểu đồ (Multi-Chart Layout kiểu TradingView) ---------- */
+      const ML_KEY = 'tvMultiLayout_v1';
+      const ML_COUNT = { '1': 1, '2v': 2, '2h': 2, '3v': 3, '3l': 3, '3t': 3, '4': 4 };
+      const ML_DEFAULT_TFS = { 2: '4h', 3: '1w', 4: '12h' };
+      const ML_ICONS = {
+        '1': '<rect x="2" y="2" width="18" height="14" rx="2"/>',
+        '2v': '<rect x="2" y="2" width="18" height="14" rx="2"/><path d="M11 2v14"/>',
+        '2h': '<rect x="2" y="2" width="18" height="14" rx="2"/><path d="M2 9h18"/>',
+        '3v': '<rect x="2" y="2" width="18" height="14" rx="2"/><path d="M8 2v14M14 2v14"/>',
+        '3l': '<rect x="2" y="2" width="18" height="14" rx="2"/><path d="M11 2v14M11 9h9"/>',
+        '3t': '<rect x="2" y="2" width="18" height="14" rx="2"/><path d="M2 9h18M11 9v7"/>',
+        '4': '<rect x="2" y="2" width="18" height="14" rx="2"/><path d="M11 2v14M2 9h18"/>'
+      };
+      const mlState = {
+        mode: '1',
+        sync: { sym: true, cross: true, theme: true },
+        activePane: 1,
+        maxPane: 0,
+        frames: new Map()
+      };
+      if (!IS_EMBED) {
+        try {
+          const sv = JSON.parse(localStorage.getItem(ML_KEY) || 'null');
+          if (sv && typeof sv === 'object') {
+            if (ML_COUNT[sv.mode]) mlState.mode = sv.mode;
+            if (sv.sync && typeof sv.sync === 'object') {
+              mlState.sync.sym = sv.sync.sym !== false;
+              mlState.sync.cross = sv.sync.cross !== false;
+              mlState.sync.theme = sv.sync.theme !== false;
+            }
+          }
+        } catch (e) { }
+      }
+      function mlSave() {
+        if (IS_EMBED) return;
+        try { localStorage.setItem(ML_KEY, JSON.stringify({ mode: mlState.mode, sync: mlState.sync })); } catch (e) { }
+      }
+      function mlBroadcast(msg, excludePane = 0) {
+        if (IS_EMBED) {
+          try { window.parent.postMessage({ __tvSync: true, from: PANE_ID, ...msg }, '*'); } catch (e) { }
+          return;
+        }
+        mlState.frames.forEach((info, id) => {
+          if (id === excludePane) return;
+          try { info.iframe.contentWindow.postMessage({ __tvSync: true, from: 1, ...msg }, '*'); } catch (e) { }
+        });
+      }
+      let mlLastCrossTs = null;
+      function mlEmitSymbol(sym) {
+        if (IS_EMBED) mlBroadcast({ type: 'symbol', sym });
+        else if (mlState.sync.sym) mlBroadcast({ type: 'symbol', sym });
+      }
+      function mlEmitTheme(dark) {
+        if (!IS_EMBED && mlState.sync.theme) mlBroadcast({ type: 'theme', dark });
+      }
+      function mlEmitCrosshair(time) {
+        if (time === mlLastCrossTs) return;
+        mlLastCrossTs = time;
+        if (IS_EMBED) mlBroadcast({ type: 'crosshair', time });
+        else if (mlState.mode !== '1' && mlState.sync.cross) mlBroadcast({ type: 'crosshair', time });
+      }
+      function mlShowRemoteCrosshair(time) {
+        if (time == null || !state.data.length) { hideSync(); hideTLabel(); return; }
+        let lo = 0, hi = state.data.length - 1;
+        if (time < state.data[0].time) { hideSync(); hideTLabel(); return; }
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (state.data[mid].time <= time) lo = mid; else hi = mid - 1;
+        }
+        const bar = state.data[lo];
+        const x = main.timeScale().timeToCoordinate(bar.time);
+        if (x == null || !Number.isFinite(x)) { hideSync(); hideTLabel(); return; }
+        showSync(x, 'remote');
+        showTLabel(main, x, bar.time);
+      }
+      function setActivePane(paneId) {
+        if (IS_EMBED) return;
+        mlState.activePane = paneId;
+        $('pane1Cell').classList.toggle('mp-active', paneId === 1);
+        mlState.frames.forEach((info, id) => info.cell.classList.toggle('mp-active', id === paneId));
+      }
+      function toggleMaximizePane(paneId) {
+        if (IS_EMBED) { mlBroadcast({ type: 'toggleMax', pane: PANE_ID }); return; }
+        if (mlState.mode === '1') return;
+        const grid = $('multiGrid');
+        mlState.maxPane = (mlState.maxPane === paneId) ? 0 : paneId;
+        grid.classList.toggle('ml-max', mlState.maxPane !== 0);
+        $('pane1Cell').classList.toggle('mp-maximized', mlState.maxPane === 1);
+        $('btnPane1Max').textContent = mlState.maxPane === 1 ? '⤡' : '⤢';
+        mlState.frames.forEach((info, id) => {
+          const isMax = mlState.maxPane === id;
+          info.cell.classList.toggle('mp-maximized', isMax);
+          try { info.iframe.contentWindow.postMessage({ __tvSync: true, from: 1, type: 'maxState', maximized: isMax }, '*'); } catch (e) { }
+        });
+      }
+      function setMultiLayout(mode, save = true) {
+        if (IS_EMBED) return;
+        if (!ML_COUNT[mode]) mode = '1';
+        mlState.mode = mode;
+        mlState.maxPane = 0;
+        const grid = $('multiGrid');
+        grid.className = 'ml-' + mode;
+        $('pane1Cell').classList.remove('mp-maximized');
+        $('btnPane1Max').textContent = '⤢';
+        const need = ML_COUNT[mode];
+        // Xoá các khung thừa
+        for (const [id, info] of Array.from(mlState.frames.entries())) {
+          if (id > need) {
+            info.cell.remove();
+            mlState.frames.delete(id);
+          }
+        }
+        // Tạo các khung còn thiếu (Pane 2..need)
+        const baseHref = location.href.split('?')[0].split('#')[0];
+        for (let id = 2; id <= need; id++) {
+          if (!mlState.frames.has(id)) {
+            const cell = document.createElement('div');
+            cell.className = 'mp-cell';
+            cell.dataset.pane = String(id);
+            const iframe = document.createElement('iframe');
+            iframe.className = 'mp-frame';
+            const defTf = (id === 2 && state.interval === '4h') ? '1d' : (ML_DEFAULT_TFS[id] || '4h');
+            const qs = `?embed=1&pane=${id}&sym=${encodeURIComponent(state.symbol)}&tf=${encodeURIComponent(defTf)}&dark=${state.dark ? '1' : '0'}`;
+            iframe.src = baseHref + qs;
+            cell.appendChild(iframe);
+            grid.appendChild(cell);
+            mlState.frames.set(id, { cell, iframe });
+          }
+        }
+        // Cập nhật UI nút layout & menu
+        $('layoutIcon').innerHTML = ML_ICONS[mode] || ML_ICONS['1'];
+        $('btnLayout').classList.toggle('on', mode !== '1');
+        document.querySelectorAll('#layoutMenu .lm-opt').forEach(b => b.classList.toggle('on', b.dataset.ml === mode));
+        setActivePane(mlState.activePane <= need ? mlState.activePane : 1);
+        if (save) mlSave();
+      }
+
+      if (!IS_EMBED) {
+        const layoutMenu = $('layoutMenu'), btnLayout = $('btnLayout');
+        const closeLayoutMenu = () => {
+          layoutMenu.classList.remove('open');
+          btnLayout.setAttribute('aria-expanded', 'false');
+        };
+        btnLayout.onclick = e => {
+          e.stopPropagation();
+          const open = !layoutMenu.classList.contains('open');
+          if (open) {
+            const r = btnLayout.getBoundingClientRect();
+            layoutMenu.style.top = (r.bottom + 4) + 'px';
+            layoutMenu.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+          }
+          layoutMenu.classList.toggle('open', open);
+          btnLayout.setAttribute('aria-expanded', String(open));
+        };
+        document.querySelectorAll('#layoutMenu .lm-opt').forEach(b => {
+          b.onclick = () => { setMultiLayout(b.dataset.ml, true); closeLayoutMenu(); };
+        });
+        $('mlSyncSym').checked = mlState.sync.sym;
+        $('mlSyncCross').checked = mlState.sync.cross;
+        $('mlSyncTheme').checked = mlState.sync.theme;
+        $('mlSyncSym').onchange = e => { mlState.sync.sym = e.target.checked; mlSave(); };
+        $('mlSyncCross').onchange = e => {
+          mlState.sync.cross = e.target.checked;
+          mlSave();
+          if (!mlState.sync.cross) mlBroadcast({ type: 'crosshair', time: null });
+        };
+        $('mlSyncTheme').onchange = e => {
+          mlState.sync.theme = e.target.checked;
+          mlSave();
+          if (mlState.sync.theme) mlBroadcast({ type: 'theme', dark: state.dark });
+        };
+        document.addEventListener('pointerdown', e => {
+          if (layoutMenu.classList.contains('open') && !layoutMenu.contains(e.target) && !btnLayout.contains(e.target)) closeLayoutMenu();
+        });
+        $('pane1Cell').addEventListener('pointerdown', () => setActivePane(1));
+        $('btnPane1Max').onclick = () => toggleMaximizePane(1);
+        window.addEventListener('keydown', e => {
+          if (e.altKey && e.key === 'Enter' && mlState.mode !== '1') {
+            e.preventDefault();
+            toggleMaximizePane(mlState.activePane || 1);
+          }
+        });
+      } else {
+        $('btnEmbedDraw').onclick = () => {
+          const on = document.body.classList.toggle('embed-draw');
+          $('btnEmbedDraw').classList.toggle('on', on);
+        };
+        $('btnPaneMax').onclick = () => toggleMaximizePane(PANE_ID);
+        window.addEventListener('pointerdown', () => mlBroadcast({ type: 'focus', pane: PANE_ID }));
+        window.addEventListener('keydown', e => {
+          if (e.altKey && e.key === 'Enter') {
+            e.preventDefault();
+            toggleMaximizePane(PANE_ID);
+          }
+        });
+      }
+
+      window.addEventListener('message', e => {
+        const msg = e.data;
+        if (!msg || !msg.__tvSync || msg.from === PANE_ID) return;
+        if (IS_EMBED) {
+          if (msg.type === 'symbol' && msg.sym) selectSymbol(msg.sym, true);
+          else if (msg.type === 'theme') applyTheme(!!msg.dark, true);
+          else if (msg.type === 'crosshair') mlShowRemoteCrosshair(msg.time);
+          else if (msg.type === 'maxState') $('btnPaneMax').textContent = msg.maximized ? '⤡' : '⤢';
+        } else {
+          if (msg.type === 'focus' && msg.pane) setActivePane(msg.pane);
+          else if (msg.type === 'toggleMax' && msg.pane) toggleMaximizePane(msg.pane);
+          else if (msg.type === 'symbol' && msg.sym && mlState.sync.sym) {
+            selectSymbol(msg.sym, true);
+            mlBroadcast({ type: 'symbol', sym: msg.sym }, msg.from);
+          } else if (msg.type === 'crosshair' && mlState.sync.cross) {
+            mlShowRemoteCrosshair(msg.time);
+            mlBroadcast({ type: 'crosshair', time: msg.time }, msg.from);
+          }
+        }
+      });
+
       wlItems.forEach(x => ensureSymbolOption(x.sym));
-      applyWlUi();
-      wlRenderList();
-      wlFetchSnapshot();
-      wlConnectWs();
+      if (!IS_EMBED) {
+        applyWlUi();
+        wlRenderList();
+        wlFetchSnapshot();
+        wlConnectWs();
+      }
 
       restoreLayout();
       loadCmcFngCache();
@@ -9945,7 +10337,10 @@
       loadSbCache();
       fetchSb();
       load();
-      fetchMtf(true);
+      if (!IS_EMBED) {
+        fetchMtf(true);
+        if (mlState.mode !== '1') setMultiLayout(mlState.mode, false);
+      }
     })();
   </script>
 </body>
