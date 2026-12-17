@@ -4281,6 +4281,12 @@
             <path d="M14.5 7H21v6.5" />
             <circle cx="6.5" cy="21.5" r="2.2" />
           </svg></button>
+        <button class="tb" data-tool="path" data-tip="Path (đường gấp khúc có mũi tên)" aria-label="Path"><svg viewBox="0 0 28 28">
+            <path d="M5.5 21.5L11 14l4.5 4.5L22.5 9.5" />
+            <path d="M17 9.5h5.5V15" />
+            <circle cx="11" cy="14" r="2.1" fill="var(--panel)" />
+            <circle cx="15.5" cy="18.5" r="2.1" fill="var(--panel)" />
+          </svg></button>
         <div class="tb-grp" id="grpMark">
           <button class="tb" id="btnMark" data-tool="arrowup"
             data-tip="Arrow mark up (bấm ▸ để mở Mũi tên đánh dấu)" aria-label="Arrow mark up"><svg viewBox="0 0 28 28">
@@ -8003,6 +8009,25 @@
             cx.closePath(); cx.fill();
           }
           cx.lineCap = 'butt';
+        } else if (s.type === 'path') {
+          if (pts.length >= 2) {
+            const last = pts[pts.length - 1], prev = pts[pts.length - 2];
+            const ang = Math.atan2(last.y - prev.y, last.x - prev.x), hs = 11, segLen = Math.hypot(last.x - prev.x, last.y - prev.y);
+            const k = segLen > hs ? hs * 0.72 : 0;
+            cx.save(); cx.lineWidth = lw; cx.lineCap = 'round'; cx.lineJoin = 'round';
+            cx.beginPath();
+            cx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length - 1; i++) cx.lineTo(pts[i].x, pts[i].y);
+            cx.lineTo(last.x - k * Math.cos(ang), last.y - k * Math.sin(ang));
+            cx.stroke();
+            if (segLen > 2) {
+              cx.beginPath(); cx.moveTo(last.x, last.y);
+              cx.lineTo(last.x - hs * Math.cos(ang - 0.44), last.y - hs * Math.sin(ang - 0.44));
+              cx.lineTo(last.x - hs * Math.cos(ang + 0.44), last.y - hs * Math.sin(ang + 0.44));
+              cx.closePath(); cx.fill();
+            }
+            cx.restore();
+          }
         } else if (s.type === 'hline') {
           cx.beginPath(); cx.moveTo(0, a.y); cx.lineTo(W, a.y); cx.stroke();
         } else if (s.type === 'arrowup') {
@@ -8508,6 +8533,11 @@
           return false;
         }
         if (s.type === 'trend' || s.type === 'arrow') return distSeg(x, y, a.x, a.y, b.x, b.y) <= 7;
+        if (s.type === 'path') {
+          const tol = Math.max(7, (s.w || 1.5) / 2 + 5);
+          for (let i = 1; i < pts.length; i++) if (distSeg(x, y, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y) <= tol) return true;
+          return false;
+        }
         if (s.type === 'hline') return Math.abs(y - a.y) <= 6;
         if (s.type === 'arrowup') return Math.abs(x - a.x) <= 11 && y >= a.y - 3 && y <= a.y + 23;
         if (s.type === 'arrowdn') return Math.abs(x - a.x) <= 11 && y <= a.y + 3 && y >= a.y - 23;
@@ -8624,6 +8654,7 @@
         hline: 'Bấm để đặt đường ngang',
         vline: 'Bấm để đặt đường dọc',
         arrow: 'Bấm điểm đầu rồi bấm điểm cuối (đầu mũi tên)',
+        path: 'Bấm các điểm liên tiếp để vẽ Path · bấm đúp, chuột phải hoặc Enter để kết thúc',
         arrowup: 'Bấm để đặt mũi tên lên (Arrow mark up)',
         arrowdn: 'Bấm để đặt mũi tên xuống (Arrow mark down)',
         plabel: 'Bấm để đặt nhãn giá tại điểm đó',
@@ -8706,6 +8737,16 @@
         cur = null; justStarted = false;
         setTool('cursor');
       }
+      function finishPath(dropPreview = true) {
+        if (!cur || cur.type !== 'path') return;
+        if (dropPreview && cur.pts.length > 2) cur.pts.pop();
+        if (cur.pts.length >= 2) {
+          const n = cur.pts.length;
+          if (cur.pts[n - 1].t === cur.pts[n - 2].t && cur.pts[n - 1].p === cur.pts[n - 2].p) cur.pts.pop();
+        }
+        if (cur.pts.length >= 2) finishCur();
+        else { cur = null; justStarted = false; setTool('cursor'); }
+      }
       function endBrush() {
         if (!brushing) return;
         brushing = false;
@@ -8745,6 +8786,16 @@
               if (tool === 'fib') cur.cfg = cloneFibRetCfg(fibRetDef);
               if (tool === 'fibch') { cur.cfg = cloneFibChCfg(fibChDef); cur._step = 1; $('dHint').textContent = 'Bấm điểm 2 để hoàn tất đường gốc của Fib channel'; }
               downXY = { x, y }; justStarted = true;
+            } else if (cur.type === 'path') {
+              const prevPt = cur.pts[cur.pts.length - 2];
+              const prevPx = prevPt ? toPx(prevPt) : null;
+              if (e.detail >= 2 || (prevPx && Math.hypot(x - prevPx.x, y - prevPx.y) < 4)) {
+                finishPath(true);
+              } else {
+                cur.pts[cur.pts.length - 1] = pt;
+                cur.pts.push({ ...pt });
+                justStarted = false;
+              }
             } else if (cur.type === 'fibch' && cur._step === 1) {
               cur.pts[1] = pt; cur.pts[2] = { ...pt }; cur._step = 2; justStarted = false;
               $('dHint').textContent = 'Bấm điểm 3 để chọn độ rộng kênh Fib channel';
@@ -8816,7 +8867,8 @@
             if (cur && paneOf(cur) === p.key && !brushing) {
               const pt = ptFromEvent(e);
               if (pt) {
-                if (cur.type === 'fibch' && cur._step === 2) cur.pts[2] = pt;
+                if (cur.type === 'path') cur.pts[cur.pts.length - 1] = pt;
+                else if (cur.type === 'fibch' && cur._step === 2) cur.pts[2] = pt;
                 else cur.pts[1] = pt;
               }
             }
@@ -8841,6 +8893,7 @@
           if (drag) { drag = null; saveDrawings(); return; }
           if (cur && justStarted && paneOf(cur) === p.key) {
             justStarted = false;
+            if (cur.type === 'path') return;
             const { x, y } = xyOf(e);
             if (Math.hypot(x - downXY.x, y - downXY.y) > 6) {
               const pt = ptFromEvent(e); if (pt) cur.pts[1] = pt;
@@ -9181,7 +9234,7 @@
         brushW = BRUSH_W[(BRUSH_W.indexOf(brushW) + 1) % BRUSH_W.length];
         $('dW').textContent = brushW + 'px';
         const s = drawings.find(d => d.id === selId);
-        if (s && ['brush', 'trend', 'arrow', 'hline', 'vline', 'rect'].includes(s.type)) { s.w = brushW; saveDrawings(); }
+        if (s && ['brush', 'trend', 'arrow', 'path', 'hline', 'vline', 'rect'].includes(s.type)) { s.w = brushW; saveDrawings(); }
         saveLayout();
         touch();
       };
@@ -9301,9 +9354,12 @@
           return;
         }
         if (e.key === 'Delete' || e.key === 'Backspace') { if (deleteSelected()) e.preventDefault(); }
-        else if (e.key === 'Escape') {
+        else if (e.key === 'Enter' && cur && cur.type === 'path') {
+          e.preventDefault(); finishPath(true);
+        } else if (e.key === 'Escape') {
           if (fibChDlg.classList.contains('open')) closeFibChCfg();
           else if (rangeMenu.classList.contains('open') || fibMenu.classList.contains('open') || markMenu.classList.contains('open') || delMenu.classList.contains('open')) closeSubMenus();
+          else if (cur && cur.type === 'path' && cur.pts.length >= 3) { finishPath(true); }
           else if (cur) { cur = null; justStarted = false; brushing = false; touch(); }
           else if (tool !== 'cursor') setTool('cursor');
           else { measure = null; selId = null; syncSelBar(); touch(); }
@@ -9372,6 +9428,7 @@
       }
       ['mainPane', 'rsiPane', 'macdPane', 'fngPane'].forEach(id => $(id).addEventListener('contextmenu', e => {
         e.preventDefault();
+        if (cur && cur.type === 'path') { finishPath(true); return; }
         showCtx(e.clientX, e.clientY);
       }));
       $('ctxReset').onclick = () => { hideCtx(); resetChartView(true); };
