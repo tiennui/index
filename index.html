@@ -7337,6 +7337,10 @@
       }
       function resetReplayUI() {
         rp.switching = false;
+        rp.hasPartial = false;
+        rp.cursorMs = null;
+        rp.cursorClose = null;
+        rp.cursorTf = null;
         rpPrevIdx = null;
         closeSelectMenu();
         hideRpCurtain();
@@ -7393,6 +7397,10 @@
         closeSelectMenu();
         hideRpCurtain();
         if (rpPrevIdx != null) { resetTrades(); rpPrevIdx = null; }
+        rp.hasPartial = false;
+        rp.cursorMs = null;
+        rp.cursorClose = null;
+        rp.cursorTf = null;
         state.data = state.full.slice(0, idx + 1);
         renderAll();
         setPhase('run');
@@ -7445,17 +7453,63 @@
       }
 
       /* Đổi khung thời gian khi đang backtest: tải lại ở khung mới và dừng đúng thời điểm đang phát lại
-         (chỉ hiện các nến đã đóng xong trước thời điểm đó, không nhìn trước tương lai) */
+         (nếu cây nến ở khung mới đang hình thành dở tại thời điểm đó thì dựng nến tạm từ dữ liệu ≤ mốc cắt, không nhìn trước tương lai) */
+      function buildPartialFromSub(subBars, subTf, openSec, openMs, curMs, fallbackClose, lastIsPartial = false) {
+        const list = subBars || [];
+        const chunk = [];
+        let lastClose = 0;
+        for (let i = 0; i < list.length; i++) {
+          const b = list[i];
+          const isLast = lastIsPartial && i === list.length - 1;
+          const bOpen = (b.time - TZ) * 1000;
+          const bClose = isLast ? curMs : (closeTime(b.time, subTf) - TZ) * 1000;
+          if (bOpen >= openMs && bClose <= curMs) {
+            chunk.push(b);
+            lastClose = bClose;
+          }
+        }
+        if (!chunk.length) return null;
+        const firstOpen = (chunk[0].time - TZ) * 1000;
+        // Yêu cầu phủ đủ từ đầu nến đến đúng mốc curMs (không bỏ sót hoặc nuốt nến tương lai)
+        if (firstOpen !== openMs || lastClose < curMs - 1000) return null;
+        let hi = -Infinity, lo = Infinity, v = 0;
+        for (const b of chunk) {
+          if (b.high > hi) hi = b.high;
+          if (b.low < lo) lo = b.low;
+          v += b.volume || 0;
+        }
+        let cl = chunk[chunk.length - 1].close;
+        if (Number.isFinite(fallbackClose)) {
+          cl = fallbackClose;
+          if (cl > hi) hi = cl;
+          if (cl < lo) lo = cl;
+        }
+        return { time: openSec, open: chunk[0].open, high: hi, low: lo, close: cl, volume: v };
+      }
       async function switchReplayTf(tf) {
         const id = ++state.reqId, prevTf = state.interval, phase = rp.phase;
+        const prevData = state.data.slice();
+        const prevHasPartial = !!rp.hasPartial;
         pausePlay();
-        if (!rp.switching) rp.cursorMs = phase === 'run' && lastBar() ? (closeTime(lastBar().time) - TZ) * 1000 : null;
+        if (!rp.switching && phase === 'run' && lastBar()) {
+          if (!rp.hasPartial || rp.cursorMs == null) {
+            rp.cursorMs = (closeTime(lastBar().time) - TZ) * 1000;
+            rp.cursorClose = lastBar().close;
+            rp.cursorTf = prevTf;
+          }
+        } else if (phase !== 'run') {
+          rp.cursorMs = null;
+          rp.cursorClose = null;
+          rp.cursorTf = null;
+        }
         rp.switching = true;
         state.interval = tf; setTfButtons(tf); updateTitle();
         $('loading').textContent = 'Đang tải dữ liệu từ Binance…';
         $('loading').classList.add('show');
         try {
           const cur = rp.cursorMs;
+          const curClose = rp.cursorClose;
+          const curTf = rp.cursorTf || prevTf;
           let bars = [], end = cur == null ? undefined : cur;
           for (let i = 0; i < 4; i++) {            // lùi về quá khứ
             const raw = await fetchKlines(state.symbol, tf, end);
@@ -7476,19 +7530,63 @@
               if (raw.length < 1000) break;
             }
           }
-          if (isDerived(tf)) { state.base = bars; bars = aggregateTf(bars, tf); }
+          const rawBase = isDerived(tf) ? bars : null;
+          const baseTf = isDerived(tf) ? apiInterval(tf) : null;
+          if (rawBase) { state.base = rawBase; bars = aggregateTf(rawBase, tf); }
           let cut = bars.length;
+          let partialBar = null;
           if (cur != null) {
             cut = 0;
-            while (cut < bars.length && (closeTime(bars[cut].time) - TZ) * 1000 <= cur) cut++;
-            if (cut < 2) { resetReplayUI(); load(); return; }
+            while (cut < bars.length && (closeTime(bars[cut].time, tf) - TZ) * 1000 <= cur) cut++;
+            // Nếu cây nến bars[cut] đã mở trước mốc cur nhưng chưa đóng xong → dựng nến đang chạy (partial) đúng giá tại cur
+            if (cut < bars.length) {
+              const openSec = bars[cut].time;
+              const openMs = (openSec - TZ) * 1000;
+              if (openMs < cur) {
+                const prevStep = SECS[prevTf] || (30 * 86400);
+                const newStep = SECS[tf] || (30 * 86400);
+                const curTfStep = SECS[curTf] || (30 * 86400);
+                // 1) Dùng ngay dữ liệu khung vừa đứng nếu mịn hơn và phủ đủ [openMs, cur]
+                if (prevStep < newStep && prevData.length) {
+                  partialBar = buildPartialFromSub(prevData, prevTf, openSec, openMs, cur, curClose, prevHasPartial);
+                }
+                // 2) Dùng rawBase với đúng khung nguồn apiInterval(tf) (vd: 2d/3d -> 1d, 2w -> 1w)
+                if (!partialBar && rawBase && baseTf) {
+                  partialBar = buildPartialFromSub(rawBase, baseTf, openSec, openMs, cur, curClose, false);
+                }
+                // 3) Tải trực tiếp nến con (1d hoặc khung nội ngày mịn hơn) đúng khoảng [openMs, cur - 1]
+                if (!partialBar) {
+                  const subTf = (curTfStep <= 43200 && cur - openMs <= 30 * 86400 * 1000) ? apiInterval(curTf) : '1d';
+                  try {
+                    const subRaw = await fetchKlines(state.symbol, subTf, cur - 1, openMs);
+                    if (id !== state.reqId) return;
+                    if (subRaw && subRaw.length) {
+                      partialBar = buildPartialFromSub(subRaw.map(mapKline), subTf, openSec, openMs, cur, curClose, false);
+                    }
+                  } catch (_) { }
+                }
+              }
+            }
+            const visLen = cut + (partialBar ? 1 : 0);
+            if (visLen < 2) { resetReplayUI(); load(); return; }
           }
           state.full = bars;
           state.data = bars.slice(0, cut);
+          if (partialBar) {
+            state.data.push(partialBar);
+            rp.hasPartial = true;
+          } else {
+            rp.hasPartial = false;
+            if (phase === 'run' && state.data.length) {
+              rp.cursorMs = (closeTime(lastBar().time, tf) - TZ) * 1000;
+              rp.cursorClose = lastBar().close;
+              rp.cursorTf = tf;
+            }
+          }
           renderAll();
           setAutoScale(true);
-          const idx = cut - 1;
-          const vr = centeredRange(idx, cut);
+          const idx = state.data.length - 1;
+          const vr = centeredRange(idx, state.data.length);
           setSyncedRange(vr);
           requestAnimationFrame(() => setSyncedRange(vr));
           updateQuote(lastBar().close);
@@ -7527,11 +7625,24 @@
 
       function step() {
         if (rp.switching) return false;
-        if (rp.phase !== 'run' || state.data.length >= state.full.length) { pausePlay(); return false; }
-        const bar = state.full[state.data.length], p = palette();
-        state.data.push(bar);
-        candles.update(candlePoint(state.data.length - 1));
-        priceLineSeries.update(linePoint(state.data.length - 1));
+        if (rp.phase !== 'run' || (!rp.hasPartial && state.data.length >= state.full.length)) { pausePlay(); return false; }
+        const p = palette();
+        let bar, idx;
+        if (rp.hasPartial) {
+          idx = state.data.length - 1;
+          bar = state.full[idx];
+          state.data[idx] = bar;
+          rp.hasPartial = false;
+        } else {
+          bar = state.full[state.data.length];
+          state.data.push(bar);
+          idx = state.data.length - 1;
+        }
+        rp.cursorMs = (closeTime(bar.time) - TZ) * 1000;
+        rp.cursorClose = bar.close;
+        rp.cursorTf = state.interval;
+        candles.update(candlePoint(idx));
+        priceLineSeries.update(linePoint(idx));
         vol.update({ time: bar.time, value: bar.volume, color: bar.close >= bar.open ? p.volUp : p.volDn });
         renderIndicators();
         updateQuote(bar.close);
