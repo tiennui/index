@@ -1768,6 +1768,26 @@
       text-align: right;
     }
 
+    #cfg .f .ctl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #cfg input[type="color"] {
+      width: 28px;
+      height: 26px;
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    #cfg input[type="checkbox"] {
+      width: auto;
+      margin: 0 6px 0 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     #cfg input:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 1px;
@@ -4056,16 +4076,20 @@
 
   <div id="cfg" role="dialog" aria-label="Cài đặt RSI">
     <h4>Cài đặt RSI</h4>
-    <div class="f"><label for="cLen"><i style="background:#9c27b0"></i>Chu kỳ RSI</label><input id="cLen" type="number"
-        min="2" max="200" step="1"></div>
-    <div class="f"><label for="cEma"><i style="background:#26a69a"></i>EMA của RSI</label><input id="cEma" type="number"
-        min="1" max="200" step="1"></div>
-    <div class="f"><label for="cWma"><i style="background:#5b6cff"></i>WMA của RSI</label><input id="cWma" type="number"
-        min="1" max="200" step="1"></div>
-    <div class="sub">Đường mức (vạch trắng)</div>
+    <div class="f"><label for="cLen"><i id="cDotRsi" style="background:#ab47bc"></i>Đường RSI</label>
+      <div class="ctl"><input id="cRsiCol" type="color" aria-label="Màu đường RSI" title="Chỉnh màu đường RSI"><input id="cLen" type="number" min="2" max="200" step="1"></div>
+    </div>
+    <div class="f"><label for="cEma"><i id="cDotEma" style="background:#66bb6a"></i>EMA của RSI</label>
+      <div class="ctl"><input id="cEmaCol" type="color" aria-label="Màu đường EMA của RSI" title="Chỉnh màu đường EMA"><input id="cEma" type="number" min="1" max="200" step="1"></div>
+    </div>
+    <div class="f"><label for="cWma"><i id="cDotWma" style="background:#42a5f5"></i>WMA của RSI</label>
+      <div class="ctl"><input id="cWmaCol" type="color" aria-label="Màu đường WMA của RSI" title="Chỉnh màu đường WMA"><input id="cWma" type="number" min="1" max="200" step="1"></div>
+    </div>
+    <div class="sub">Đường mức</div>
     <div class="f"><label for="cHi">Mức trên</label><input id="cHi" type="number" min="2" max="99" step="1"></div>
     <div class="f"><label for="cLo">Mức dưới</label><input id="cLo" type="number" min="1" max="98" step="1"></div>
     <div class="sub">Vùng tô màu và cột nổi bật</div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowBg" type="checkbox">Hiện màu nền &amp; cột nổi bật</label></div>
     <div class="f"><label for="cXhi">Vùng quá mua</label><input id="cXhi" type="number" min="3" max="100" step="1">
     </div>
     <div class="f"><label for="cXlo">Vùng quá bán</label><input id="cXlo" type="number" min="0" max="97" step="1"></div>
@@ -4708,7 +4732,10 @@
 
       const rp = { phase: 'off', timer: null, speed: 1000, start: 10000, balance: 10000, pos: null, trades: [], markers: [] };
       state.full = []; state.log = !!(savedLayout && savedLayout.log);
-      const RSI_DEFAULT = { len: 14, ema: 9, wma: 45, hi: 70, lo: 30, xhi: 80, xlo: 20 };
+      const RSI_DEFAULT = {
+        len: 14, ema: 9, wma: 45, hi: 70, lo: 30, xhi: 80, xlo: 20,
+        showBg: false, rsiCol: '#ab47bc', emaCol: '#66bb6a', wmaCol: '#42a5f5'
+      };
       state.rsi = { ...RSI_DEFAULT };
       try {
         const saved = JSON.parse(localStorage.getItem('rsiCfg') || 'null');
@@ -4852,9 +4879,14 @@
         autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 1 } })
       });
       rsiChart.priceScale('cols').applyOptions({ scaleMargins: { top: 0, bottom: 0 } });
-      const rsiLine = rsiChart.addLineSeries({ color: '#ab47bc', lineWidth: 2, priceLineVisible: false });
-      const rsiEma = rsiChart.addLineSeries({ color: '#66bb6a', lineWidth: 1, priceLineVisible: false });
-      const rsiWma = rsiChart.addLineSeries({ color: '#42a5f5', lineWidth: 1, priceLineVisible: false });
+      const rsiLine = rsiChart.addLineSeries({ color: state.rsi.rsiCol || RSI_DEFAULT.rsiCol, lineWidth: 2, priceLineVisible: false });
+      const rsiEma = rsiChart.addLineSeries({ color: state.rsi.emaCol || RSI_DEFAULT.emaCol, lineWidth: 1, priceLineVisible: false });
+      const rsiWma = rsiChart.addLineSeries({ color: state.rsi.wmaCol || RSI_DEFAULT.wmaCol, lineWidth: 1, priceLineVisible: false });
+      function applyRsiColors() {
+        rsiLine.applyOptions({ color: state.rsi.rsiCol || RSI_DEFAULT.rsiCol });
+        rsiEma.applyOptions({ color: state.rsi.emaCol || RSI_DEFAULT.emaCol });
+        rsiWma.applyOptions({ color: state.rsi.wmaCol || RSI_DEFAULT.wmaCol });
+      }
       let levelLines = [];
       function setLevels() {
         levelLines.forEach(l => rsiLine.removePriceLine(l));
@@ -5115,46 +5147,56 @@
         rsiEma.setData(toSeries(t, E));
         rsiWma.setData(toSeries(t, W));
 
-        // Cột tô màu khi RSI chạm vùng quá mua / quá bán
+        // Cột tô màu khi RSI chạm vùng quá mua / quá bán (chỉ vẽ khi bật showBg)
         const cols = [];
-        for (let i = 0; i < d.length; i++) {
-          if (R[i] == null) continue;
-          if (R[i] >= state.rsi.xhi) cols.push({ time: t[i], value: 1, color: 'rgba(76,175,80,0.45)' });
-          else if (R[i] <= state.rsi.xlo) cols.push({ time: t[i], value: 1, color: 'rgba(242,54,69,0.35)' });
+        if (state.rsi.showBg) {
+          for (let i = 0; i < d.length; i++) {
+            if (R[i] == null) continue;
+            if (R[i] >= state.rsi.xhi) cols.push({ time: t[i], value: 1, color: 'rgba(76,175,80,0.45)' });
+            else if (R[i] <= state.rsi.xlo) cols.push({ time: t[i], value: 1, color: 'rgba(242,54,69,0.35)' });
+          }
         }
         rsiCols.setData(cols);
         rsiLine.setMarkers([]);
         rsiEma.setMarkers([]);
         syncPriceMarkers();
 
-        // Các vùng nền: [đáy, đỉnh, màu]
-        const s = state.rsi, P = 'rgba(126,87,194,';
-        const zones = [
-          [s.xhi, 100, 'rgba(76,175,80,0.16)'],
-          [s.hi, s.xhi, P + '0.20)'],
-          [s.lo, s.hi, P + '0.09)'],
-          [s.xlo, s.lo, P + '0.20)'],
-          [s.xlo, 0, 'rgba(255,193,7,0.12)']
-        ];
-        const zoneStyleKey = s.xhi + '|' + s.hi + '|' + s.lo + '|' + s.xlo + '|' + state.dark;
-        const needZoneData = zoneSeries._lastLen !== t.length || zoneSeries._lastFirst !== (t[0] || 0) || zoneSeries._lastLast !== (t[t.length - 1] || 0);
-        const needZoneStyle = zoneSeries._lastStyle !== zoneStyleKey;
-        if (needZoneData || needZoneStyle) {
-          zones.forEach(([base, val, c], i) => {
-            if (needZoneStyle) {
-              zoneSeries[i].applyOptions({
-                baseValue: { type: 'price', price: base },
-                topFillColor1: c, topFillColor2: c, bottomFillColor1: c, bottomFillColor2: c
-              });
-            }
-            if (needZoneData) {
-              zoneSeries[i].setData(t.map(time => ({ time, value: val })));
-            }
-          });
-          zoneSeries._lastStyle = zoneStyleKey;
-          zoneSeries._lastLen = t.length;
-          zoneSeries._lastFirst = t[0] || 0;
-          zoneSeries._lastLast = t[t.length - 1] || 0;
+        // Các vùng nền: [đáy, đỉnh, màu] (chỉ vẽ khi bật showBg)
+        if (!state.rsi.showBg) {
+          if (zoneSeries._lastLen !== 0) {
+            zoneSeries.forEach(zs => zs.setData([]));
+            zoneSeries._lastLen = 0;
+            zoneSeries._lastStyle = '';
+          }
+        } else {
+          const s = state.rsi, P = 'rgba(126,87,194,';
+          const zones = [
+            [s.xhi, 100, 'rgba(76,175,80,0.16)'],
+            [s.hi, s.xhi, P + '0.20)'],
+            [s.lo, s.hi, P + '0.09)'],
+            [s.xlo, s.lo, P + '0.20)'],
+            [s.xlo, 0, 'rgba(255,193,7,0.12)']
+          ];
+          const zoneStyleKey = s.xhi + '|' + s.hi + '|' + s.lo + '|' + s.xlo + '|' + state.dark;
+          const needZoneData = zoneSeries._lastLen !== t.length || zoneSeries._lastFirst !== (t[0] || 0) || zoneSeries._lastLast !== (t[t.length - 1] || 0);
+          const needZoneStyle = zoneSeries._lastStyle !== zoneStyleKey;
+          if (needZoneData || needZoneStyle) {
+            zones.forEach(([base, val, c], i) => {
+              if (needZoneStyle) {
+                zoneSeries[i].applyOptions({
+                  baseValue: { type: 'price', price: base },
+                  topFillColor1: c, topFillColor2: c, bottomFillColor1: c, bottomFillColor2: c
+                });
+              }
+              if (needZoneData) {
+                zoneSeries[i].setData(t.map(time => ({ time, value: val })));
+              }
+            });
+            zoneSeries._lastStyle = zoneStyleKey;
+            zoneSeries._lastLen = t.length;
+            zoneSeries._lastFirst = t[0] || 0;
+            zoneSeries._lastLast = t[t.length - 1] || 0;
+          }
         }
 
         emaSeries.forEach(e => {
@@ -7166,9 +7208,27 @@
       const cfg = $('cfg');
       const FIELDS = { len: 'cLen', ema: 'cEma', wma: 'cWma', hi: 'cHi', lo: 'cLo', xhi: 'cXhi', xlo: 'cXlo' };
       const RANGE = { len: [2, 200], ema: [1, 200], wma: [1, 200], hi: [2, 99], lo: [1, 98], xhi: [3, 100], xlo: [0, 97] };
-      function fillCfg() { for (const k in FIELDS) $(FIELDS[k]).value = state.rsi[k]; $('cErr').textContent = ''; }
+      function syncCfgDots() {
+        $('cDotRsi').style.background = state.rsi.rsiCol || RSI_DEFAULT.rsiCol;
+        $('cDotEma').style.background = state.rsi.emaCol || RSI_DEFAULT.emaCol;
+        $('cDotWma').style.background = state.rsi.wmaCol || RSI_DEFAULT.wmaCol;
+      }
+      function fillCfg() {
+        for (const k in FIELDS) $(FIELDS[k]).value = state.rsi[k];
+        $('cRsiCol').value = state.rsi.rsiCol || RSI_DEFAULT.rsiCol;
+        $('cEmaCol').value = state.rsi.emaCol || RSI_DEFAULT.emaCol;
+        $('cWmaCol').value = state.rsi.wmaCol || RSI_DEFAULT.wmaCol;
+        $('cShowBg').checked = !!state.rsi.showBg;
+        syncCfgDots();
+        $('cErr').textContent = '';
+      }
       function applyCfg() {
-        const next = {};
+        const next = {
+          showBg: $('cShowBg').checked,
+          rsiCol: $('cRsiCol').value || RSI_DEFAULT.rsiCol,
+          emaCol: $('cEmaCol').value || RSI_DEFAULT.emaCol,
+          wmaCol: $('cWmaCol').value || RSI_DEFAULT.wmaCol
+        };
         for (const k in FIELDS) {
           const v = parseInt($(FIELDS[k]).value, 10);
           const [min, max] = RANGE[k];
@@ -7180,12 +7240,17 @@
         }
         $('cErr').textContent = '';
         state.rsi = next;
+        syncCfgDots();
+        applyRsiColors();
         try { localStorage.setItem('rsiCfg', JSON.stringify(next)); } catch (e) { }
         setLevels();
         renderIndicators();
         try { renderMtf(); } catch (e) { }
+        if (typeof mlBroadcast === 'function') mlBroadcast({ type: 'rsiCfg', cfg: next });
       }
       Object.values(FIELDS).forEach(id => $(id).addEventListener('input', applyCfg));
+      ['cRsiCol', 'cEmaCol', 'cWmaCol'].forEach(id => $(id).addEventListener('input', applyCfg));
+      $('cShowBg').addEventListener('change', applyCfg);
       $('btnCfg').onclick = e => {
         const open = cfg.classList.toggle('open');
         e.currentTarget.classList.toggle('on', open);
@@ -10441,6 +10506,12 @@
           if (msg.type === 'symbol' && msg.sym) selectSymbol(msg.sym, true);
           else if (msg.type === 'theme') applyTheme(!!msg.dark, true);
           else if (msg.type === 'crosshair') mlShowRemoteCrosshair(msg.time);
+          else if (msg.type === 'rsiCfg' && msg.cfg) {
+            state.rsi = { ...RSI_DEFAULT, ...msg.cfg };
+            applyRsiColors();
+            setLevels();
+            if (state.data.length) renderIndicators();
+          }
           else if (msg.type === 'maxState') $('btnPaneMax').textContent = msg.maximized ? '⤡' : '⤢';
         } else {
           if (msg.type === 'focus' && msg.pane) setActivePane(msg.pane);
