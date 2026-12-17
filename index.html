@@ -3954,6 +3954,12 @@
       </svg>
       <span>Chỉnh màu nến</span>
     </button>
+    <button class="it" id="ctxInvert" role="menuitem">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5" />
+      </svg>
+      <span>Đảo ngược (Invert scale)</span><span class="k" id="ctxInvertK">Alt + I</span>
+    </button>
     <button class="it" id="ctxResetLayout" role="menuitem">
       <svg viewBox="0 0 24 24">
         <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -4387,6 +4393,7 @@
         <canvas id="draw"></canvas>
         <div id="dHint"></div>
         <div id="scaleBtns" role="group" aria-label="Chế độ trục giá">
+          <button class="sc-btn" id="tgInvert" type="button" title="Đảo ngược thang đo Chart &amp; RSI (Alt + I)">inv</button>
           <button class="sc-btn" id="tgLog" type="button" title="Thang giá logarit (Log)">log</button>
           <button class="sc-btn on" id="tgAuto" type="button"
             title="Tự động co giãn trục giá theo các nến đang hiển thị (tự tắt khi bạn kéo trục giá bằng tay)">auto</button>
@@ -4737,7 +4744,7 @@
       };
 
       const rp = { phase: 'off', timer: null, speed: 1000, start: 10000, balance: 10000, pos: null, trades: [], markers: [] };
-      state.full = []; state.log = !!(savedLayout && savedLayout.log);
+      state.full = []; state.log = !!(savedLayout && savedLayout.log); state.invert = !!(savedLayout && savedLayout.invert);
       const RSI_DEFAULT = {
         len: 14, ema: 9, wma: 45, hi: 70, lo: 30, xhi: 80, xlo: 20,
         showBg: false, rsiCol: '#ab47bc', emaCol: '#66bb6a', wmaCol: '#42a5f5'
@@ -7279,6 +7286,24 @@
         saveLayout();
       };
 
+      /* ---------- Đảo ngược thang đo (Invert scale — Chart & RSI) ---------- */
+      function applyInvertScale() {
+        const inv = !!state.invert;
+        main.priceScale('right').applyOptions({ invertScale: inv });
+        rsiChart.priceScale('right').applyOptions({ invertScale: inv });
+        $('tgInvert')?.classList.toggle('on', inv);
+        $('ctxInvert')?.classList.toggle('on', inv);
+        const k = $('ctxInvertK');
+        if (k) k.textContent = inv ? '✓ Alt + I' : 'Alt + I';
+        try { touch(); tickTimer(); } catch (_) { }
+      }
+      function toggleInvertScale() {
+        state.invert = !state.invert;
+        applyInvertScale();
+        saveLayout();
+      }
+      $('tgInvert').onclick = toggleInvertScale;
+
       /* ---------- Backtest theo nến (replay + giao dịch thử) ---------- */
       const FEE = 0.001; // phí 0,1% mỗi chiều
       const rbar = $('rbar'), rpCurtain = $('rpCurtain'), rpCurtainTag = $('rpCurtainTag');
@@ -8418,7 +8443,7 @@
         const probe = p.key === 'main'
           ? [ps.priceToCoordinate(1000), ps.priceToCoordinate(50000), ps.priceToCoordinate(100000)]
           : [rsiLine.priceToCoordinate(0), rsiLine.priceToCoordinate(50), rsiLine.priceToCoordinate(100)];
-        const dd = state.data, s = [w, h, scaleW, ver, dd.length, dd.length ? dd[0].time : 0, dd.length ? dd[dd.length - 1].time : 0, state.log, state.dark, state.line,
+        const dd = state.data, s = [w, h, scaleW, ver, dd.length, dd.length ? dd[0].time : 0, dd.length ? dd[dd.length - 1].time : 0, state.log, state.invert, state.dark, state.line,
           ts.logicalToCoordinate(0), ts.logicalToCoordinate(100), ...probe].join('|');
         if (s === p.sig) return;
         p.sig = s; p.W = w; p.H = h;
@@ -9433,12 +9458,15 @@
       }));
       $('ctxReset').onclick = () => { hideCtx(); resetChartView(true); };
       $('ctxCandle').onclick = () => { hideCtx(); openCandleDlg(true); };
+      $('ctxInvert').onclick = () => { hideCtx(); toggleInvertScale(); };
       // Bấm chuột trái (hoặc bất kỳ chỗ nào ngoài menu) để tắt menu
       document.addEventListener('pointerdown', e => { if (!ctxMenu.contains(e.target)) hideCtx(); }, true);
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') hideCtx();
         else if (e.altKey && e.code === 'KeyR' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
           e.preventDefault(); hideCtx(); resetChartView(true);
+        } else if (e.altKey && e.code === 'KeyI' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
+          e.preventDefault(); hideCtx(); toggleInvertScale();
         }
       });
       window.addEventListener('resize', hideCtx);
@@ -10105,6 +10133,7 @@
             cmcFngH: fngPane.style.height || '',
             dark: !!state.dark,
             log: !!state.log,
+            invert: !!state.invert,
             magnet: !!magnet,
             hideDrawings: !!hideDrawings,
             dColor,
@@ -10175,6 +10204,7 @@
         syncPaneTimeScales();
 
         applyLogMode();
+        applyInvertScale();
         ensureSymbolOption(state.symbol);
         $('symbol').value = state.symbol;
         if (savedLayout && Array.isArray(savedLayout.tfFavs)) {
