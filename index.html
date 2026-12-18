@@ -6259,6 +6259,8 @@
         setMacdZeroLine();
         setCmcFngLevels();
         candles.applyOptions(candleOpts());
+        priceLineSeries.applyOptions({ priceLineColor: state.dark ? '#d1d4dc' : '#131722' });
+        if (typeof applyInvertScale === 'function') applyInvertScale();
         if (candleDlg.classList.contains('open')) fillCandleCfg();
         saveLayout();
         renderAll();
@@ -7454,6 +7456,22 @@
 
       /* Đổi khung thời gian khi đang backtest: tải lại ở khung mới và dừng đúng thời điểm đang phát lại
          (nếu cây nến ở khung mới đang hình thành dở tại thời điểm đó thì dựng nến tạm từ dữ liệu ≤ mốc cắt, không nhìn trước tương lai) */
+      function pickPartialSubTf(openMs, curMs) {
+        const span = curMs - openMs;
+        const cands = [
+          ['1d', 86400000],
+          ['12h', 43200000],
+          ['8h', 28800000],
+          ['6h', 21600000],
+          ['4h', 14400000],
+          ['2h', 7200000],
+          ['1h', 3600000]
+        ];
+        for (const [tf, ms] of cands) {
+          if (openMs % ms === 0 && curMs % ms === 0 && Math.ceil(span / ms) <= 1000) return tf;
+        }
+        return '1h';
+      }
       function buildPartialFromSub(subBars, subTf, openSec, openMs, curMs, fallbackClose, lastIsPartial = false) {
         const list = subBars || [];
         const chunk = [];
@@ -7488,8 +7506,9 @@
       }
       async function switchReplayTf(tf) {
         const id = ++state.reqId, prevTf = state.interval, phase = rp.phase;
-        const prevData = state.data.slice();
-        const prevHasPartial = !!rp.hasPartial;
+        const wasSwitching = !!rp.switching;
+        const prevData = wasSwitching ? [] : state.data.slice();
+        const prevHasPartial = !wasSwitching && !!rp.hasPartial;
         pausePlay();
         if (!rp.switching && phase === 'run' && lastBar()) {
           if (!rp.hasPartial || rp.cursorMs == null) {
@@ -7545,7 +7564,6 @@
               if (openMs < cur) {
                 const prevStep = SECS[prevTf] || (30 * 86400);
                 const newStep = SECS[tf] || (30 * 86400);
-                const curTfStep = SECS[curTf] || (30 * 86400);
                 // 1) Dùng ngay dữ liệu khung vừa đứng nếu mịn hơn và phủ đủ [openMs, cur]
                 if (prevStep < newStep && prevData.length) {
                   partialBar = buildPartialFromSub(prevData, prevTf, openSec, openMs, cur, curClose, prevHasPartial);
@@ -7554,9 +7572,9 @@
                 if (!partialBar && rawBase && baseTf) {
                   partialBar = buildPartialFromSub(rawBase, baseTf, openSec, openMs, cur, curClose, false);
                 }
-                // 3) Tải trực tiếp nến con (1d hoặc khung nội ngày mịn hơn) đúng khoảng [openMs, cur - 1]
+                // 3) Tải trực tiếp nến con chia hết cả openMs & cur (vd: 4h->6h dùng 2h, 8h->12h dùng 4h, 2d->3d dùng 1d)
                 if (!partialBar) {
-                  const subTf = (curTfStep <= 43200 && cur - openMs <= 30 * 86400 * 1000) ? apiInterval(curTf) : '1d';
+                  const subTf = pickPartialSubTf(openMs, cur);
                   try {
                     const subRaw = await fetchKlines(state.symbol, subTf, cur - 1, openMs);
                     if (id !== state.reqId) return;
@@ -7658,14 +7676,14 @@
       }
       $('rPlay').onclick = () => {
         if (rp.timer) pausePlay();
-        else if (state.data.length < state.full.length) startTimer();
+        else if (rp.hasPartial || state.data.length < state.full.length) startTimer();
       };
       $('rStep').onclick = () => { pausePlay(); step(); };
       $('rSpeed').onchange = e => { rp.speed = +e.target.value; if (rp.timer) startTimer(); };
 
       // Giao dịch thử: khớp ở giá đóng cửa của nến hiện tại, dùng toàn bộ vốn, phí 0,1% mỗi chiều
       function openPos(dir) {
-        if (rp.phase !== 'run' || rp.pos) return;
+        if (rp.switching || rp.phase !== 'run' || rp.pos) return;
         const b = lastBar(), qty = rp.balance / b.close, fee = qty * b.close * FEE;
         rp.balance -= fee;
         const s = activePriceSeries();
@@ -9817,8 +9835,9 @@
       } catch (e) { }
 
       const wlQuotes = new Map();   // sym -> { last, chg, pct, prevStr }
+      const wlPrevClose = new Map(); // sym -> { day, prevClose } (giá đóng cửa nến 1D UTC hôm qua, khớp TradingView)
       const wlRowEls = new Map();   // sym -> { row, lastEl, chgEl, pctEl, flashTimer }
-      let wlWs = null, wlWsTimer = null, wlDragSym = null;
+      let wlWs = null, wlWsTimer = null, wlDragSym = null, wlDayRefreshing = 0;
 
       const wlSave = () => { try { localStorage.setItem(WL_KEY, JSON.stringify(wlItems)); } catch (e) { } };
       const wlSaveUi = () => { try { localStorage.setItem(WL_UI_KEY, JSON.stringify(wlUi)); } catch (e) { } };
@@ -10018,30 +10037,86 @@
         });
       }
 
-      /* REST 24h snapshot + WebSocket realtime cho Watchlist */
-      async function wlFetchSnapshot(syms) {
-        const list = syms || wlItems.map(x => x.sym);
+      /* Tham chiếu giá đóng cửa nến 1D UTC ngày hôm trước (khớp công thức Chg / Chg% của TradingView từ 00:00 UTC) */
+      async function wlFetchPrevCloses(syms) {
+        const list = (syms || wlItems.map(x => x.sym)).filter(Boolean);
         if (!list.length) return;
-        const applyOne = d => {
-          if (!d || !d.symbol) return;
-          wlUpdateRowData(d.symbol, +d.lastPrice, +d.priceChange, +d.priceChangePercent, false);
-        };
-        const qs = encodeURIComponent(JSON.stringify(list));
-        for (const host of HOSTS) {
-          try {
-            const res = await fetch(`${host}/api/v3/ticker/24hr?symbols=${qs}`);
-            if (res.ok) { const arr = await res.json(); if (Array.isArray(arr)) arr.forEach(applyOne); return; }
-          } catch (e) { }
-        }
-        // Fallback tải từng mã nếu có mã lỗi
+        const utcDay = Math.floor(Date.now() / 86400000);
         await Promise.all(list.map(async s => {
           for (const host of HOSTS) {
             try {
-              const res = await fetch(`${host}/api/v3/ticker/24hr?symbol=${encodeURIComponent(s)}`);
-              if (res.ok) { applyOne(await res.json()); return; }
+              const res = await fetch(`${host}/api/v3/klines?symbol=${encodeURIComponent(s)}&interval=1d&limit=2`);
+              if (!res.ok) continue;
+              const arr = await res.json();
+              if (!Array.isArray(arr) || !arr.length) return;
+              const lastK = arr[arr.length - 1];
+              const lastKDay = Math.floor(lastK[0] / 86400000);
+              let prevClose = null;
+              if (lastKDay < utcDay) prevClose = +lastK[4];
+              else if (arr.length >= 2) prevClose = +arr[arr.length - 2][4];
+              else prevClose = +lastK[1];
+              if (Number.isFinite(prevClose) && prevClose > 0) {
+                wlPrevClose.set(s, { day: utcDay, prevClose });
+                const q = wlQuotes.get(s);
+                if (q && Number.isFinite(q.last)) {
+                  const chg = q.last - prevClose;
+                  const pct = (chg / prevClose) * 100;
+                  wlUpdateRowData(s, q.last, chg, pct, false);
+                }
+              }
+              return;
             } catch (e) { }
           }
         }));
+      }
+      function wlCalcDayChg(sym, last) {
+        if (!Number.isFinite(last)) return null;
+        const utcDay = Math.floor(Date.now() / 86400000);
+        const ref = wlPrevClose.get(sym);
+        if (!ref || ref.day !== utcDay) {
+          if (wlDayRefreshing !== utcDay) {
+            wlDayRefreshing = utcDay;
+            wlFetchPrevCloses();
+          }
+          return null;
+        }
+        const chg = last - ref.prevClose;
+        const pct = ref.prevClose ? (chg / ref.prevClose) * 100 : 0;
+        return { chg, pct };
+      }
+
+      /* REST snapshot + WebSocket realtime cho Watchlist (Chg/Chg% tính từ giá đóng cửa nến D hôm qua 00:00 UTC) */
+      async function wlFetchSnapshot(syms) {
+        const list = syms || wlItems.map(x => x.sym);
+        if (!list.length) return;
+        const prevTask = wlFetchPrevCloses(list);
+        const applyOne = d => {
+          if (!d || !d.symbol) return;
+          const last = +d.lastPrice;
+          const calc = wlCalcDayChg(d.symbol, last);
+          if (calc) wlUpdateRowData(d.symbol, last, calc.chg, calc.pct, false);
+          else wlUpdateRowData(d.symbol, last, +d.priceChange, +d.priceChangePercent, false);
+        };
+        const qs = encodeURIComponent(JSON.stringify(list));
+        let okBatch = false;
+        for (const host of HOSTS) {
+          try {
+            const res = await fetch(`${host}/api/v3/ticker/24hr?symbols=${qs}`);
+            if (res.ok) { const arr = await res.json(); if (Array.isArray(arr)) arr.forEach(applyOne); okBatch = true; break; }
+          } catch (e) { }
+        }
+        if (!okBatch) {
+          // Fallback tải từng mã nếu có mã lỗi
+          await Promise.all(list.map(async s => {
+            for (const host of HOSTS) {
+              try {
+                const res = await fetch(`${host}/api/v3/ticker/24hr?symbol=${encodeURIComponent(s)}`);
+                if (res.ok) { applyOne(await res.json()); return; }
+              } catch (e) { }
+            }
+          }));
+        }
+        await prevTask;
       }
       function wlCloseWs() {
         clearTimeout(wlWsTimer);
@@ -10059,8 +10134,11 @@
             const msg = JSON.parse(ev.data);
             const d = msg && (msg.data || msg);
             if (!d || !d.s) return;
-            wlUpdateRowData(d.s, +d.c, +d.p, +d.P, true);
-            if (d.s === state.symbol) setLiveTitlePrice(+d.c);
+            const last = +d.c;
+            const calc = wlCalcDayChg(d.s, last);
+            if (calc) wlUpdateRowData(d.s, last, calc.chg, calc.pct, true);
+            else wlUpdateRowData(d.s, last, +d.p, +d.P, true);
+            if (d.s === state.symbol) setLiveTitlePrice(last);
           } catch (e) { }
         };
         ws.onclose = () => {
@@ -10151,13 +10229,15 @@
         }
         $('wlAddGo').disabled = false;
         if (!okData) { wlAddMsg.textContent = 'Không tìm thấy mã ' + s + ' trên Binance.'; return; }
-        wlQuotes.set(s, { last: +okData.lastPrice, chg: +okData.priceChange, pct: +okData.priceChangePercent, prevStr: wlFmtPrice(+okData.lastPrice) });
+        const addLast = +okData.lastPrice;
+        wlQuotes.set(s, { last: addLast, chg: +okData.priceChange, pct: +okData.priceChangePercent, prevStr: wlFmtPrice(addLast) });
         wlItems.unshift({ sym: s, flag: '' });
         ensureSymbolOption(s);
         wlSave();
         wlAddInput.value = '';
         wlRenderSuggest();
         wlRenderList();
+        wlFetchPrevCloses([s]);
         wlConnectWs();
         selectSymbol(s);
       }
@@ -10380,6 +10460,7 @@
           localStorage.removeItem(WL_UI_KEY);
           localStorage.removeItem(TF_FAV_KEY);
           localStorage.removeItem('lgCollapsed');
+          if (!IS_EMBED) localStorage.removeItem(ML_KEY);
         } catch (e) { }
         location.reload();
       };
