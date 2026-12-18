@@ -1717,7 +1717,7 @@
       right: 12px;
       z-index: 50;
       display: none;
-      width: 260px;
+      width: 282px;
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--line);
@@ -4082,13 +4082,13 @@
 
   <div id="cfg" role="dialog" aria-label="Cài đặt RSI">
     <h4>Cài đặt RSI</h4>
-    <div class="f"><label for="cLen"><i id="cDotRsi" style="background:#ab47bc"></i>Đường RSI</label>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowRsi" type="checkbox" checked><i id="cDotRsi" style="background:#ab47bc"></i>Đường RSI</label>
       <div class="ctl"><input id="cRsiCol" type="color" aria-label="Màu đường RSI" title="Chỉnh màu đường RSI"><input id="cLen" type="number" min="2" max="200" step="1"></div>
     </div>
-    <div class="f"><label for="cEma"><i id="cDotEma" style="background:#66bb6a"></i>EMA của RSI</label>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowEma" type="checkbox" checked><i id="cDotEma" style="background:#66bb6a"></i>EMA của RSI</label>
       <div class="ctl"><input id="cEmaCol" type="color" aria-label="Màu đường EMA của RSI" title="Chỉnh màu đường EMA"><input id="cEma" type="number" min="1" max="200" step="1"></div>
     </div>
-    <div class="f"><label for="cWma"><i id="cDotWma" style="background:#42a5f5"></i>WMA của RSI</label>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowWma" type="checkbox" checked><i id="cDotWma" style="background:#42a5f5"></i>WMA của RSI</label>
       <div class="ctl"><input id="cWmaCol" type="color" aria-label="Màu đường WMA của RSI" title="Chỉnh màu đường WMA"><input id="cWma" type="number" min="1" max="200" step="1"></div>
     </div>
     <div class="sub">Đường mức</div>
@@ -4747,6 +4747,7 @@
       state.full = []; state.log = !!(savedLayout && savedLayout.log); state.invert = !!(savedLayout && savedLayout.invert);
       const RSI_DEFAULT = {
         len: 14, ema: 9, wma: 45, hi: 70, lo: 30, xhi: 80, xlo: 20,
+        showRsi: true, showEma: true, showWma: true,
         showHi: true, showLo: true, showBg: false, rsiCol: '#ab47bc', emaCol: '#66bb6a', wmaCol: '#42a5f5'
       };
       state.rsi = { ...RSI_DEFAULT };
@@ -4896,10 +4897,22 @@
       const rsiEma = rsiChart.addLineSeries({ color: state.rsi.emaCol || RSI_DEFAULT.emaCol, lineWidth: 1, priceLineVisible: false });
       const rsiWma = rsiChart.addLineSeries({ color: state.rsi.wmaCol || RSI_DEFAULT.wmaCol, lineWidth: 1, priceLineVisible: false });
       function applyRsiColors() {
-        rsiLine.applyOptions({ color: state.rsi.rsiCol || RSI_DEFAULT.rsiCol });
-        rsiEma.applyOptions({ color: state.rsi.emaCol || RSI_DEFAULT.emaCol });
-        rsiWma.applyOptions({ color: state.rsi.wmaCol || RSI_DEFAULT.wmaCol });
+        const showRsi = state.rsi.showRsi !== false;
+        rsiLine.applyOptions({
+          color: showRsi ? (state.rsi.rsiCol || RSI_DEFAULT.rsiCol) : 'rgba(0,0,0,0)',
+          lastValueVisible: showRsi,
+          crosshairMarkerVisible: showRsi
+        });
+        rsiEma.applyOptions({
+          color: state.rsi.emaCol || RSI_DEFAULT.emaCol,
+          visible: state.rsi.showEma !== false
+        });
+        rsiWma.applyOptions({
+          color: state.rsi.wmaCol || RSI_DEFAULT.wmaCol,
+          visible: state.rsi.showWma !== false
+        });
       }
+      applyRsiColors();
       let levelLines = [];
       function setLevels() {
         levelLines.forEach(l => rsiLine.removePriceLine(l));
@@ -7233,6 +7246,9 @@
       }
       function fillCfg() {
         for (const k in FIELDS) $(FIELDS[k]).value = state.rsi[k];
+        $('cShowRsi').checked = state.rsi.showRsi !== false;
+        $('cShowEma').checked = state.rsi.showEma !== false;
+        $('cShowWma').checked = state.rsi.showWma !== false;
         $('cRsiCol').value = state.rsi.rsiCol || RSI_DEFAULT.rsiCol;
         $('cEmaCol').value = state.rsi.emaCol || RSI_DEFAULT.emaCol;
         $('cWmaCol').value = state.rsi.wmaCol || RSI_DEFAULT.wmaCol;
@@ -7244,6 +7260,9 @@
       }
       function applyCfg() {
         const next = {
+          showRsi: $('cShowRsi').checked,
+          showEma: $('cShowEma').checked,
+          showWma: $('cShowWma').checked,
           showHi: $('cShowHi').checked,
           showLo: $('cShowLo').checked,
           showBg: $('cShowBg').checked,
@@ -7272,7 +7291,7 @@
       }
       Object.values(FIELDS).forEach(id => $(id).addEventListener('input', applyCfg));
       ['cRsiCol', 'cEmaCol', 'cWmaCol'].forEach(id => $(id).addEventListener('input', applyCfg));
-      ['cShowHi', 'cShowLo', 'cShowBg'].forEach(id => $(id).addEventListener('change', applyCfg));
+      ['cShowRsi', 'cShowEma', 'cShowWma', 'cShowHi', 'cShowLo', 'cShowBg'].forEach(id => $(id).addEventListener('change', applyCfg));
       $('btnCfg').onclick = e => {
         const open = cfg.classList.toggle('open');
         e.currentTarget.classList.toggle('on', open);
