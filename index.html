@@ -4092,8 +4092,8 @@
       <div class="ctl"><input id="cWmaCol" type="color" aria-label="Màu đường WMA của RSI" title="Chỉnh màu đường WMA"><input id="cWma" type="number" min="1" max="200" step="1"></div>
     </div>
     <div class="sub">Đường mức</div>
-    <div class="f"><label for="cHi">Mức trên</label><input id="cHi" type="number" min="2" max="99" step="1"></div>
-    <div class="f"><label for="cLo">Mức dưới</label><input id="cLo" type="number" min="1" max="98" step="1"></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowHi" type="checkbox" checked>Mức trên</label><input id="cHi" type="number" min="2" max="99" step="1"></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowLo" type="checkbox" checked>Mức dưới</label><input id="cLo" type="number" min="1" max="98" step="1"></div>
     <div class="sub">Vùng tô màu và cột nổi bật</div>
     <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowBg" type="checkbox">Hiện màu nền &amp; cột nổi bật</label></div>
     <div class="f"><label for="cXhi">Vùng quá mua</label><input id="cXhi" type="number" min="3" max="100" step="1">
@@ -4747,7 +4747,7 @@
       state.full = []; state.log = !!(savedLayout && savedLayout.log); state.invert = !!(savedLayout && savedLayout.invert);
       const RSI_DEFAULT = {
         len: 14, ema: 9, wma: 45, hi: 70, lo: 30, xhi: 80, xlo: 20,
-        showBg: false, rsiCol: '#ab47bc', emaCol: '#66bb6a', wmaCol: '#42a5f5'
+        showHi: true, showLo: true, showBg: false, rsiCol: '#ab47bc', emaCol: '#66bb6a', wmaCol: '#42a5f5'
       };
       state.rsi = { ...RSI_DEFAULT };
       try {
@@ -4903,7 +4903,10 @@
       let levelLines = [];
       function setLevels() {
         levelLines.forEach(l => rsiLine.removePriceLine(l));
-        levelLines = [state.rsi.hi, state.rsi.lo].map(price =>
+        const lvls = [];
+        if (state.rsi.showHi !== false) lvls.push(state.rsi.hi);
+        if (state.rsi.showLo !== false) lvls.push(state.rsi.lo);
+        levelLines = lvls.map(price =>
           rsiLine.createPriceLine({ price, color: state.dark ? 'rgba(255,255,255,0.75)' : '#b2b5be', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Solid, axisLabelVisible: false, title: '' })
         );
       }
@@ -7233,12 +7236,16 @@
         $('cRsiCol').value = state.rsi.rsiCol || RSI_DEFAULT.rsiCol;
         $('cEmaCol').value = state.rsi.emaCol || RSI_DEFAULT.emaCol;
         $('cWmaCol').value = state.rsi.wmaCol || RSI_DEFAULT.wmaCol;
+        $('cShowHi').checked = state.rsi.showHi !== false;
+        $('cShowLo').checked = state.rsi.showLo !== false;
         $('cShowBg').checked = !!state.rsi.showBg;
         syncCfgDots();
         $('cErr').textContent = '';
       }
       function applyCfg() {
         const next = {
+          showHi: $('cShowHi').checked,
+          showLo: $('cShowLo').checked,
           showBg: $('cShowBg').checked,
           rsiCol: $('cRsiCol').value || RSI_DEFAULT.rsiCol,
           emaCol: $('cEmaCol').value || RSI_DEFAULT.emaCol,
@@ -7265,7 +7272,7 @@
       }
       Object.values(FIELDS).forEach(id => $(id).addEventListener('input', applyCfg));
       ['cRsiCol', 'cEmaCol', 'cWmaCol'].forEach(id => $(id).addEventListener('input', applyCfg));
-      $('cShowBg').addEventListener('change', applyCfg);
+      ['cShowHi', 'cShowLo', 'cShowBg'].forEach(id => $(id).addEventListener('change', applyCfg));
       $('btnCfg').onclick = e => {
         const open = cfg.classList.toggle('open');
         e.currentTarget.classList.toggle('on', open);
