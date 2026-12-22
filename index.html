@@ -5656,7 +5656,7 @@
         return { from: centerIdx - half, to: centerIdx + half };
       }
 
-      async function load(centerOnSwitch = false) {
+      async function load(centerOnSwitch = false, resetOnSwitch = false) {
         const id = ++state.reqId;
         closeWs();
         resetReplayUI();
@@ -5677,18 +5677,23 @@
           if (isDerived(state.interval)) { state.base = state.data; state.data = aggregateTf(state.base, state.interval); }
           renderAll(false);
           const vKey = state.symbol + '|' + state.interval, sv = savedViews[vKey], n = state.data.length;
-          guardViewRestore();
-          let vr;
-          if (centerOnSwitch) {
-            setAutoScale(true);
-            vr = centeredRange(n - 1, n);
+          if (resetOnSwitch) {
+            resetChartView(true);
+            requestAnimationFrame(() => setSyncedRange({ from: n - 130, to: n + 12 }));
           } else {
-            const sf = sv ? n - sv.fromOff : NaN, st = sv ? n + sv.toOff : NaN;
-            const validSaved = sv && Number.isFinite(sf) && Number.isFinite(st) && st > sf + 4 && sf < n - 3 && st > 5 && !(sf < -50 && st < n * 0.25);
-            vr = validSaved ? { from: sf, to: st } : { from: n - 130, to: n + 12 };
+            guardViewRestore();
+            let vr;
+            if (centerOnSwitch) {
+              setAutoScale(true);
+              vr = centeredRange(n - 1, n);
+            } else {
+              const sf = sv ? n - sv.fromOff : NaN, st = sv ? n + sv.toOff : NaN;
+              const validSaved = sv && Number.isFinite(sf) && Number.isFinite(st) && st > sf + 4 && sf < n - 3 && st > 5 && !(sf < -50 && st < n * 0.25);
+              vr = validSaved ? { from: sf, to: st } : { from: n - 130, to: n + 12 };
+            }
+            setSyncedRange(vr);
+            if (centerOnSwitch) requestAnimationFrame(() => setSyncedRange(vr));
           }
-          setSyncedRange(vr);
-          if (centerOnSwitch) requestAnimationFrame(() => setSyncedRange(vr));
           updateQuote(state.data[state.data.length - 1].close);
           $('loading').classList.remove('show');
           openWs(id);
@@ -5900,7 +5905,7 @@
         state.symbol = sym;
         try { wlSyncActive(); } catch (e) { }
         saveLayout();
-        load();
+        load(false, true);
         if (!IS_EMBED) { try { fetchMtf(true); } catch (e) { } }
         if (!fromSync && typeof mlEmitSymbol === 'function') mlEmitSymbol(sym);
       }
