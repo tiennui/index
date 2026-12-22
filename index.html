@@ -466,6 +466,7 @@
     }
 
     body.is-embed #btnLayout,
+    body.is-embed #tgDraw,
     body.is-embed #btnMtf,
     body.is-embed #tgReplay,
     body.is-embed #tgMaBt,
@@ -498,11 +499,13 @@
       margin-left: auto;
     }
 
-    body.is-embed:not(.embed-draw) {
+    body.is-embed:not(.embed-draw),
+    body.draw-hidden {
       --tbw: 0px;
     }
 
-    body.is-embed:not(.embed-draw) #dTools {
+    body.is-embed:not(.embed-draw) #dTools,
+    body.draw-hidden #dTools {
       display: none !important;
     }
 
@@ -2507,6 +2510,11 @@
       letter-spacing: -.2px;
     }
 
+    #dTools #dFav.on svg {
+      fill: #f5a623;
+      stroke: #f5a623;
+    }
+
     #dTools input[type=color] {
       -webkit-appearance: none;
       appearance: none;
@@ -3840,6 +3848,9 @@
 <body>
 
   <div class="toolbar" id="toolbar">
+    <button class="btn on" id="tgDraw" type="button" aria-pressed="true"
+      title="Bật / tắt thanh công cụ vẽ bên trái">✎ Vẽ</button>
+    <span class="sep"></span>
     <select class="sym" id="symbol" aria-label="Cặp giao dịch">
       <option>BTCUSDT</option>
       <option>ETHUSDT</option>
@@ -4367,6 +4378,10 @@
         <button class="tb" id="dDel" type="button" aria-haspopup="menu" aria-expanded="false"
           data-tip="Xoá hình vẽ &amp; chỉ báo" aria-label="Xoá hình vẽ &amp; chỉ báo"><svg viewBox="0 0 28 28">
             <path d="M6 8.5h16M11 8.5V5.5h6v3M8.5 8.5l1 14h9l1-14M12 12.5v6.5M16 12.5v6.5" />
+          </svg></button>
+        <button class="tb on" id="dFav" type="button" aria-pressed="true"
+          data-tip="Bật / tắt thanh công cụ vẽ yêu thích" aria-label="Thanh công cụ yêu thích"><svg viewBox="0 0 28 28">
+            <path d="M14 5.2l2.65 5.38 5.93.86-4.29 4.18 1.01 5.9L14 18.74l-5.3 2.78 1.01-5.9-4.29-4.18 5.93-.86z" />
           </svg></button>
       </div>
       <div class="pane" id="mainPane">
@@ -9301,6 +9316,14 @@
       function toggleFibMenu() { fibMenu.classList.contains('open') ? closeFibMenu() : openSubMenu(fibMenu, grpFib, btnFibMore); }
       function toggleMarkMenu() { markMenu.classList.contains('open') ? closeMarkMenu() : openSubMenu(markMenu, grpMark, btnMarkMore); }
 
+      let showFavBar = true;
+      function syncFavToggleBtn() {
+        const b = $('dFav');
+        if (!b) return;
+        b.classList.toggle('on', showFavBar);
+        b.setAttribute('aria-pressed', String(showFavBar));
+        b.dataset.tip = showFavBar ? 'Ẩn thanh công cụ vẽ yêu thích' : 'Hiện thanh công cụ vẽ yêu thích';
+      }
       function renderFavBar() {
         document.querySelectorAll('#rangeMenu .tm-star, #fibMenu .tm-star, #markMenu .tm-star').forEach(st => {
           const on = favTools.includes(st.dataset.star);
@@ -9322,7 +9345,8 @@
           b.onclick = () => { closeSubMenus(); setTool(rt); };
           box.appendChild(b);
         });
-        $('favBar').classList.toggle('show', favTools.length > 0);
+        $('favBar').classList.toggle('show', showFavBar && favTools.length > 0);
+        syncFavToggleBtn();
       }
 
       document.querySelectorAll('#dTools [data-tool]').forEach(b => {
@@ -9370,11 +9394,42 @@
       $('fibRetMenuCfg').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeSubMenus(); openFibCfg(null, 'fib'); } };
       $('fibMenuCfg').onclick = () => { closeSubMenus(); openFibCfg(null, 'fibch'); };
       $('fibMenuCfg').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeSubMenus(); openFibCfg(null, 'fibch'); } };
+      function applyDrawTools(show, persist = false) {
+        if (IS_EMBED) return;
+        const on = show !== false;
+        document.body.classList.toggle('draw-hidden', !on);
+        const btn = $('tgDraw');
+        if (btn) {
+          btn.classList.toggle('on', on);
+          btn.setAttribute('aria-pressed', String(on));
+          btn.title = on ? 'Ẩn thanh công cụ vẽ bên trái' : 'Hiện thanh công cụ vẽ bên trái';
+        }
+        if (!on) {
+          closeSubMenus();
+          if (tool !== 'cursor') setTool('cursor');
+        }
+        if (persist) saveLayout();
+      }
+      $('tgDraw').onclick = () => applyDrawTools(document.body.classList.contains('draw-hidden'), true);
+      let favEmptyTimer = null;
+      $('dFav').onclick = () => {
+        showFavBar = !showFavBar;
+        renderFavBar();
+        saveLayout();
+        if (showFavBar && !favTools.length && tool === 'cursor') {
+          const hint = $('dHint');
+          hint.textContent = 'Mở menu ▸ trên thanh vẽ và bấm ☆ để ghim công cụ vào thanh yêu thích';
+          hint.style.display = 'block';
+          clearTimeout(favEmptyTimer);
+          favEmptyTimer = setTimeout(() => { if (tool === 'cursor') hint.style.display = 'none'; }, 2800);
+        }
+      };
       document.querySelectorAll('#rangeMenu .tm-star, #fibMenu .tm-star, #markMenu .tm-star').forEach(st => {
         st.onclick = e => {
           e.stopPropagation();
           const k = st.dataset.star, idx = favTools.indexOf(k);
-          if (idx >= 0) favTools.splice(idx, 1); else favTools.push(k);
+          if (idx >= 0) favTools.splice(idx, 1);
+          else { favTools.push(k); showFavBar = true; saveLayout(); }
           try { localStorage.setItem('favDrawTools', JSON.stringify(favTools)); } catch (err) { }
           renderFavBar();
         };
@@ -10514,6 +10569,8 @@
             brushW,
             brushWVer: 2,
             dayMode,
+            showDrawTools: !document.body.classList.contains('draw-hidden'),
+            showFavBar: !!showFavBar,
             favPos: favBar.style.left ? { left: favBar.style.left, top: favBar.style.top } : null
           };
           localStorage.setItem(LAYOUT_KEY, JSON.stringify(data));
@@ -10607,12 +10664,19 @@
           if (savedLayout.dayMode === 'local' || savedLayout.dayMode === 'binance') {
             dayMode = savedLayout.dayMode;
           }
+          if (typeof savedLayout.showDrawTools === 'boolean') {
+            applyDrawTools(savedLayout.showDrawTools, false);
+          }
+          if (typeof savedLayout.showFavBar === 'boolean') {
+            showFavBar = savedLayout.showFavBar;
+          }
           if (savedLayout.favPos && savedLayout.favPos.left && savedLayout.favPos.top) {
             favBar.style.right = 'auto';
             favBar.style.left = savedLayout.favPos.left;
             favBar.style.top = savedLayout.favPos.top;
           }
         }
+        renderFavBar();
         tickClock();
         wlSyncActive();
       }
