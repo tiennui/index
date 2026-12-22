@@ -4107,7 +4107,8 @@
     <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowHi" type="checkbox" checked>Mức trên</label><input id="cHi" type="number" min="2" max="99" step="1"></div>
     <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowLo" type="checkbox" checked>Mức dưới</label><input id="cLo" type="number" min="1" max="98" step="1"></div>
     <div class="sub">Vùng tô màu và cột nổi bật</div>
-    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowBg" type="checkbox">Hiện màu nền &amp; cột nổi bật</label></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowBg" type="checkbox">Hiện màu nền</label></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowCols" type="checkbox">Hiện cột nổi bật</label></div>
     <div class="f"><label for="cXhi">Vùng quá mua</label><input id="cXhi" type="number" min="3" max="100" step="1">
     </div>
     <div class="f"><label for="cXlo">Vùng quá bán</label><input id="cXlo" type="number" min="0" max="97" step="1"></div>
@@ -4787,12 +4788,15 @@
       const RSI_DEFAULT = {
         len: 14, ema: 9, wma: 45, hi: 70, lo: 30, xhi: 80, xlo: 20,
         showRsi: true, showEma: true, showWma: true,
-        showHi: true, showLo: true, showBg: false, rsiCol: '#ab47bc', emaCol: '#66bb6a', wmaCol: '#42a5f5'
+        showHi: true, showLo: true, showBg: false, showCols: false, rsiCol: '#ab47bc', emaCol: '#66bb6a', wmaCol: '#42a5f5'
       };
       state.rsi = { ...RSI_DEFAULT };
       try {
         const saved = JSON.parse(localStorage.getItem('rsiCfg') || 'null');
-        if (saved) state.rsi = { ...RSI_DEFAULT, ...saved };
+        if (saved) {
+          state.rsi = { ...RSI_DEFAULT, ...saved };
+          if (saved.showCols === undefined && typeof saved.showBg === 'boolean') state.rsi.showCols = saved.showBg;
+        }
       } catch (e) { }
 
       const $ = id => document.getElementById(id);
@@ -5215,9 +5219,9 @@
         rsiEma.setData(toSeries(t, E));
         rsiWma.setData(toSeries(t, W));
 
-        // Cột tô màu khi RSI chạm vùng quá mua / quá bán (chỉ vẽ khi bật showBg)
+        // Cột tô màu khi RSI chạm vùng quá mua / quá bán (chỉ vẽ khi bật showCols)
         const cols = [];
-        if (state.rsi.showBg) {
+        if (state.rsi.showCols) {
           for (let i = 0; i < d.length; i++) {
             if (R[i] == null) continue;
             if (R[i] >= state.rsi.xhi) cols.push({ time: t[i], value: 1, color: 'rgba(76,175,80,0.45)' });
@@ -7310,6 +7314,7 @@
         $('cShowHi').checked = state.rsi.showHi !== false;
         $('cShowLo').checked = state.rsi.showLo !== false;
         $('cShowBg').checked = !!state.rsi.showBg;
+        $('cShowCols').checked = !!state.rsi.showCols;
         syncCfgDots();
         $('cErr').textContent = '';
       }
@@ -7321,6 +7326,7 @@
           showHi: $('cShowHi').checked,
           showLo: $('cShowLo').checked,
           showBg: $('cShowBg').checked,
+          showCols: $('cShowCols').checked,
           rsiCol: $('cRsiCol').value || RSI_DEFAULT.rsiCol,
           emaCol: $('cEmaCol').value || RSI_DEFAULT.emaCol,
           wmaCol: $('cWmaCol').value || RSI_DEFAULT.wmaCol
@@ -7346,7 +7352,7 @@
       }
       Object.values(FIELDS).forEach(id => $(id).addEventListener('input', applyCfg));
       ['cRsiCol', 'cEmaCol', 'cWmaCol'].forEach(id => $(id).addEventListener('input', applyCfg));
-      ['cShowRsi', 'cShowEma', 'cShowWma', 'cShowHi', 'cShowLo', 'cShowBg'].forEach(id => $(id).addEventListener('change', applyCfg));
+      ['cShowRsi', 'cShowEma', 'cShowWma', 'cShowHi', 'cShowLo', 'cShowBg', 'cShowCols'].forEach(id => $(id).addEventListener('change', applyCfg));
       $('btnCfg').onclick = e => {
         const open = cfg.classList.toggle('open');
         e.currentTarget.classList.toggle('on', open);
