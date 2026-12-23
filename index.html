@@ -201,7 +201,7 @@
       position: relative;
     }
 
-    #multiGrid:not(.ml-1) > .mp-active {
+    #multiGrid:not(.ml-1)>.mp-active {
       outline: 2px solid var(--accent);
       outline-offset: -2px;
       z-index: 3;
@@ -289,11 +289,11 @@
       gap: 0 !important;
     }
 
-    #multiGrid.ml-max > :not(.mp-maximized) {
+    #multiGrid.ml-max> :not(.mp-maximized) {
       display: none !important;
     }
 
-    #multiGrid.ml-max > .mp-maximized {
+    #multiGrid.ml-max>.mp-maximized {
       grid-column: 1 / -1 !important;
       grid-row: 1 / -1 !important;
     }
@@ -3848,8 +3848,17 @@
 <body>
 
   <div class="toolbar" id="toolbar">
-    <button class="btn on" id="tgDraw" type="button" aria-pressed="true"
-      title="Bật / tắt thanh công cụ vẽ bên trái">✎ Vẽ</button>
+    <button class="btn on" id="tgDraw" type="button" aria-pressed="true" title="Bật / tắt thanh công cụ vẽ bên trái">✎
+      Vẽ</button>
+    <div id="rRail" role="toolbar" aria-label="Thanh bên phải" aria-orientation="vertical">
+      <button class="rb on" id="btnWlToggle" type="button" data-tip="Watchlist" aria-label="Bật / tắt Watchlist"
+        aria-expanded="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <path d="M8 9h8M8 13h8M8 17h5" />
+        </svg>
+      </button>
+    </div>
     <span class="sep"></span>
     <select class="sym" id="symbol" aria-label="Cặp giao dịch">
       <option>BTCUSDT</option>
@@ -3888,7 +3897,9 @@
     <button class="btn" id="btnCfg" aria-haspopup="dialog">⚙ Cài đặt RSI</button>
     <button class="btn on" id="tgMacd" title="Bật / tắt chỉ báo MACD (12, 26, 9)">MACD</button>
     <button class="btn" id="btnMacd" aria-haspopup="dialog" title="Cài đặt thông số MACD">⚙</button>
-    <button class="btn on" id="tgCmcFng" title="Bật / tắt khung Crypto Fear &amp; Greed Index — Alternative.me (02/2018 → nay)">F&amp;G<span class="fng-val" id="cmcFngTop">–</span></button>
+    <button class="btn on" id="tgCmcFng"
+      title="Bật / tắt khung Crypto Fear &amp; Greed Index — Alternative.me (02/2018 → nay)">F&amp;G<span
+        class="fng-val" id="cmcFngTop">–</span></button>
     <button class="btn mtf-pill" id="btnMtf" aria-haspopup="dialog"
       title="Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D / 12H / 4H theo RSI + 2 đường TB">📊 Đa khung <span
         class="mtf-badge" id="mtfTopBadge">–</span></button>
@@ -3915,31 +3926,51 @@
     <div class="lm-hd">Chọn bố cục biểu đồ</div>
     <div class="lm-grid">
       <button class="lm-opt on" data-ml="1" type="button" title="1 biểu đồ">
-        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /></svg>
+        <svg viewBox="0 0 24 20">
+          <rect x="2" y="2" width="20" height="16" rx="2" />
+        </svg>
         <span>1 khung</span>
       </button>
       <button class="lm-opt" data-ml="2v" type="button" title="2 biểu đồ chia dọc (trái / phải)">
-        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /><path d="M12 2v16" /></svg>
+        <svg viewBox="0 0 24 20">
+          <rect x="2" y="2" width="20" height="16" rx="2" />
+          <path d="M12 2v16" />
+        </svg>
         <span>2 dọc</span>
       </button>
       <button class="lm-opt" data-ml="2h" type="button" title="2 biểu đồ chia ngang (trên / dưới)">
-        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /><path d="M2 10h20" /></svg>
+        <svg viewBox="0 0 24 20">
+          <rect x="2" y="2" width="20" height="16" rx="2" />
+          <path d="M2 10h20" />
+        </svg>
         <span>2 ngang</span>
       </button>
       <button class="lm-opt" data-ml="3v" type="button" title="3 biểu đồ chia dọc">
-        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /><path d="M8.7 2v16M15.3 2v16" /></svg>
+        <svg viewBox="0 0 24 20">
+          <rect x="2" y="2" width="20" height="16" rx="2" />
+          <path d="M8.7 2v16M15.3 2v16" />
+        </svg>
         <span>3 dọc</span>
       </button>
       <button class="lm-opt" data-ml="3l" type="button" title="1 biểu đồ lớn bên trái + 2 bên phải">
-        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /><path d="M12 2v16M12 10h10" /></svg>
+        <svg viewBox="0 0 24 20">
+          <rect x="2" y="2" width="20" height="16" rx="2" />
+          <path d="M12 2v16M12 10h10" />
+        </svg>
         <span>1 trái · 2</span>
       </button>
       <button class="lm-opt" data-ml="3t" type="button" title="1 biểu đồ lớn phía trên + 2 phía dưới">
-        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /><path d="M2 10h20M12 10v8" /></svg>
+        <svg viewBox="0 0 24 20">
+          <rect x="2" y="2" width="20" height="16" rx="2" />
+          <path d="M2 10h20M12 10v8" />
+        </svg>
         <span>1 trên · 2</span>
       </button>
       <button class="lm-opt" data-ml="4" type="button" title="4 biểu đồ (lưới 2×2)">
-        <svg viewBox="0 0 24 20"><rect x="2" y="2" width="20" height="16" rx="2" /><path d="M12 2v16M2 10h20" /></svg>
+        <svg viewBox="0 0 24 20">
+          <rect x="2" y="2" width="20" height="16" rx="2" />
+          <path d="M12 2v16M2 10h20" />
+        </svg>
         <span>4 khung</span>
       </button>
     </div>
@@ -4094,21 +4125,31 @@
 
   <div id="cfg" role="dialog" aria-label="Cài đặt RSI">
     <h4>Cài đặt RSI</h4>
-    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowRsi" type="checkbox" checked><i id="cDotRsi" style="background:#ab47bc"></i>Đường RSI</label>
-      <div class="ctl"><input id="cRsiCol" type="color" aria-label="Màu đường RSI" title="Chỉnh màu đường RSI"><input id="cLen" type="number" min="2" max="200" step="1"></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowRsi" type="checkbox"
+          checked><i id="cDotRsi" style="background:#ab47bc"></i>Đường RSI</label>
+      <div class="ctl"><input id="cRsiCol" type="color" aria-label="Màu đường RSI" title="Chỉnh màu đường RSI"><input
+          id="cLen" type="number" min="2" max="200" step="1"></div>
     </div>
-    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowEma" type="checkbox" checked><i id="cDotEma" style="background:#66bb6a"></i>EMA của RSI</label>
-      <div class="ctl"><input id="cEmaCol" type="color" aria-label="Màu đường EMA của RSI" title="Chỉnh màu đường EMA"><input id="cEma" type="number" min="1" max="200" step="1"></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowEma" type="checkbox"
+          checked><i id="cDotEma" style="background:#66bb6a"></i>EMA của RSI</label>
+      <div class="ctl"><input id="cEmaCol" type="color" aria-label="Màu đường EMA của RSI"
+          title="Chỉnh màu đường EMA"><input id="cEma" type="number" min="1" max="200" step="1"></div>
     </div>
-    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowWma" type="checkbox" checked><i id="cDotWma" style="background:#42a5f5"></i>WMA của RSI</label>
-      <div class="ctl"><input id="cWmaCol" type="color" aria-label="Màu đường WMA của RSI" title="Chỉnh màu đường WMA"><input id="cWma" type="number" min="1" max="200" step="1"></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowWma" type="checkbox"
+          checked><i id="cDotWma" style="background:#42a5f5"></i>WMA của RSI</label>
+      <div class="ctl"><input id="cWmaCol" type="color" aria-label="Màu đường WMA của RSI"
+          title="Chỉnh màu đường WMA"><input id="cWma" type="number" min="1" max="200" step="1"></div>
     </div>
     <div class="sub">Đường mức</div>
-    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowHi" type="checkbox" checked>Mức trên</label><input id="cHi" type="number" min="2" max="99" step="1"></div>
-    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowLo" type="checkbox" checked>Mức dưới</label><input id="cLo" type="number" min="1" max="98" step="1"></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowHi" type="checkbox"
+          checked>Mức trên</label><input id="cHi" type="number" min="2" max="99" step="1"></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowLo" type="checkbox"
+          checked>Mức dưới</label><input id="cLo" type="number" min="1" max="98" step="1"></div>
     <div class="sub">Vùng tô màu và cột nổi bật</div>
-    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowBg" type="checkbox">Hiện màu nền</label></div>
-    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowCols" type="checkbox">Hiện cột nổi bật</label></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowBg"
+          type="checkbox">Hiện màu nền</label></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="cShowCols"
+          type="checkbox">Hiện cột nổi bật</label></div>
     <div class="f"><label for="cXhi">Vùng quá mua</label><input id="cXhi" type="number" min="3" max="100" step="1">
     </div>
     <div class="f"><label for="cXlo">Vùng quá bán</label><input id="cXlo" type="number" min="0" max="97" step="1"></div>
@@ -4282,190 +4323,196 @@
 
   <div class="workspace">
     <div id="multiGrid" class="ml-1">
-    <div class="charts mp-active" id="pane1Cell">
-      <button id="btnPane1Max" type="button" title="Phóng to / Thu nhỏ khung chính (Alt+Enter)">⤢</button>
-      <div id="dTools" role="toolbar" aria-label="Công cụ vẽ" aria-orientation="vertical">
-        <button class="tb on" data-tool="cursor" data-tip="Con trỏ (Esc)" aria-label="Con trỏ"><svg viewBox="0 0 28 28">
-            <path d="M8 5l13 9-5.6 1.4L12.6 21z" />
-          </svg></button>
-        <div class="hr"></div>
-        <button class="tb" data-tool="trend" data-tip="Đường xu hướng" aria-label="Đường xu hướng"><svg
-            viewBox="0 0 28 28">
-            <path d="M7.5 21L21 7.5" />
-            <circle cx="6.5" cy="22" r="2.2" />
-            <circle cx="22" cy="6.5" r="2.2" />
-          </svg></button>
-        <button class="tb" data-tool="arrow" data-tip="Mũi tên" aria-label="Mũi tên"><svg viewBox="0 0 28 28">
-            <path d="M8 20L21 7" />
-            <path d="M14.5 7H21v6.5" />
-            <circle cx="6.5" cy="21.5" r="2.2" />
-          </svg></button>
-        <button class="tb" data-tool="path" data-tip="Path (đường gấp khúc có mũi tên)" aria-label="Path"><svg viewBox="0 0 28 28">
-            <path d="M5.5 21.5L11 14l4.5 4.5L22.5 9.5" />
-            <path d="M17 9.5h5.5V15" />
-            <circle cx="11" cy="14" r="2.1" fill="var(--panel)" />
-            <circle cx="15.5" cy="18.5" r="2.1" fill="var(--panel)" />
-          </svg></button>
-        <div class="tb-grp" id="grpMark">
-          <button class="tb" id="btnMark" data-tool="arrowup"
-            data-tip="Arrow mark up (bấm ▸ để mở Mũi tên đánh dấu)" aria-label="Arrow mark up"><svg viewBox="0 0 28 28">
-              <path d="M14 5l8 8h-5v9h-6v-9H6z" />
+      <div class="charts mp-active" id="pane1Cell">
+        <button id="btnPane1Max" type="button" title="Phóng to / Thu nhỏ khung chính (Alt+Enter)">⤢</button>
+        <div id="dTools" role="toolbar" aria-label="Công cụ vẽ" aria-orientation="vertical">
+          <button class="tb on" data-tool="cursor" data-tip="Con trỏ (Esc)" aria-label="Con trỏ"><svg
+              viewBox="0 0 28 28">
+              <path d="M8 5l13 9-5.6 1.4L12.6 21z" />
             </svg></button>
-          <button class="tb-more" id="btnMarkMore" type="button" aria-haspopup="menu" aria-expanded="false"
-            aria-label="Mở menu Mũi tên đánh dấu" title="Mũi tên đánh dấu"><svg viewBox="0 0 8 12">
-              <path d="M2 2l4 4-4 4" />
+          <div class="hr"></div>
+          <button class="tb" data-tool="trend" data-tip="Đường xu hướng" aria-label="Đường xu hướng"><svg
+              viewBox="0 0 28 28">
+              <path d="M7.5 21L21 7.5" />
+              <circle cx="6.5" cy="22" r="2.2" />
+              <circle cx="22" cy="6.5" r="2.2" />
+            </svg></button>
+          <button class="tb" data-tool="arrow" data-tip="Mũi tên" aria-label="Mũi tên"><svg viewBox="0 0 28 28">
+              <path d="M8 20L21 7" />
+              <path d="M14.5 7H21v6.5" />
+              <circle cx="6.5" cy="21.5" r="2.2" />
+            </svg></button>
+          <button class="tb" data-tool="path" data-tip="Path (đường gấp khúc có mũi tên)" aria-label="Path"><svg
+              viewBox="0 0 28 28">
+              <path d="M5.5 21.5L11 14l4.5 4.5L22.5 9.5" />
+              <path d="M17 9.5h5.5V15" />
+              <circle cx="11" cy="14" r="2.1" fill="var(--panel)" />
+              <circle cx="15.5" cy="18.5" r="2.1" fill="var(--panel)" />
+            </svg></button>
+          <div class="tb-grp" id="grpMark">
+            <button class="tb" id="btnMark" data-tool="arrowup" data-tip="Arrow mark up (bấm ▸ để mở Mũi tên đánh dấu)"
+              aria-label="Arrow mark up"><svg viewBox="0 0 28 28">
+                <path d="M14 5l8 8h-5v9h-6v-9H6z" />
+              </svg></button>
+            <button class="tb-more" id="btnMarkMore" type="button" aria-haspopup="menu" aria-expanded="false"
+              aria-label="Mở menu Mũi tên đánh dấu" title="Mũi tên đánh dấu"><svg viewBox="0 0 8 12">
+                <path d="M2 2l4 4-4 4" />
+              </svg></button>
+          </div>
+          <button class="tb" data-tool="hline" data-tip="Đường ngang" aria-label="Đường ngang"><svg viewBox="0 0 28 28">
+              <path d="M4 14h20" />
+              <circle cx="14" cy="14" r="2.4" />
+            </svg></button>
+          <button class="tb" data-tool="vline" data-tip="Đường dọc" aria-label="Đường dọc"><svg viewBox="0 0 28 28">
+              <path d="M14 4v20" />
+              <circle cx="14" cy="14" r="2.4" />
+            </svg></button>
+          <button class="tb" data-tool="plabel" data-tip="Nhãn giá" aria-label="Nhãn giá"><svg viewBox="0 0 28 28">
+              <path d="M5 23V9a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 23 9v7a1.5 1.5 0 0 1-1.5 1.5H11z" />
+            </svg></button>
+          <div class="tb-grp" id="grpRange">
+            <button class="tb" id="btnRange" data-tool="prange" data-tip="Phạm vi giá (bấm ▸ để mở Công cụ đo)"
+              aria-label="Phạm vi giá"><svg viewBox="0 0 28 28">
+                <path d="M5 7h15M8 21h15M14 7.5v13.5M10.5 11l3.5-3.5 3.5 3.5" />
+                <circle cx="22" cy="7" r="2" />
+                <circle cx="6" cy="21" r="2" />
+              </svg></button>
+            <button class="tb-more" id="btnRangeMore" type="button" aria-haspopup="menu" aria-expanded="false"
+              aria-label="Mở menu Công cụ đo" title="Công cụ đo"><svg viewBox="0 0 8 12">
+                <path d="M2 2l4 4-4 4" />
+              </svg></button>
+          </div>
+          <div class="tb-grp" id="grpFib">
+            <button class="tb" id="btnFib" data-tool="fibch" data-tip="Fib Channel (bấm ▸ để mở menu Fibonacci)"
+              aria-label="Fib Channel"><svg viewBox="0 0 28 28">
+                <path d="M8.2 12.2L20.2 6.8M8.2 18.2L20.5 12.6M6.5 23.2L20.5 16.8" />
+                <circle cx="6.5" cy="13" r="2" />
+                <circle cx="22" cy="6" r="2" />
+                <circle cx="6.5" cy="19" r="2" />
+              </svg></button>
+            <button class="tb-more" id="btnFibMore" type="button" aria-haspopup="menu" aria-expanded="false"
+              aria-label="Mở menu Fibonacci" title="Fibonacci"><svg viewBox="0 0 8 12">
+                <path d="M2 2l4 4-4 4" />
+              </svg></button>
+          </div>
+          <button class="tb" data-tool="rect" data-tip="Hình chữ nhật" aria-label="Hình chữ nhật"><svg
+              viewBox="0 0 28 28">
+              <rect x="6" y="8" width="16" height="12" rx="1" />
+            </svg></button>
+          <button class="tb" data-tool="brush" data-tip="Cọ vẽ tự do" aria-label="Cọ vẽ tự do"><svg viewBox="0 0 28 28">
+              <path d="M11 14.5l9.2-9.2a2.4 2.4 0 0 1 3.4 3.4L14.4 17.9" />
+              <path
+                d="M9.6 17.4c-1.8 0-3.2 1.4-3.2 3.2 0 1.4-2.2 1.6-1.8 2 1.1 1.1 2.6 1.9 4.4 1.9 2.4 0 4.2-1.9 4.2-4.2a2.9 2.9 0 0 0-3.6-2.9z" />
+            </svg></button>
+          <div class="hr"></div>
+          <button class="tb" id="dMagnet" data-tip="Nam châm: hít vào giá O/H/L/C" aria-label="Nam châm"><svg
+              viewBox="0 0 28 28">
+              <path d="M8 5v9a6 6 0 0 0 12 0V5h-4.5v9a1.5 1.5 0 0 1-3 0V5z" />
+              <path d="M8 9h4.5M15.5 9H20" />
+            </svg></button>
+          <button class="tb" id="dW" data-tip="Độ dày nét vẽ (1px / 1.5px / 2px / 3px / 4px)"
+            aria-label="Độ dày nét vẽ">1.5px</button>
+          <input type="color" id="dColor" value="#2962ff" title="Màu hình vẽ" aria-label="Màu hình vẽ">
+          <div class="grow"></div>
+          <div class="hr"></div>
+          <button class="tb" id="dHide" data-tip="Ẩn tất cả bản vẽ" aria-label="Ẩn / hiện bản vẽ"
+            aria-pressed="false"><svg viewBox="0 0 28 28">
+              <path d="M3.5 14s4-6.5 10.5-6.5S24.5 14 24.5 14s-4 6.5-10.5 6.5S3.5 14 3.5 14z" />
+              <circle cx="14" cy="14" r="3" />
+            </svg></button>
+          <button class="tb" id="dDel" type="button" aria-haspopup="menu" aria-expanded="false"
+            data-tip="Xoá hình vẽ &amp; chỉ báo" aria-label="Xoá hình vẽ &amp; chỉ báo"><svg viewBox="0 0 28 28">
+              <path d="M6 8.5h16M11 8.5V5.5h6v3M8.5 8.5l1 14h9l1-14M12 12.5v6.5M16 12.5v6.5" />
+            </svg></button>
+          <button class="tb on" id="dFav" type="button" aria-pressed="true"
+            data-tip="Bật / tắt thanh công cụ vẽ yêu thích" aria-label="Thanh công cụ yêu thích"><svg
+              viewBox="0 0 28 28">
+              <path d="M14 5.2l2.65 5.38 5.93.86-4.29 4.18 1.01 5.9L14 18.74l-5.3 2.78 1.01-5.9-4.29-4.18 5.93-.86z" />
             </svg></button>
         </div>
-        <button class="tb" data-tool="hline" data-tip="Đường ngang" aria-label="Đường ngang"><svg viewBox="0 0 28 28">
-            <path d="M4 14h20" />
-            <circle cx="14" cy="14" r="2.4" />
-          </svg></button>
-        <button class="tb" data-tool="vline" data-tip="Đường dọc" aria-label="Đường dọc"><svg viewBox="0 0 28 28">
-            <path d="M14 4v20" />
-            <circle cx="14" cy="14" r="2.4" />
-          </svg></button>
-        <button class="tb" data-tool="plabel" data-tip="Nhãn giá" aria-label="Nhãn giá"><svg viewBox="0 0 28 28">
-            <path d="M5 23V9a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 23 9v7a1.5 1.5 0 0 1-1.5 1.5H11z" />
-          </svg></button>
-        <div class="tb-grp" id="grpRange">
-          <button class="tb" id="btnRange" data-tool="prange" data-tip="Phạm vi giá (bấm ▸ để mở Công cụ đo)"
-            aria-label="Phạm vi giá"><svg viewBox="0 0 28 28">
-              <path d="M5 7h15M8 21h15M14 7.5v13.5M10.5 11l3.5-3.5 3.5 3.5" />
-              <circle cx="22" cy="7" r="2" />
-              <circle cx="6" cy="21" r="2" />
-            </svg></button>
-          <button class="tb-more" id="btnRangeMore" type="button" aria-haspopup="menu" aria-expanded="false"
-            aria-label="Mở menu Công cụ đo" title="Công cụ đo"><svg viewBox="0 0 8 12">
-              <path d="M2 2l4 4-4 4" />
-            </svg></button>
-        </div>
-        <div class="tb-grp" id="grpFib">
-          <button class="tb" id="btnFib" data-tool="fibch" data-tip="Fib Channel (bấm ▸ để mở menu Fibonacci)"
-            aria-label="Fib Channel"><svg viewBox="0 0 28 28">
-              <path d="M8.2 12.2L20.2 6.8M8.2 18.2L20.5 12.6M6.5 23.2L20.5 16.8" />
-              <circle cx="6.5" cy="13" r="2" />
-              <circle cx="22" cy="6" r="2" />
-              <circle cx="6.5" cy="19" r="2" />
-            </svg></button>
-          <button class="tb-more" id="btnFibMore" type="button" aria-haspopup="menu" aria-expanded="false"
-            aria-label="Mở menu Fibonacci" title="Fibonacci"><svg viewBox="0 0 8 12">
-              <path d="M2 2l4 4-4 4" />
-            </svg></button>
-        </div>
-        <button class="tb" data-tool="rect" data-tip="Hình chữ nhật" aria-label="Hình chữ nhật"><svg
-            viewBox="0 0 28 28">
-            <rect x="6" y="8" width="16" height="12" rx="1" />
-          </svg></button>
-        <button class="tb" data-tool="brush" data-tip="Cọ vẽ tự do" aria-label="Cọ vẽ tự do"><svg viewBox="0 0 28 28">
-            <path d="M11 14.5l9.2-9.2a2.4 2.4 0 0 1 3.4 3.4L14.4 17.9" />
-            <path
-              d="M9.6 17.4c-1.8 0-3.2 1.4-3.2 3.2 0 1.4-2.2 1.6-1.8 2 1.1 1.1 2.6 1.9 4.4 1.9 2.4 0 4.2-1.9 4.2-4.2a2.9 2.9 0 0 0-3.6-2.9z" />
-          </svg></button>
-        <div class="hr"></div>
-        <button class="tb" id="dMagnet" data-tip="Nam châm: hít vào giá O/H/L/C" aria-label="Nam châm"><svg
-            viewBox="0 0 28 28">
-            <path d="M8 5v9a6 6 0 0 0 12 0V5h-4.5v9a1.5 1.5 0 0 1-3 0V5z" />
-            <path d="M8 9h4.5M15.5 9H20" />
-          </svg></button>
-        <button class="tb" id="dW" data-tip="Độ dày nét vẽ (1px / 1.5px / 2px / 3px / 4px)" aria-label="Độ dày nét vẽ">1.5px</button>
-        <input type="color" id="dColor" value="#2962ff" title="Màu hình vẽ" aria-label="Màu hình vẽ">
-        <div class="grow"></div>
-        <div class="hr"></div>
-        <button class="tb" id="dHide" data-tip="Ẩn tất cả bản vẽ" aria-label="Ẩn / hiện bản vẽ"
-          aria-pressed="false"><svg viewBox="0 0 28 28">
-            <path d="M3.5 14s4-6.5 10.5-6.5S24.5 14 24.5 14s-4 6.5-10.5 6.5S3.5 14 3.5 14z" />
-            <circle cx="14" cy="14" r="3" />
-          </svg></button>
-        <button class="tb" id="dDel" type="button" aria-haspopup="menu" aria-expanded="false"
-          data-tip="Xoá hình vẽ &amp; chỉ báo" aria-label="Xoá hình vẽ &amp; chỉ báo"><svg viewBox="0 0 28 28">
-            <path d="M6 8.5h16M11 8.5V5.5h6v3M8.5 8.5l1 14h9l1-14M12 12.5v6.5M16 12.5v6.5" />
-          </svg></button>
-        <button class="tb on" id="dFav" type="button" aria-pressed="true"
-          data-tip="Bật / tắt thanh công cụ vẽ yêu thích" aria-label="Thanh công cụ yêu thích"><svg viewBox="0 0 28 28">
-            <path d="M14 5.2l2.65 5.38 5.93.86-4.29 4.18 1.01 5.9L14 18.74l-5.3 2.78 1.01-5.9-4.29-4.18 5.93-.86z" />
-          </svg></button>
-      </div>
-      <div class="pane" id="mainPane">
-        <div class="legend">
-          <div class="title"><span id="lgName">Bitcoin / TetherUS · 1D · Binance</span><span class="ohlc"
-              id="lgOhlc"></span><button class="lgtog" id="lgToggle" type="button" aria-expanded="true"
-              aria-label="Thu gọn thông tin" title="Thu gọn"><svg viewBox="0 0 16 16">
-                <path d="M3.5 10.5L8 6l4.5 4.5" />
-              </svg></button></div>
-          <div class="row" id="lgVol"></div>
-          <div class="row" id="lgEma"></div>
-          <div class="row" id="lgSb"></div>
-          <div class="quote">
-            <div class="sell"><span id="qSell">–</span><small>BÁN</small></div>
-            <div class="buy"><span id="qBuy">–</span><small>MUA</small></div>
+        <div class="pane" id="mainPane">
+          <div class="legend">
+            <div class="title"><span id="lgName">Bitcoin / TetherUS · 1D · Binance</span><span class="ohlc"
+                id="lgOhlc"></span><button class="lgtog" id="lgToggle" type="button" aria-expanded="true"
+                aria-label="Thu gọn thông tin" title="Thu gọn"><svg viewBox="0 0 16 16">
+                  <path d="M3.5 10.5L8 6l4.5 4.5" />
+                </svg></button></div>
+            <div class="row" id="lgVol"></div>
+            <div class="row" id="lgEma"></div>
+            <div class="row" id="lgSb"></div>
+            <div class="quote">
+              <div class="sell"><span id="qSell">–</span><small>BÁN</small></div>
+              <div class="buy"><span id="qBuy">–</span><small>MUA</small></div>
+            </div>
+          </div>
+          <div class="loading" id="loading">Đang tải dữ liệu từ Binance…</div>
+          <div class="chart" id="main"></div>
+          <div id="rpCurtain"><span class="rpc-tag" id="rpCurtainTag"></span></div>
+          <div id="timer"></div>
+          <div id="realPrice"></div>
+          <div id="hoverPrice"></div>
+          <div id="hlines" class="hline-labels"></div>
+          <canvas id="draw"></canvas>
+          <div id="dHint"></div>
+          <div id="scaleBtns" role="group" aria-label="Chế độ trục giá">
+            <button class="sc-btn" id="tgInvert" type="button"
+              title="Đảo ngược thang đo Chart &amp; RSI (Alt + I)">inv</button>
+            <button class="sc-btn" id="tgLog" type="button" title="Thang giá logarit (Log)">log</button>
+            <button class="sc-btn on" id="tgAuto" type="button"
+              title="Tự động co giãn trục giá theo các nến đang hiển thị (tự tắt khi bạn kéo trục giá bằng tay)">auto</button>
           </div>
         </div>
-        <div class="loading" id="loading">Đang tải dữ liệu từ Binance…</div>
-        <div class="chart" id="main"></div>
-        <div id="rpCurtain"><span class="rpc-tag" id="rpCurtainTag"></span></div>
-        <div id="timer"></div>
-        <div id="realPrice"></div>
-        <div id="hoverPrice"></div>
-        <div id="hlines" class="hline-labels"></div>
-        <canvas id="draw"></canvas>
-        <div id="dHint"></div>
-        <div id="scaleBtns" role="group" aria-label="Chế độ trục giá">
-          <button class="sc-btn" id="tgInvert" type="button" title="Đảo ngược thang đo Chart &amp; RSI (Alt + I)">inv</button>
-          <button class="sc-btn" id="tgLog" type="button" title="Thang giá logarit (Log)">log</button>
-          <button class="sc-btn on" id="tgAuto" type="button"
-            title="Tự động co giãn trục giá theo các nến đang hiển thị (tự tắt khi bạn kéo trục giá bằng tay)">auto</button>
+        <div id="splitter" role="separator" aria-orientation="horizontal"
+          title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
+        <div class="pane" id="rsiPane">
+          <div class="legend">
+            <div class="row" id="lgRsi"></div>
+          </div>
+          <div class="chart" id="rsi"></div>
+          <div id="hlinesRsi" class="hline-labels"></div>
+          <canvas id="drawRsi"></canvas>
+        </div>
+        <div id="macdSplitter" role="separator" aria-orientation="horizontal"
+          title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
+        <div class="pane" id="macdPane">
+          <div class="legend">
+            <div class="row" id="lgMacd"></div>
+          </div>
+          <div class="chart" id="macd"></div>
+        </div>
+        <div id="fngSplitter" role="separator" aria-orientation="horizontal"
+          title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
+        <div class="pane" id="fngPane">
+          <div class="legend">
+            <div class="row" id="lgCmcFng"></div>
+          </div>
+          <div class="chart" id="cmcFng"></div>
+        </div>
+        <div id="vsync"></div>
+        <div id="vsync2"></div>
+        <div id="vlineBars"></div>
+        <div id="vlines"></div>
+        <div id="tlabel"></div>
+        <div id="clock" role="button" tabindex="0"><b id="clkNow">--:--:-- UTC+7</b><span id="clkLeft"></span></div>
+        <div id="favBar" role="toolbar" aria-label="Công cụ vẽ yêu thích">
+          <span class="fav-grip" id="favGrip" title="Kéo để di chuyển"><svg viewBox="0 0 8 16">
+              <circle cx="2" cy="3" r="1.1" />
+              <circle cx="6" cy="3" r="1.1" />
+              <circle cx="2" cy="8" r="1.1" />
+              <circle cx="6" cy="8" r="1.1" />
+              <circle cx="2" cy="13" r="1.1" />
+              <circle cx="6" cy="13" r="1.1" />
+            </svg></span>
+          <span id="favItems" style="display:flex;align-items:center;gap:2px"></span>
+        </div>
+        <div id="selBar" role="toolbar" aria-label="Tùy chỉnh hình vẽ đang chọn">
+          <span class="sb-lbl" id="sbTitle">Fib Channel</span>
+          <button class="sb-btn" id="sbCfg" type="button"
+            title="Chỉnh sửa thông số Fib Channel (hoặc bấm đúp vào kênh)">⚙
+            Cài đặt</button>
+          <button class="sb-btn del" id="sbDel" type="button" title="Xoá (Delete)">🗑</button>
         </div>
       </div>
-      <div id="splitter" role="separator" aria-orientation="horizontal"
-        title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
-      <div class="pane" id="rsiPane">
-        <div class="legend">
-          <div class="row" id="lgRsi"></div>
-        </div>
-        <div class="chart" id="rsi"></div>
-        <div id="hlinesRsi" class="hline-labels"></div>
-        <canvas id="drawRsi"></canvas>
-      </div>
-      <div id="macdSplitter" role="separator" aria-orientation="horizontal"
-        title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
-      <div class="pane" id="macdPane">
-        <div class="legend">
-          <div class="row" id="lgMacd"></div>
-        </div>
-        <div class="chart" id="macd"></div>
-      </div>
-      <div id="fngSplitter" role="separator" aria-orientation="horizontal"
-        title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
-      <div class="pane" id="fngPane">
-        <div class="legend">
-          <div class="row" id="lgCmcFng"></div>
-        </div>
-        <div class="chart" id="cmcFng"></div>
-      </div>
-      <div id="vsync"></div>
-      <div id="vsync2"></div>
-      <div id="vlineBars"></div>
-      <div id="vlines"></div>
-      <div id="tlabel"></div>
-      <div id="clock" role="button" tabindex="0"><b id="clkNow">--:--:-- UTC+7</b><span id="clkLeft"></span></div>
-      <div id="favBar" role="toolbar" aria-label="Công cụ vẽ yêu thích">
-        <span class="fav-grip" id="favGrip" title="Kéo để di chuyển"><svg viewBox="0 0 8 16">
-            <circle cx="2" cy="3" r="1.1" />
-            <circle cx="6" cy="3" r="1.1" />
-            <circle cx="2" cy="8" r="1.1" />
-            <circle cx="6" cy="8" r="1.1" />
-            <circle cx="2" cy="13" r="1.1" />
-            <circle cx="6" cy="13" r="1.1" />
-          </svg></span>
-        <span id="favItems" style="display:flex;align-items:center;gap:2px"></span>
-      </div>
-      <div id="selBar" role="toolbar" aria-label="Tùy chỉnh hình vẽ đang chọn">
-        <span class="sb-lbl" id="sbTitle">Fib Channel</span>
-        <button class="sb-btn" id="sbCfg" type="button" title="Chỉnh sửa thông số Fib Channel (hoặc bấm đúp vào kênh)">⚙
-          Cài đặt</button>
-        <button class="sb-btn del" id="sbDel" type="button" title="Xoá (Delete)">🗑</button>
-      </div>
-    </div>
     </div>
     <div id="wlSplitter" role="separator" aria-orientation="vertical"
       title="Kéo để đổi chiều rộng · bấm đúp để đặt lại"></div>
@@ -4517,15 +4564,7 @@
       </div>
       <div id="wlList" role="listbox" aria-label="Danh sách mã"></div>
     </aside>
-    <div id="rRail" role="toolbar" aria-label="Thanh bên phải" aria-orientation="vertical">
-      <button class="rb on" id="btnWlToggle" type="button" data-tip="Watchlist" aria-label="Bật / tắt Watchlist"
-        aria-expanded="true">
-        <svg viewBox="0 0 24 24">
-          <rect x="4" y="4" width="16" height="16" rx="2" />
-          <path d="M8 9h8M8 13h8M8 17h5" />
-        </svg>
-      </button>
-    </div>
+
   </div>
   <div id="wlPop" role="menu"></div>
 
