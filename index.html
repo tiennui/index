@@ -3881,8 +3881,7 @@
     <span class="sep"></span>
     <button class="btn" id="tgReplay" title="Phát lại từng nến và giao dịch thử">⏪ Backtest</button>
     <button class="btn mtf-pill" id="btnMtf" aria-haspopup="dialog"
-      title="Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D / 12H / 4H theo RSI + 2 đường TB">📊 Đa khung <span
-        class="mtf-badge" id="mtfTopBadge">–</span></button>
+      title="Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D / 12H / 4H theo RSI + 2 đường TB">📊 Đa khung</button>
     <button class="btn" id="btnLayout" type="button" aria-haspopup="menu" aria-expanded="false"
       title="Chọn bố cục đa khung thời gian (kiểu TradingView)">
       <svg id="layoutIcon" viewBox="0 0 22 18">
@@ -4172,13 +4171,6 @@
       </div>
     </div>
     <div class="mtf-tfs" id="mtfTfBar" role="group" aria-label="Chọn bật / tắt khung thời gian"></div>
-    <div class="mtf-sum">
-      <div class="mtf-sum-top">
-        <span class="mtf-verdict flat" id="mtfVerdict">Đang quét…</span>
-        <div class="mtf-dots" id="mtfDots"></div>
-      </div>
-      <div class="mtf-note" id="mtfNote">Đang tải dữ liệu đa khung từ Binance…</div>
-    </div>
     <table>
       <thead>
         <tr>
@@ -7053,95 +7045,7 @@
         const ready = rows.length > 0 && okRows.length === rows.length;
         const stillLoading = mtfState.loading || (needH4() && mtfState.loadingH4);
 
-        if (mtfState.err && !okRows.length) {
-          $('mtfVerdict').className = 'mtf-verdict flat';
-          $('mtfVerdict').textContent = 'Lỗi tải dữ liệu';
-          $('mtfNote').textContent = mtfState.err;
-          $('mtfTopBadge').className = 'mtf-badge';
-          $('mtfTopBadge').textContent = '!';
-        } else if (!okRows.length) {
-          $('mtfVerdict').className = 'mtf-verdict flat';
-          $('mtfVerdict').textContent = stillLoading ? 'Đang quét…' : 'Chưa đủ lịch sử';
-          $('mtfNote').textContent = stillLoading
-            ? `Đang tải lịch sử các khung đã chọn cho ${state.symbol}…`
-            : `Chưa đủ dữ liệu nến trước mốc ${anchor ? fmtTime(anchor.bar.time) : 'này'} cho các khung đã bật.`;
-          $('mtfTopBadge').className = 'mtf-badge';
-          $('mtfTopBadge').textContent = stillLoading ? '…' : '–';
-        } else {
-          const total = okRows.length;
-          const bull = okRows.filter(x => x.dir === 1).length;
-          const bear = okRows.filter(x => x.dir === -1).length;
-          // Ưu tiên 3D làm Bias chính; nếu người dùng tắt 3D thì lấy khung lớn nhất đang bật
-          const biasRow = okRows.find(x => x.tf === '3d') || okRows[0];
-          const macroRow = okRows.find(x => x.tf === '1w' && x !== biasRow) || null;
-          const biasIdx = okRows.indexOf(biasRow);
-          const subRows = okRows.slice(biasIdx + 1);
-          const entryRow = okRows[okRows.length - 1];
 
-          const w1Note = !macroRow ? ''
-            : macroRow.dir === biasRow.dir ? ' (1W đồng pha)'
-              : macroRow.dir === 0 ? ' (1W trung tính)'
-                : ' (lưu ý ngược 1W → giảm vol)';
-          const pendingTxt = ready ? '' : ' (đang tải thêm lịch sử 1 số khung…)';
-
-          let vCls = 'flat', vTxt = `CHỜ · ${bull}↑/${bear}↓`, topCls = '', topTxt = `CHỜ ${bull}/${bear}`;
-          let note = `Bias ${biasRow.lbl} và các khung nhỏ chưa đồng pha (${bull}/${total} tăng, ${bear}/${total} giảm). Đợi xác nhận cùng hướng ${biasRow.lbl}${pendingTxt}.`;
-
-          const isOversold = r => r && (r.zone === 'xlo' || r.zone === 'lo');
-          const isOverbought = r => r && (r.zone === 'xhi' || r.zone === 'hi');
-          const bigOversold = isOversold(biasRow) || isOversold(macroRow);
-          const bigOverbought = isOverbought(biasRow) || isOverbought(macroRow);
-          const osRow = isOversold(biasRow) ? biasRow : macroRow;
-          const obRow = isOverbought(biasRow) ? biasRow : macroRow;
-          const subBullAll = subRows.length > 0 && subRows.every(x => x.dir === 1);
-          const subBearAll = subRows.length > 0 && subRows.every(x => x.dir === -1);
-          const majNeed = Math.max(2, Math.ceil(total * 0.6));
-
-          if (bull === total && biasRow.zone !== 'xhi') {
-            vCls = 'bull'; topCls = 'bull';
-            vTxt = `LONG · Loại A+ (${total}/${total})`; topTxt = `${total}/${total} LONG`;
-            note = `Tất cả ${total}/${total} khung đang bật (${okRows[0].lbl} → ${entryRow.lbl}) đồng thuận tăng (RSI > EMA & WMA). Ưu tiên giữ vị thế hoặc canh chỉnh nhẹ trên ${entryRow.lbl}${pendingTxt}.`;
-          } else if (bear === total && biasRow.zone !== 'xlo') {
-            vCls = 'bear'; topCls = 'bear';
-            vTxt = `SHORT · Loại A+ (${total}/${total})`; topTxt = `${total}/${total} SHORT`;
-            note = `Tất cả ${total}/${total} khung đang bật (${okRows[0].lbl} → ${entryRow.lbl}) đồng thuận giảm (RSI < EMA & WMA). Ưu tiên thuận xu hướng giảm${pendingTxt}.`;
-          } else if (bigOversold && (entryRow.rAboveE || entryRow.cross === '↗ Cắt EMA')) {
-            vCls = 'warn'; topCls = 'warn';
-            vTxt = 'CANH BẮT ĐÁY · Kịch bản B'; topTxt = 'BẮT ĐÁY';
-            note = `Khung ${osRow.lbl} đang quá bán (RSI ${fmt(osRow.r, 1)}) và khung ${entryRow.lbl} bắt đầu cắt lên EMA. Chỉ đi 50% volume, nhồi khi vượt WMA${pendingTxt}.`;
-          } else if (bigOverbought && (!entryRow.rAboveE || entryRow.cross === '↘ Gãy EMA')) {
-            vCls = 'warn'; topCls = 'warn';
-            vTxt = 'CẢNH BÁO ĐỈNH · Chốt lời'; topTxt = 'VÙNG ĐỈNH';
-            note = `Khung ${obRow.lbl} đang quá mua (RSI ${fmt(obRow.r, 1)}) và khung ${entryRow.lbl} suy yếu dưới EMA. Ưu tiên chốt lời từng phần${pendingTxt}.`;
-          } else if (biasRow.dir === 1 && subBullAll && biasRow.zone !== 'xhi') {
-            vCls = 'bull'; topCls = 'bull';
-            vTxt = `LONG · Loại A (${biasRow.lbl}→${entryRow.lbl})`; topTxt = `${bull}/${total} LONG`;
-            note = `Bias ${biasRow.lbl} cùng toàn bộ khung nhỏ tới ${entryRow.lbl} đồng thuận tăng${w1Note}. Canh vào lệnh khi đóng nến ${entryRow.lbl}${pendingTxt}.`;
-          } else if (biasRow.dir === -1 && subBearAll && biasRow.zone !== 'xlo') {
-            vCls = 'bear'; topCls = 'bear';
-            vTxt = `SHORT · Loại A (${biasRow.lbl}→${entryRow.lbl})`; topTxt = `${bear}/${total} SHORT`;
-            note = `Bias ${biasRow.lbl} cùng toàn bộ khung nhỏ tới ${entryRow.lbl} đồng thuận giảm${w1Note}. Canh Short khi đóng nến ${entryRow.lbl}${pendingTxt}.`;
-          } else if (biasRow.dir === 1 && bull >= majNeed && (!subRows.length || subRows.some(x => x.dir === 1))) {
-            vCls = 'bull'; topCls = 'bull';
-            vTxt = `LONG · Loại B (${bull}/${total})`; topTxt = `${bull}/${total} LONG`;
-            note = `Bias ${biasRow.lbl} tăng${w1Note} (${bull}/${total} khung đồng thuận). Có thể vào 50%–70% khối lượng khi đóng nến ${entryRow.lbl}${pendingTxt}.`;
-          } else if (biasRow.dir === -1 && bear >= majNeed && (!subRows.length || subRows.some(x => x.dir === -1))) {
-            vCls = 'bear'; topCls = 'bear';
-            vTxt = `SHORT · Loại B (${bear}/${total})`; topTxt = `${bear}/${total} SHORT`;
-            note = `Bias ${biasRow.lbl} giảm${w1Note} (${bear}/${total} khung đồng thuận). Chỉ ưu tiên canh Short 50%–70% khối lượng khi đóng nến ${entryRow.lbl}${pendingTxt}.`;
-          }
-
-          $('mtfVerdict').className = 'mtf-verdict ' + vCls;
-          $('mtfVerdict').textContent = vTxt;
-          $('mtfNote').textContent = note;
-          $('mtfTopBadge').className = 'mtf-badge ' + topCls;
-          $('mtfTopBadge').textContent = topTxt;
-        }
-
-        $('mtfDots').innerHTML = rows.map(r => {
-          const c = !r.ok ? '' : r.dir === 1 ? 'bull' : r.dir === -1 ? 'bear' : '';
-          return `<span class="mtf-dot ${c}">${r.lbl}</span>`;
-        }).join('');
 
         $('mtfBody').innerHTML = rows.map(r => {
           const isCur = state.interval === r.tf;
