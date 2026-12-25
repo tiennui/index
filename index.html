@@ -470,6 +470,7 @@
     body.is-embed #btnMtf,
     body.is-embed #tgReplay,
     body.is-embed #tgMaBt,
+    body.is-embed #tgMacdBt,
     body.is-embed #tgTheme,
     body.is-embed #btnSaveLayout,
     body.is-embed .live,
@@ -534,38 +535,27 @@
       cursor: col-resize;
     }
 
-    /* Thanh bên phải (Right Rail kiểu TradingView) */
+    /* Nút bật / tắt danh sách coin trên toolbar cạnh nút Vẽ */
     #rRail {
-      width: 44px;
-      flex: none;
-      display: flex;
-      flex-direction: column;
+      display: inline-flex;
       align-items: center;
-      padding: 6px 0;
-      gap: 4px;
-      background: var(--panel);
-      border-left: 1px solid var(--line);
-      z-index: 12;
+      flex: none;
     }
 
     #rRail .rb {
       position: relative;
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 28px;
       padding: 0;
       border: 0;
-      border-radius: 6px;
+      border-radius: 4px;
       background: none;
-      color: #6a6d78;
+      color: var(--text);
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       transition: background .12s, color .12s;
-    }
-
-    :root[data-theme="dark"] #rRail .rb {
-      color: #9598a1;
     }
 
     #rRail .rb:hover {
@@ -584,33 +574,13 @@
     }
 
     #rRail .rb svg {
-      width: 22px;
-      height: 22px;
+      width: 18px;
+      height: 18px;
       fill: none;
       stroke: currentColor;
-      stroke-width: 1.6;
+      stroke-width: 1.7;
       stroke-linecap: round;
       stroke-linejoin: round;
-    }
-
-    #rRail .rb[data-tip]:hover::after {
-      content: attr(data-tip);
-      position: absolute;
-      right: calc(100% + 10px);
-      top: 50%;
-      transform: translateY(-50%);
-      background: #1e222d;
-      color: #d1d4dc;
-      border: 1px solid #363a45;
-      border-radius: 4px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 500;
-      line-height: 1.2;
-      white-space: nowrap;
-      pointer-events: none;
-      z-index: 80;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
     }
 
     /* Panel Watchlist bên phải giống TradingView */
@@ -1149,10 +1119,6 @@
       #wlPanel {
         width: 230px;
         min-width: 185px;
-      }
-
-      #rRail {
-        width: 38px;
       }
     }
 
@@ -3361,13 +3327,14 @@
       border-top: 1px solid var(--line);
     }
 
-    #maBt {
+    #maBt,
+    #macdBt {
       position: fixed;
       top: 92px;
       right: 12px;
       z-index: 50;
       display: none;
-      width: 470px;
+      width: 500px;
       max-width: calc(100% - 24px);
       background: var(--panel);
       color: var(--text);
@@ -3378,24 +3345,55 @@
       font-size: 12.5px;
     }
 
-    #maBt.open {
+    #maBt.open,
+    #macdBt.open {
       display: block;
     }
 
-    #maBt h4 {
+    #maBt .bt-hd,
+    #macdBt .bt-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin: 0 0 8px;
+    }
+
+    #maBt h4,
+    #macdBt h4 {
+      margin: 0;
       font-size: 14px;
       font-weight: 600;
     }
 
-    #maBt .mrow {
+    #maBt .bt-x,
+    #macdBt .bt-x {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    #maBt .bt-x:hover,
+    #macdBt .bt-x:hover {
+      background: var(--hover);
+      color: var(--text);
+    }
+
+    #maBt .mrow,
+    #macdBt .mrow {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: flex-end;
     }
 
-    #maBt label {
+    #maBt label,
+    #macdBt label {
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -3404,7 +3402,9 @@
     }
 
     #maBt input,
-    #maBt select {
+    #maBt select,
+    #macdBt input,
+    #macdBt select {
       width: 68px;
       padding: 4px 6px;
       font: inherit;
@@ -3414,7 +3414,21 @@
       border-radius: 4px;
     }
 
-    #maBt label.mchk {
+    #macdBt #mdCap {
+      width: 82px;
+    }
+
+    #macdBt #mdMode {
+      width: auto;
+      min-width: 102px;
+    }
+
+    #macdBt #mdLimit {
+      width: 72px;
+    }
+
+    #maBt label.mchk,
+    #macdBt label.mchk {
       flex-direction: row;
       align-items: center;
       gap: 6px;
@@ -3422,52 +3436,61 @@
       color: var(--text);
     }
 
-    #maBt input[type=checkbox] {
+    #maBt input[type=checkbox],
+    #macdBt input[type=checkbox] {
       width: auto;
     }
 
-    #maBt .msub {
+    #maBt .msub,
+    #macdBt .msub {
       margin: 8px 0 0;
       color: var(--muted);
       font-size: 11.5px;
     }
 
-    #maBt .mstats {
+    #maBt .mstats,
+    #macdBt .mstats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin: 10px 0;
     }
 
-    #maBt .mstats div {
+    #maBt .mstats div,
+    #macdBt .mstats div {
       border: 1px solid var(--line);
       border-radius: 6px;
       padding: 5px 8px;
     }
 
-    #maBt .mstats b {
+    #maBt .mstats b,
+    #macdBt .mstats b {
       display: block;
       font-size: 14px;
       font-variant-numeric: tabular-nums;
     }
 
-    #maBt .mstats span {
+    #maBt .mstats span,
+    #macdBt .mstats span {
       color: var(--muted);
       font-size: 11px;
     }
 
-    #maBt .scroll {
+    #maBt .scroll,
+    #macdBt .scroll {
       max-height: 250px;
       overflow: auto;
     }
 
-    #maBt table {
+    #maBt table,
+    #macdBt table {
       width: 100%;
       border-collapse: collapse;
       font-variant-numeric: tabular-nums;
     }
 
-    #maBt th {
+    #maBt th,
+    #macdBt th {
       text-align: left;
       color: var(--muted);
       font-weight: 500;
@@ -3477,25 +3500,30 @@
       background: var(--panel);
     }
 
-    #maBt td {
+    #maBt td,
+    #macdBt td {
       padding: 4px 6px 4px 0;
       border-top: 1px solid var(--line);
       white-space: nowrap;
     }
 
-    #maBt tbody tr {
+    #maBt tbody tr,
+    #macdBt tbody tr {
       cursor: pointer;
     }
 
-    #maBt tbody tr:hover {
+    #maBt tbody tr:hover,
+    #macdBt tbody tr:hover {
       background: var(--hover);
     }
 
-    #maBt .up {
+    #maBt .up,
+    #macdBt .up {
       color: var(--up);
     }
 
-    #maBt .down {
+    #maBt .down,
+    #macdBt .down {
       color: var(--down);
     }
 
@@ -3850,9 +3878,9 @@
   <div class="toolbar" id="toolbar">
     <button class="btn on" id="tgDraw" type="button" aria-pressed="true" title="Bật / tắt thanh công cụ vẽ bên trái">✎
       Vẽ</button>
-    <div id="rRail" role="toolbar" aria-label="Thanh bên phải" aria-orientation="vertical">
-      <button class="rb on" id="btnWlToggle" type="button" data-tip="Watchlist" aria-label="Bật / tắt Watchlist"
-        aria-expanded="true">
+    <div id="rRail" role="toolbar" aria-label="Danh sách coin">
+      <button class="rb on" id="btnWlToggle" type="button" title="Bật / tắt danh sách coin (Watchlist)"
+        aria-label="Bật / tắt Watchlist" aria-expanded="true">
         <svg viewBox="0 0 24 24">
           <rect x="4" y="4" width="16" height="16" rx="2" />
           <path d="M8 9h8M8 13h8M8 17h5" />
@@ -3914,6 +3942,9 @@
     <button class="btn" id="tgMaBt"
       title="Backtest tự động: MA nhanh cắt lên MA chậm thì vào Long, stoploss tại điểm giao nhau (chạy trên khung đang chọn)">Backtest
       MA</button>
+    <button class="btn" id="tgMacdBt"
+      title="Backtest tự động MACD: vào Long khi MACD cắt lên Signal, đóng khi cắt xuống hoặc dừng lỗ -10%">Backtest
+      MACD</button>
     <button class="btn" id="tgTheme">Giao diện tối</button>
 
     <button class="btn" id="btnSaveLayout"
@@ -4282,7 +4313,10 @@
   </div>
 
   <div id="maBt" role="dialog" aria-label="Backtest MA cắt nhau">
-    <h4>Backtest: MA nhanh cắt lên MA chậm → Long</h4>
+    <div class="bt-hd">
+      <h4>Backtest: MA nhanh cắt lên MA chậm → Long</h4>
+      <button class="bt-x" id="mClose" type="button" title="Đóng" aria-label="Đóng">✕</button>
+    </div>
     <div class="mrow">
       <label>Loại MA<select id="mType">
           <option value="ema">EMA</option>
@@ -4313,6 +4347,47 @@
     <div class="msub">Vào Long tại giá đóng cửa nến MA nhanh cắt lên; stoploss đặt đúng giá tại điểm hai đường giao
       nhau. Lệnh thoát khi chạm stoploss, hoặc chốt tại giá đóng cửa nến MA nhanh cắt xuống MA chậm. Muốn đổi khung thời
       gian thì bấm các nút khung phía trên. Bấm vào một dòng để xem lệnh đó trên biểu đồ.</div>
+  </div>
+
+  <div id="macdBt" role="dialog" aria-label="Backtest MACD cắt nhau">
+    <div class="bt-hd">
+      <h4 id="mdTitle">Backtest: MACD cắt lên Signal → Long</h4>
+      <button class="bt-x" id="mdClose" type="button" title="Đóng" aria-label="Đóng">✕</button>
+    </div>
+    <div class="mrow">
+      <label>Vốn ($)<input id="mdCap" type="number" min="10" step="100" value="10000"></label>
+      <label>Kiểu vốn<select id="mdMode">
+          <option value="compound">Cộng dồn</option>
+          <option value="fixed">Cố định/lệnh</option>
+        </select></label>
+      <label>Dừng lỗ (%)<input id="mdSl" type="number" min="0.1" max="99" step="0.5" value="10"></label>
+      <label>Fast<input id="mdFast" type="number" min="2" max="200" step="1" value="12"></label>
+      <label>Slow<input id="mdSlow" type="number" min="2" max="200" step="1" value="26"></label>
+      <label>Signal<input id="mdSig" type="number" min="1" max="200" step="1" value="9"></label>
+      <label>Phí/chiều (%)<input id="mdFee" type="number" min="0" step="0.01" value="0.05"></label>
+      <label title="Để trống hoặc 0 = tất cả lệnh; nhập N = chỉ tính N lệnh gần đây nhất">Số lệnh<input id="mdLimit" type="number" min="0" step="1" value="" placeholder="Tất cả"></label>
+    </div>
+    <label class="mchk"><input id="mdBoth" type="checkbox">Đánh 2 chiều (Long khi cắt lên, Short khi cắt xuống · dừng lỗ ±% đối xứng)</label>
+    <div class="msub" id="mdInfo"></div>
+    <div class="mstats" id="mdStats"></div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Hướng</th>
+            <th>Vào lệnh</th>
+            <th>Giá vào</th>
+            <th>Stoploss</th>
+            <th>Lý do thoát</th>
+            <th>Lãi/lỗ ($)</th>
+            <th>%</th>
+          </tr>
+        </thead>
+        <tbody id="mdBody"></tbody>
+      </table>
+    </div>
+    <div class="msub" id="mdDesc">Vào Long bằng toàn bộ vốn tại giá đóng cửa nến MACD cắt lên Signal; dừng lỗ khi giá giảm chạm -10% (hoặc mức % bạn nhập). Đóng lệnh khi chạm stoploss hoặc khi MACD cắt xuống Signal. Bấm vào một dòng để xem lệnh trên biểu đồ.</div>
   </div>
 
   <div class="workspace">
@@ -5497,6 +5572,7 @@
         }
         try { touch(); } catch (e) { }
         try { mabRefresh(); } catch (e) { }
+        try { macdBtRefresh(); } catch (e) { }
       }
 
       /* ---------- Chú giải ---------- */
@@ -5777,7 +5853,7 @@
           updateQuote(bar.close);
           try { mtfLiveTick(bar.close); } catch (e) { }
           if (isNew && rp.phase === 'off') resetChartView(); // có nến mới -> reset biểu đồ
-          if (isNew) { try { mabRefresh(); } catch (e) { } try { fetchMtf(true); } catch (e) { } }
+          if (isNew) { try { mabRefresh(); } catch (e) { } try { macdBtRefresh(); } catch (e) { } try { fetchMtf(true); } catch (e) { } }
         };
         ws.onclose = () => {
           if (id !== state.reqId) return;
@@ -7310,7 +7386,7 @@
       };
       $('cClose').onclick = () => { cfg.classList.remove('open'); $('btnCfg').classList.remove('on'); };
       $('cReset').onclick = () => { state.rsi = { ...RSI_DEFAULT }; fillCfg(); applyCfg(); };
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeTfMenu(); $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('bbClose').click(); $('sbClose').click(); $('mcClose').click(); $('mtfClose').click(); } });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeTfMenu(); $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('bbClose').click(); $('sbClose').click(); $('mcClose').click(); $('mtfClose').click(); $('mClose').click(); $('mdClose').click(); } });
 
       /* ---------- Chế độ Log ---------- */
       function applyLogMode() {
@@ -7364,7 +7440,7 @@
         $('tgReplay').classList.toggle('on', p !== 'off');
         candles.applyOptions({ lastValueVisible: p !== 'off' });
         priceLineSeries.applyOptions({ lastValueVisible: p !== 'off' });
-        try { if (p !== 'off') mabOff(); } catch (e) { }
+        try { if (p !== 'off') { mabOff(); macdBtOff(); } } catch (e) { }
       }
       function pausePlay() {
         clearInterval(rp.timer); rp.timer = null; $('rPlay').textContent = '▶ Chạy';
@@ -8447,8 +8523,9 @@
         }
       }
 
-      /* ---------- Backtest MA cắt nhau (tự động) ---------- */
+      /* ---------- Backtest MA & MACD cắt nhau (tự động) ---------- */
       const mab = { on: false, trades: [], stats: null, curve: [] };
+      const macdBt = { on: false, trades: [], stats: null };
       function mabAvg(v, n, type) {
         const out = new Array(v.length).fill(NaN);
         if (v.length < n) return out;
@@ -8457,6 +8534,40 @@
         if (type === 'sma') { for (let i = n; i < v.length; i++) { sum += v[i] - v[i - n]; out[i] = sum / n; } }
         else { const k = 2 / (n + 1); for (let i = n; i < v.length; i++) out[i] = v[i] * k + out[i - 1] * (1 - k); }
         return out;
+      }
+      function btClosedBars() {
+        const all = state.data, lastB = all[all.length - 1];
+        const closed = !lastB || closeTime(lastB.time) <= Date.now() / 1000 + TZ; // bỏ nến đang chạy để tín hiệu không đổi theo từng giây
+        return closed ? all : all.slice(0, -1);
+      }
+      function btSummarize(trades, cap = 0, fixed = false) {
+        let eq = 1, peak = 1, eqUsd = cap > 0 ? cap : 1, peakUsd = eqUsd, dd = 0, gw = 0, gl = 0, wins = 0, sumR = 0;
+        trades.forEach(t => {
+          eq *= 1 + t.ret;
+          if (cap > 0) {
+            const stake = fixed ? cap : eqUsd;
+            t.pnlUsd = stake * t.ret;
+            eqUsd += t.pnlUsd;
+            t.eqAfter = eqUsd;
+            peakUsd = Math.max(peakUsd, eqUsd);
+            dd = Math.max(dd, peakUsd > 0 ? 1 - eqUsd / peakUsd : 0);
+          } else {
+            peak = Math.max(peak, eq);
+            dd = Math.max(dd, 1 - eq / peak);
+          }
+          if (t.ret > 0) { wins++; gw += t.ret; } else gl -= t.ret;
+          sumR += t.r;
+        });
+        const n = trades.length;
+        const netUsd = cap > 0 ? (eqUsd - cap) : 0;
+        return {
+          n, winRate: n ? wins / n : 0,
+          total: (fixed && cap > 0) ? (netUsd / cap) : (eq - 1),
+          maxDD: dd, avgR: n ? sumR / n : 0,
+          pf: gl > 0 ? gw / gl : (gw > 0 ? Infinity : 0),
+          endUsd: cap > 0 ? eqUsd : 0,
+          netUsd
+        };
       }
       // c: state.data (giá thật), o: {fast, slow, type, rr, fee, exitCross}
       function mabRun(c, o) {
@@ -8487,14 +8598,58 @@
           }
         }
         if (pos) done(c.length - 1, c[c.length - 1].close, 'Đang mở');
-        let eq = 1, peak = 1, dd = 0, gw = 0, gl = 0, wins = 0, sumR = 0;
-        trades.forEach(t => {
-          eq *= 1 + t.ret; peak = Math.max(peak, eq); dd = Math.max(dd, 1 - eq / peak);
-          if (t.ret > 0) { wins++; gw += t.ret; } else gl -= t.ret;
-          sumR += t.r;
+        return { trades, stats: btSummarize(trades) };
+      }
+      function macdBtRun(c, o) {
+        const close = c.map(x => x.close);
+        const { m, s } = calcMacd(close, {
+          fast: o.fast, slow: o.slow, sig: o.sig,
+          oscType: macdCfg.oscType, sigType: macdCfg.sigType
         });
-        const n = trades.length;
-        return { trades, stats: { n, winRate: n ? wins / n : 0, total: eq - 1, maxDD: dd, avgR: n ? sumR / n : 0, pf: gl > 0 ? gw / gl : (gw > 0 ? Infinity : 0) } };
+        const ok = i => i > 0 && Number.isFinite(m[i - 1]) && Number.isFinite(s[i - 1]) && Number.isFinite(m[i]) && Number.isFinite(s[i]);
+        const up = i => ok(i) && m[i - 1] <= s[i - 1] && m[i] > s[i];
+        const dn = i => ok(i) && m[i - 1] >= s[i - 1] && m[i] < s[i];
+        const fee = (o.fee || 0) / 100, slFrac = (o.slPct || 10) / 100, trades = [];
+        let pos = null;
+        const done = (i, price, reason) => {
+          const risk = Math.abs(pos.entry - pos.sl);
+          const pnl = pos.dir > 0 ? (price - pos.entry) : (pos.entry - price);
+          const rawRet = pos.entry ? (pnl / pos.entry) : 0;
+          trades.push({
+            ...pos, i1: i, t1: c[i].time, exit: price, reason,
+            r: risk > 0 ? pnl / risk : 0,
+            ret: rawRet - 2 * fee
+          });
+          pos = null;
+        };
+        const enter = (i, dir) => {
+          const entry = c[i].close;
+          const sl = dir > 0 ? entry * (1 - slFrac) : entry * (1 + slFrac);
+          if (sl > 0 && ((dir > 0 && sl < entry) || (dir < 0 && sl > entry))) {
+            pos = { dir, i0: i, t0: c[i].time, entry, sl, tp: 0 };
+          }
+        };
+        for (let i = 1; i < c.length; i++) {
+          if (pos) {
+            const b = c[i];
+            if (pos.dir > 0) {
+              if (b.open <= pos.sl) done(i, b.open, `Stoploss (-${o.slPct}%)`);
+              else if (b.low <= pos.sl) done(i, pos.sl, `Stoploss (-${o.slPct}%)`);
+              else if (dn(i)) done(i, b.close, 'MACD cắt xuống');
+            } else {
+              if (b.open >= pos.sl) done(i, b.open, `Stoploss (-${o.slPct}%)`);
+              else if (b.high >= pos.sl) done(i, pos.sl, `Stoploss (-${o.slPct}%)`);
+              else if (up(i)) done(i, b.close, 'MACD cắt lên');
+            }
+          }
+          if (!pos) {
+            if (up(i)) enter(i, 1);
+            else if (o.both && dn(i)) enter(i, -1);
+          }
+        }
+        if (pos) done(c.length - 1, c[c.length - 1].close, 'Đang mở');
+        const picked = (o.limit > 0 && trades.length > o.limit) ? trades.slice(-o.limit) : trades;
+        return { trades: picked, totalFound: trades.length, stats: btSummarize(picked, o.cap, o.fixed) };
       }
       function mabIdx(t) { // chỉ số nến có đúng thời gian t (state.data luôn tăng dần)
         const d = state.data; let lo = 0, hi = d.length - 1;
@@ -8505,7 +8660,18 @@
         type: $('mType').value, fast: +$('mFast').value, slow: +$('mSlow').value,
         rr: 0, fee: +$('mFee').value || 0, exitCross: true // không chốt theo R: chỉ thoát khi chạm SL hoặc MA nhanh cắt xuống MA chậm
       });
+      const macdBtCfg = () => {
+        const limRaw = $('mdLimit').value.trim();
+        return {
+          cap: +$('mdCap').value, fixed: $('mdMode').value === 'fixed', slPct: +$('mdSl').value,
+          fast: +$('mdFast').value, slow: +$('mdSlow').value, sig: +$('mdSig').value,
+          fee: +$('mdFee').value || 0,
+          limit: limRaw === '' ? 0 : +limRaw,
+          both: $('mdBoth').checked
+        };
+      };
       const mabPct = x => (x * 100).toFixed(2) + '%';
+      const mabUsd = x => (x < 0 ? '-$' : (x > 0 ? '+$' : '$')) + fmt(Math.abs(x));
       const mabCls = x => x > 0 ? 'up' : x < 0 ? 'down' : '';
       const mabTime = t => new Date(t * 1000).toLocaleString('vi-VN', { timeZone: 'UTC', hour12: false, day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 
@@ -8515,9 +8681,7 @@
         const o = mabCfg();
         if (!(o.fast >= 2 && o.slow > o.fast)) { $('mInfo').textContent = 'MA chậm phải lớn hơn MA nhanh.'; mab.trades = []; touch(); return; }
         try { localStorage.setItem('mabCfg', JSON.stringify(o)); } catch (e) { }
-        const all = state.data, lastB = all[all.length - 1];
-        const closed = !lastB || closeTime(lastB.time) <= Date.now() / 1000 + TZ; // bỏ nến đang chạy để tín hiệu không đổi theo từng giây
-        const d = closed ? all : all.slice(0, -1);
+        const d = btClosedBars();
         const r = mabRun(d, o);
         mab.trades = r.trades; mab.stats = r.stats;
         $('mInfo').textContent = `${state.symbol} · ${state.interval} · ${d.length} nến` + (d.length ? ` (${mabTime(d[0].time)} → ${mabTime(d[d.length - 1].time)})` : '');
@@ -8533,34 +8697,112 @@
           '<tr><td colspan="7">Chưa có lệnh nào trong dữ liệu đang tải.</td></tr>';
         touch();
       }
+      function macdBtRefresh() {
+        if (!macdBt.on) return;
+        if (rp.phase !== 'off') { macdBtOff(); return; }
+        const o = macdBtCfg();
+        $('mdTitle').textContent = o.both ? 'Backtest: MACD 2 chiều (Long & Short)' : 'Backtest: MACD cắt lên Signal → Long';
+        const capTxt = o.fixed ? `cố định $${fmt(Number.isFinite(o.cap) ? o.cap : 10000, 0)} mỗi lệnh` : 'toàn bộ vốn cộng dồn';
+        const slTxt = Number.isFinite(o.slPct) ? o.slPct : 10;
+        $('mdDesc').textContent = o.both
+          ? `Vào Long khi MACD cắt lên Signal, đảo sang Short khi MACD cắt xuống Signal (${capTxt}); dừng lỗ ±${slTxt}% tính từ giá vào lệnh. Bấm vào một dòng để xem lệnh trên biểu đồ.`
+          : `Vào Long (${capTxt}) tại giá đóng cửa nến MACD cắt lên Signal; dừng lỗ khi giá giảm chạm -${slTxt}%. Đóng lệnh khi chạm stoploss hoặc khi MACD cắt xuống Signal. Bấm vào một dòng để xem lệnh trên biểu đồ.`;
+        if (!Number.isFinite(o.cap) || o.cap < 10) { $('mdInfo').textContent = 'Số tiền test phải từ $10 trở lên.'; macdBt.trades = []; touch(); return; }
+        if (!Number.isFinite(o.slPct) || o.slPct <= 0 || o.slPct >= 99) { $('mdInfo').textContent = 'Dừng lỗ (%) phải lớn hơn 0 và nhỏ hơn 99%.'; macdBt.trades = []; touch(); return; }
+        if (!(Number.isInteger(o.fast) && o.fast >= 2 && Number.isInteger(o.slow) && o.slow > o.fast && Number.isInteger(o.sig) && o.sig >= 1)) {
+          $('mdInfo').textContent = 'Thông số MACD không hợp lệ (Slow > Fast ≥ 2, Signal ≥ 1).'; macdBt.trades = []; touch(); return;
+        }
+        if (!Number.isInteger(o.limit) || o.limit < 0) {
+          $('mdInfo').textContent = 'Số lệnh phải là số nguyên ≥ 0 (để trống hoặc 0 = tất cả).'; macdBt.trades = []; touch(); return;
+        }
+        try { localStorage.setItem('macdBtCfg_v1', JSON.stringify(o)); } catch (e) { }
+        const d = btClosedBars();
+        const r = macdBtRun(d, o);
+        macdBt.trades = r.trades; macdBt.stats = r.stats;
+        const rangeInfo = d.length ? ` (${mabTime(d[0].time)} → ${mabTime(d[d.length - 1].time)})` : '';
+        const limInfo = o.limit > 0 ? ` · ${r.trades.length}/${r.totalFound} lệnh gần nhất` : '';
+        $('mdInfo').textContent = `${state.symbol} · ${state.interval} · ${d.length} nến${rangeInfo}${limInfo}`;
+        const s = r.stats;
+        $('mdStats').innerHTML = [
+          ['Vốn cuối', `<span class="${mabCls(s.netUsd)}">$${fmt(s.endUsd)}</span>`],
+          ['Tổng lãi/lỗ ($)', `<span class="${mabCls(s.netUsd)}">${mabUsd(s.netUsd)} (${mabPct(s.total)})</span>`],
+          ['Số lệnh', s.n],
+          ['Tỷ lệ thắng', mabPct(s.winRate)],
+          ['Sụt vốn tối đa', mabPct(s.maxDD)],
+          ['Profit factor', isFinite(s.pf) ? s.pf.toFixed(2) : '∞']
+        ].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
+        $('mdBody').innerHTML = r.trades.map((t, i) => {
+          const isShort = t.dir < 0;
+          const dirHtml = `<span class="${isShort ? 'down' : 'up'}" style="font-weight:600">${isShort ? 'Short' : 'Long'}</span>`;
+          return `<tr data-i="${i}"><td>${i + 1}</td><td>${dirHtml}</td><td>${mabTime(t.t0)}</td><td>${fmt(t.entry)}</td><td>${fmt(t.sl)}</td><td>${t.reason}</td>` +
+            `<td class="${mabCls(t.pnlUsd)}">${mabUsd(t.pnlUsd)}</td><td class="${mabCls(t.ret)}">${mabPct(t.ret)}</td></tr>`;
+        }).join('') ||
+          '<tr><td colspan="8">Chưa có lệnh nào trong dữ liệu đang tải.</td></tr>';
+        touch();
+      }
       function mabOff() {
         mab.on = false; mab.trades = [];
         $('maBt').classList.remove('open'); $('tgMaBt').classList.remove('on'); touch();
       }
+      function macdBtOff() {
+        macdBt.on = false; macdBt.trades = [];
+        $('macdBt').classList.remove('open'); $('tgMacdBt').classList.remove('on'); touch();
+      }
       $('tgMaBt').onclick = () => {
         if (mab.on) { mabOff(); return; }
         if (rp.phase !== 'off') return; // đang phát lại nến: không chạy cùng lúc
+        if (macdBt.on) macdBtOff();
         mab.on = true; $('maBt').classList.add('open'); $('tgMaBt').classList.add('on'); mabRefresh();
       };
-      ['mType', 'mFast', 'mSlow', 'mFee'].forEach(id => $(id).addEventListener('change', mabRefresh));
-      $('mBody').onclick = e => {
-        const tr = e.target.closest('tr[data-i]'); if (!tr) return;
-        const t = mab.trades[+tr.dataset.i]; if (!t) return;
-        const i0 = mabIdx(t.t0), i1 = mabIdx(t.t1); if (i0 < 0 || i1 < 0) return;
-        main.timeScale().setVisibleLogicalRange({ from: i0 - 30, to: i1 + 30 });
+      $('tgMacdBt').onclick = () => {
+        if (macdBt.on) { macdBtOff(); return; }
+        if (rp.phase !== 'off') return;
+        if (mab.on) mabOff();
+        macdBt.on = true; $('macdBt').classList.add('open'); $('tgMacdBt').classList.add('on'); macdBtRefresh();
       };
+      $('mClose').onclick = mabOff;
+      $('mdClose').onclick = macdBtOff;
+      ['mType', 'mFast', 'mSlow', 'mFee'].forEach(id => $(id).addEventListener('change', mabRefresh));
+      ['mdCap', 'mdSl', 'mdFast', 'mdSlow', 'mdSig', 'mdFee', 'mdLimit'].forEach(id => $(id).addEventListener('input', macdBtRefresh));
+      $('mdMode').addEventListener('change', macdBtRefresh);
+      $('mdBoth').addEventListener('change', macdBtRefresh);
+      function bindBtRowClick(bodyEl, getTrades) {
+        bodyEl.onclick = e => {
+          const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+          const t = getTrades()[+tr.dataset.i]; if (!t) return;
+          const i0 = mabIdx(t.t0), i1 = mabIdx(t.t1); if (i0 < 0 || i1 < 0) return;
+          main.timeScale().setVisibleLogicalRange({ from: i0 - 30, to: i1 + 30 });
+        };
+      }
+      bindBtRowClick($('mBody'), () => mab.trades);
+      bindBtRowClick($('mdBody'), () => macdBt.trades);
       try {
         const sv = JSON.parse(localStorage.getItem('mabCfg') || 'null');
         if (sv) { $('mType').value = sv.type === 'sma' ? 'sma' : 'ema'; $('mFast').value = sv.fast; $('mSlow').value = sv.slow; $('mFee').value = sv.fee; }
       } catch (e) { }
+      try {
+        const sv = JSON.parse(localStorage.getItem('macdBtCfg_v1') || 'null');
+        if (sv && typeof sv === 'object') {
+          if (Number.isFinite(+sv.cap) && +sv.cap >= 10) $('mdCap').value = sv.cap;
+          if (typeof sv.fixed === 'boolean') $('mdMode').value = sv.fixed ? 'fixed' : 'compound';
+          if (Number.isFinite(+sv.slPct) && +sv.slPct > 0 && +sv.slPct < 99) $('mdSl').value = sv.slPct;
+          if (Number.isInteger(sv.fast) && sv.fast >= 2) $('mdFast').value = sv.fast;
+          if (Number.isInteger(sv.slow) && sv.slow > sv.fast) $('mdSlow').value = sv.slow;
+          if (Number.isInteger(sv.sig) && sv.sig >= 1) $('mdSig').value = sv.sig;
+          if (Number.isFinite(+sv.fee) && +sv.fee >= 0) $('mdFee').value = sv.fee;
+          if (Number.isInteger(sv.limit) && sv.limit > 0) $('mdLimit').value = sv.limit;
+          if (typeof sv.both === 'boolean') $('mdBoth').checked = sv.both;
+        }
+      } catch (e) { }
 
       // Vẽ lệnh lên biểu đồ chính: vùng rủi ro (đỏ), vùng chốt lời (xanh), điểm vào / thoát
       function drawMab() {
-        if (!mab.on || !mab.trades.length || rp.phase !== 'off') return;
+        const trades = mab.on ? mab.trades : (macdBt.on ? macdBt.trades : null);
+        if (!trades || !trades.length || rp.phase !== 'off') return;
         const ts = P.chart.timeScale(), d = state.data, pal = palette();
-        let lastLx = -1e9; // nhãn R: bỏ qua nhãn nào chồng lên nhãn trước (cách nhau < 30px)
+        let lastLx = -1e9; // nhãn R / $: bỏ qua nhãn nào chồng lên nhãn trước
         cx.save(); cx.font = '11px -apple-system, "Trebuchet MS", Roboto, sans-serif'; cx.textAlign = 'center';
-        for (const t of mab.trades) {
+        for (const t of trades) {
           const i0 = mabIdx(t.t0), i1 = mabIdx(t.t1); if (i0 < 0 || i1 < 0) continue;
           const x0 = ts.logicalToCoordinate(i0), x1 = ts.logicalToCoordinate(i1);
           if (x0 == null || x1 == null || x1 < -30 || x0 > W + 30) continue;
@@ -8574,14 +8816,57 @@
             cx.strokeStyle = pal.up; cx.beginPath(); cx.moveTo(x0, yTp); cx.lineTo(x1, yTp); cx.stroke();
           }
           cx.setLineDash([]);
+          const isShort = t.dir < 0;
           const win = t.ret > 0, col = win ? pal.up : pal.down;
-          const yLow = Y(d[i0].low), yHigh = Y(d[i1].high);
-          if (yLow != null) { // mũi tên vào lệnh (dưới nến)
-            cx.fillStyle = pal.up; cx.beginPath(); cx.moveTo(x0, yLow + 5); cx.lineTo(x0 - 5, yLow + 13); cx.lineTo(x0 + 5, yLow + 13); cx.closePath(); cx.fill();
+          let drawnInBox = false;
+          if (macdBt.on && Number.isFinite(t.pnlUsd)) {
+            const boxW = x1 - x0, boxTop = Math.min(yE, ySl), boxH = Math.abs(ySl - yE);
+            const fullLbl = `${mabUsd(t.pnlUsd)} (${t.ret > 0 ? '+' : ''}${mabPct(t.ret)})`;
+            const shortLbl = mabUsd(t.pnlUsd);
+            cx.save();
+            cx.font = 'bold 11px -apple-system, "Trebuchet MS", Roboto, sans-serif';
+            const fullW = cx.measureText(fullLbl).width, shortW = cx.measureText(shortLbl).width;
+            const pick = boxW >= fullW + 10 ? fullLbl : (boxW >= shortW + 6 ? shortLbl : '');
+            if (pick && boxH >= 15) {
+              const tw = pick === fullLbl ? fullW : shortW;
+              const mx = (x0 + x1) / 2, my = boxTop + boxH / 2;
+              cx.fillStyle = hexA(pal.bg, 0.78);
+              const px = Math.round(mx - tw / 2 - 4), py = Math.round(my - 8), pw = Math.round(tw + 8), ph = 16;
+              if (cx.roundRect) { cx.beginPath(); cx.roundRect(px, py, pw, ph, 3); cx.fill(); }
+              else cx.fillRect(px, py, pw, ph);
+              cx.fillStyle = col;
+              cx.textBaseline = 'middle';
+              cx.fillText(pick, mx, my + 0.5);
+              drawnInBox = true;
+            }
+            cx.restore();
           }
-          if (yHigh != null) { // mũi tên thoát lệnh (trên nến)
-            cx.fillStyle = col; cx.beginPath(); cx.moveTo(x1, yHigh - 5); cx.lineTo(x1 - 5, yHigh - 13); cx.lineTo(x1 + 5, yHigh - 13); cx.closePath(); cx.fill();
-            if (x1 - lastLx >= 30) { cx.fillText((t.r >= 0 ? '+' : '') + t.r.toFixed(1) + 'R', x1, yHigh - 17); lastLx = x1; }
+          const yLow = Y(d[i0].low), yHigh = Y(d[i0].high), yLow1 = Y(d[i1].low), yHigh1 = Y(d[i1].high);
+          if (isShort) {
+            if (yHigh != null) { // mũi tên vào Short (đỏ, phía trên nến)
+              cx.fillStyle = pal.down; cx.beginPath(); cx.moveTo(x0, yHigh - 5); cx.lineTo(x0 - 5, yHigh - 13); cx.lineTo(x0 + 5, yHigh - 13); cx.closePath(); cx.fill();
+            }
+            if (yLow1 != null) { // chấm tròn thoát Short
+              cx.fillStyle = col; cx.beginPath(); cx.arc(x1, yX, 3.5, 0, Math.PI * 2); cx.fill();
+              if (!drawnInBox && x1 - lastLx >= 62) { cx.fillText(mabUsd(t.pnlUsd), x1, yLow1 + 25); lastLx = x1; }
+            }
+          } else {
+            if (yLow != null) { // mũi tên vào Long (xanh, phía dưới nến)
+              cx.fillStyle = pal.up; cx.beginPath(); cx.moveTo(x0, yLow + 5); cx.lineTo(x0 - 5, yLow + 13); cx.lineTo(x0 + 5, yLow + 13); cx.closePath(); cx.fill();
+            }
+            if (yHigh1 != null) {
+              if (macdBt.on) {
+                cx.fillStyle = col; cx.beginPath(); cx.arc(x1, yX, 3.5, 0, Math.PI * 2); cx.fill();
+              } else {
+                cx.fillStyle = col; cx.beginPath(); cx.moveTo(x1, yHigh1 - 5); cx.lineTo(x1 - 5, yHigh1 - 13); cx.lineTo(x1 + 5, yHigh1 - 13); cx.closePath(); cx.fill();
+              }
+              const minGap = macdBt.on ? 62 : 30;
+              if (!drawnInBox && x1 - lastLx >= minGap) {
+                const lbl = macdBt.on ? mabUsd(t.pnlUsd) : ((t.r >= 0 ? '+' : '') + t.r.toFixed(1) + 'R');
+                cx.fillText(lbl, x1, yHigh1 - 17);
+                lastLx = x1;
+              }
+            }
           }
         }
         cx.restore();
@@ -9610,7 +9895,8 @@
           !rsiPane.classList.contains('collapsed'),
           !macdPane.classList.contains('collapsed'),
           !fngPane.classList.contains('collapsed'),
-          mab.on
+          mab.on,
+          macdBt.on
         ].filter(Boolean).length;
       }
       function removeAllIndicators() {
@@ -9655,6 +9941,7 @@
           lockSync(100); syncPaneTimeScales();
         }
         if (mab.on) mabOff();
+        if (macdBt.on) macdBtOff();
         if (state.auto) main.priceScale('right').applyOptions({ autoScale: true });
         saveLayout();
       }
