@@ -3334,7 +3334,7 @@
       right: 12px;
       z-index: 50;
       display: none;
-      width: 500px;
+      width: 550px;
       max-width: calc(100% - 24px);
       background: var(--panel);
       color: var(--text);
@@ -4365,9 +4365,11 @@
       <label>Slow<input id="mdSlow" type="number" min="2" max="200" step="1" value="26"></label>
       <label>Signal<input id="mdSig" type="number" min="1" max="200" step="1" value="9"></label>
       <label>Phí/chiều (%)<input id="mdFee" type="number" min="0" step="0.01" value="0.05"></label>
-      <label title="Để trống hoặc 0 = tất cả lệnh; nhập N = chỉ tính N lệnh gần đây nhất">Số lệnh<input id="mdLimit" type="number" min="0" step="1" value="" placeholder="Tất cả"></label>
+      <label title="Để trống hoặc 0 = tất cả lệnh; nhập N = chỉ tính N lệnh gần đây nhất">Số lệnh<input id="mdLimit"
+          type="number" min="0" step="1" value="" placeholder="Tất cả"></label>
     </div>
-    <label class="mchk"><input id="mdBoth" type="checkbox">Đánh 2 chiều (Long khi cắt lên, Short khi cắt xuống · dừng lỗ ±% đối xứng)</label>
+    <label class="mchk"><input id="mdBoth" type="checkbox">Đánh 2 chiều (Long khi cắt lên, Short khi cắt xuống · dừng lỗ
+      ±% đối xứng)</label>
     <div class="msub" id="mdInfo"></div>
     <div class="mstats" id="mdStats"></div>
     <div class="scroll">
@@ -4387,7 +4389,9 @@
         <tbody id="mdBody"></tbody>
       </table>
     </div>
-    <div class="msub" id="mdDesc">Vào Long bằng toàn bộ vốn tại giá đóng cửa nến MACD cắt lên Signal; dừng lỗ khi giá giảm chạm -10% (hoặc mức % bạn nhập). Đóng lệnh khi chạm stoploss hoặc khi MACD cắt xuống Signal. Bấm vào một dòng để xem lệnh trên biểu đồ.</div>
+    <div class="msub" id="mdDesc">Vào Long bằng toàn bộ vốn tại giá đóng cửa nến MACD cắt lên Signal; dừng lỗ khi giá
+      giảm chạm -10% (hoặc mức % bạn nhập). Đóng lệnh khi chạm stoploss hoặc khi MACD cắt xuống Signal. Bấm vào một dòng
+      để xem lệnh trên biểu đồ.</div>
   </div>
 
   <div class="workspace">
