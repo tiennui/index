@@ -4848,7 +4848,6 @@
                 <th>Khung</th>
                 <th>Trạng thái</th>
                 <th id="mtfThRsi">RSI 14</th>
-
                 <th id="mtfThPrice">EMA Giá</th>
               </tr>
             </thead>
@@ -7023,7 +7022,7 @@
         { tf: '2d', lbl: '2D', role: 'Lọc' },
         { tf: '1d', lbl: '1D', role: 'Ngày' },
         { tf: '12h', lbl: '12H', role: 'Ngắn' },
-        { tf: '4h', lbl: '4H', role: 'Entry' }
+        { tf: '4h', lbl: '4H', role: 'Entry' },
       ];
       const MTF_TFS_KEY = 'mtfTfs_v1';
       let mtfEnabled = new Set(MTF_TFS.map(x => x.tf));
@@ -7280,14 +7279,14 @@
         else if ((r < wRef && r <= eRef) || (r < wRef && eRef < wRef && r <= 50)) dir = -1;
 
         let cross = '';
-        if (rP != null && w != null && wP != null) {
-          if (rP <= wP && r > w) cross = '⬆ Vượt WMA';
-          else if (rP >= wP && r < w) cross = '⬇ Gãy WMA';
-        }
-        if (!cross && rP != null && e != null && eP != null) {
-          if (rP <= eP && r > e) cross = '↗ Cắt EMA';
-          else if (rP >= eP && r < e) cross = '↘ Gãy EMA';
-        }
+        // if (rP != null && w != null && wP != null) {
+        //   if (rP <= wP && r > w) cross = '⬆ Vượt WMA';
+        //   else if (rP >= wP && r < w) cross = '⬇ Gãy WMA';
+        // }
+        // if (!cross && rP != null && e != null && eP != null) {
+        //   if (rP <= eP && r > e) cross = '↗ Cắt EMA';
+        //   else if (rP >= eP && r < e) cross = '↘ Gãy EMA';
+        // }
 
         let zone = '';
         if (r <= state.rsi.xlo) zone = 'xlo';
