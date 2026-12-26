@@ -8888,7 +8888,7 @@
           const isShort = t.dir < 0;
           const dirHtml = `<span class="${isShort ? 'down' : 'up'}" style="font-weight:600">${isShort ? 'Short' : 'Long'}</span>`;
           return `<tr data-i="${i}"><td>${i + 1}</td><td>${dirHtml}</td><td>${mabTime(t.t0)}</td><td>${fmt(t.entry)}</td><td>${fmt(t.sl)}</td><td>${t.reason}</td>` +
-            `<td class="${mabCls(t.pnlUsd)}">${mabUsd(t.pnlUsd)}</td><td class="${mabCls(t.ret)}">${mabPct(t.ret)}</td><td class="${mabCls(t.eqAfter - o.cap)}">$${fmt(t.eqAfter)}</td></tr>`;
+            `<td class="${mabCls(t.pnlUsd)}">${mabUsd(t.pnlUsd)}</td><td class="${mabCls(t.ret)}">${mabPct(t.ret)}</td><td class="${mabCls(t.pnlUsd)}">$${fmt(t.eqAfter)}</td></tr>`;
         }).join('') ||
           '<tr><td colspan="9">Chưa có lệnh nào trong dữ liệu đang tải.</td></tr>';
         touch();
