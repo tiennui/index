@@ -6201,6 +6201,8 @@
             if (centerOnSwitch) requestAnimationFrame(() => setSyncedRange(vr));
           }
           updateQuote(state.data[state.data.length - 1].close);
+          if (rp.phase === 'off' && state.data.length) mtfState.livePrice = state.data[state.data.length - 1].close;
+          try { scheduleMtfRender(true); } catch (e) { }
           $('loading').classList.remove('show');
           openWs(id);
           loadHistory(id);
@@ -6310,7 +6312,6 @@
         setTfButtons(tf);
         saveLayout();
         load(true);
-        try { renderMtf(); } catch (e) { }
       }
       function toggleTfFav(tf) {
         if (tfFavs.has(tf)) tfFavs.delete(tf);
@@ -7267,9 +7268,10 @@
         }
         const bar = d[idx];
         const openUtc = bar.time - TZ;
-        const closeUtc = closeTime(bar.time) - TZ;
+        const isPartial = rp.phase !== 'off' && idx === n - 1 && !!rp.hasPartial && Number.isFinite(rp.cursorMs);
+        const closeUtc = isPartial ? Math.floor(rp.cursorMs / 1000) : (closeTime(bar.time) - TZ);
         const isLive = rp.phase === 'off' && idx === n - 1;
-        return { bar, idx, openUtc, closeUtc, isLive };
+        return { bar, idx, openUtc, closeUtc, isLive, isPartial };
       }
 
       // Cắt chuỗi nến 1D đúng tới cây nến hiển thị cuối cùng (tuyệt đối không nhìn trước tương lai)
@@ -7320,16 +7322,17 @@
         if (out.length) {
           const lastD = out[out.length - 1];
           const liveP = (anchor.isLive && Number.isFinite(mtfState.livePrice)) ? mtfState.livePrice : anchor.bar.close;
-          if (state.interval === '1d' && lastD.time === anchor.bar.time) {
+          const lastDCloseUtc = (lastD.time - TZ) + 86400;
+          if (state.interval === '1d' && lastD.time === anchor.bar.time && !anchor.isPartial) {
             out[out.length - 1] = {
               time: anchor.bar.time, open: anchor.bar.open,
               high: Math.max(anchor.bar.high, liveP), low: Math.min(anchor.bar.low, liveP), close: liveP
             };
-          } else if (anchor.isLive) {
+          } else if (anchor.isLive || lastDCloseUtc > anchor.closeUtc) {
             out[out.length - 1] = {
               time: lastD.time, open: lastD.open,
-              high: Math.max(lastD.high, liveP),
-              low: Math.min(lastD.low, liveP),
+              high: (anchor.isLive || anchor.isPartial) ? Math.max(lastD.high, liveP) : lastD.high,
+              low: (anchor.isLive || anchor.isPartial) ? Math.min(lastD.low, liveP) : lastD.low,
               close: liveP
             };
           }
@@ -7391,16 +7394,17 @@
             if (gapSec > 86400 * 3) return [];
           }
           const liveP = (anchor.isLive && Number.isFinite(mtfState.livePrice)) ? mtfState.livePrice : anchor.bar.close;
-          if (state.interval === '4h' && last4.time === anchor.bar.time) {
+          const last4CloseUtc = (last4.time - TZ) + 14400;
+          if (state.interval === '4h' && last4.time === anchor.bar.time && !anchor.isPartial) {
             out[out.length - 1] = {
               time: anchor.bar.time, open: anchor.bar.open,
               high: Math.max(anchor.bar.high, liveP), low: Math.min(anchor.bar.low, liveP), close: liveP
             };
-          } else if (anchor.isLive) {
+          } else if (anchor.isLive || last4CloseUtc > anchor.closeUtc) {
             out[out.length - 1] = {
               time: last4.time, open: last4.open,
-              high: Math.max(last4.high, liveP),
-              low: Math.min(last4.low, liveP),
+              high: (anchor.isLive || anchor.isPartial) ? Math.max(last4.high, liveP) : last4.high,
+              low: (anchor.isLive || anchor.isPartial) ? Math.min(last4.low, liveP) : last4.low,
               close: liveP
             };
           }
@@ -7513,7 +7517,7 @@
           activeMetas.map(m => m.tf).join(','),
           state.rsi.len, state.rsi.ema, state.rsi.wma, state.rsi.hi, state.rsi.lo, state.rsi.xhi, state.rsi.xlo,
           fN, sN, rp.phase,
-          anchor ? `${anchor.bar.time}|${(anchor.isLive && Number.isFinite(mtfState.livePrice)) ? mtfState.livePrice : anchor.bar.close}|${anchor.isLive ? 1 : 0}` : 'none'
+          anchor ? `${anchor.bar.time}|${anchor.closeUtc}|${(anchor.isLive && Number.isFinite(mtfState.livePrice)) ? mtfState.livePrice : anchor.bar.close}|${anchor.isLive ? 1 : 0}|${anchor.isPartial ? 1 : 0}` : 'none'
         ].join('#');
         if (!force && sig === mtfState.lastSig) return;
         mtfState.lastSig = sig;
