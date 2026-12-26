@@ -671,6 +671,58 @@
       display: none;
     }
 
+    #wlTop {
+      flex: 1;
+      min-height: 110px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #wlMtfSplit {
+      height: 5px;
+      flex: none;
+      cursor: row-resize;
+      background: var(--line);
+      position: relative;
+      touch-action: none;
+      transition: background .12s;
+    }
+
+    #wlMtfSplit::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 1px;
+      width: 32px;
+      height: 3px;
+      margin-left: -16px;
+      border-radius: 2px;
+      background: var(--muted);
+      opacity: .55;
+    }
+
+    #wlMtfSplit:hover,
+    #wlMtfSplit.drag {
+      background: var(--accent);
+    }
+
+    #wlMtfSplit:hover::after,
+    #wlMtfSplit.drag::after {
+      background: #fff;
+      opacity: .95;
+    }
+
+    #wlMtfSplit.hidden {
+      display: none;
+    }
+
+    body.wl-drag-v {
+      user-select: none;
+      cursor: row-resize;
+    }
+
     .wl-head {
       height: 42px;
       flex: none;
@@ -1429,42 +1481,55 @@
     }
 
     #mtfDlg {
-      position: fixed;
-      top: 50px;
-      right: 12px;
-      z-index: 53;
+      position: static;
+      flex: none;
+      height: 50%;
+      min-height: 135px;
+      max-height: 78%;
+      width: auto;
+      max-width: none;
       display: none;
-      width: 468px;
-      max-width: calc(100vw - 24px);
+      flex-direction: column;
       background: var(--panel);
       color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 11px 13px;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, .35);
+      border: 0;
+      border-radius: 0;
+      padding: 8px 8px 6px;
+      box-shadow: none;
+      overflow: hidden;
       user-select: none;
     }
 
     #mtfDlg.open {
-      display: block;
+      display: flex;
     }
 
     #mtfDlg .mtf-hd {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      cursor: move;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex: none;
     }
 
     #mtfDlg .mtf-hd h4 {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #mtfDlg .mtf-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
     }
 
     #mtfDlg .mtf-sym {
@@ -1601,17 +1666,22 @@
     #mtfDlg table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 11.5px;
+      font-size: 11px;
       font-variant-numeric: tabular-nums;
     }
 
     #mtfDlg th {
       text-align: right;
       font-weight: 600;
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--muted);
-      padding: 4px 5px;
+      padding: 3px 3px;
       border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: var(--panel);
+      z-index: 1;
+      white-space: nowrap;
     }
 
     #mtfDlg th:first-child,
@@ -1625,7 +1695,7 @@
     }
 
     #mtfDlg td {
-      padding: 6px 5px;
+      padding: 4.5px 3px;
       border-bottom: 1px solid var(--line);
       text-align: right;
       white-space: nowrap;
@@ -1699,12 +1769,14 @@
     }
 
     #mtfDlg .mtf-foot {
-      margin-top: 7px;
+      margin-top: 5px;
+      flex: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 10.5px;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      font-size: 10px;
       color: var(--muted);
     }
 
@@ -1712,12 +1784,13 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 4px;
-      margin-bottom: 8px;
+      gap: 3px;
+      margin-bottom: 6px;
+      flex: none;
     }
 
     #mtfDlg .mtf-tfs-lbl {
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--muted);
       margin-right: 2px;
     }
@@ -1727,8 +1800,8 @@
       background: transparent;
       color: var(--muted);
       border-radius: 5px;
-      padding: 2px 7px;
-      font-size: 11px;
+      padding: 1.5px 5px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       transition: background .12s, color .12s, border-color .12s;
@@ -4306,37 +4379,6 @@
     </div>
   </div>
 
-  <div id="mtfDlg" role="dialog" aria-label="Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D / 12H / 4H">
-    <div class="mtf-hd" id="mtfHead" title="Kéo để di chuyển bảng">
-      <h4>📊 Đa khung RSI + 2 TB <span class="mtf-sym" id="mtfSym">BTCUSDT</span></h4>
-      <div class="mtf-acts">
-        <button class="mtf-mode" id="mtfClosed" type="button"
-          title="Chuyển giữa tính trên nến đang chạy (Live) hoặc chỉ tính trên nến đã đóng">Đang chạy</button>
-        <button class="mtf-ib" id="mtfRefresh" type="button" title="Tải lại dữ liệu các khung"
-          aria-label="Tải lại">↻</button>
-        <button class="mtf-ib" id="mtfClose" type="button" title="Đóng" aria-label="Đóng">✕</button>
-      </div>
-    </div>
-    <div class="mtf-tfs" id="mtfTfBar" role="group" aria-label="Chọn bật / tắt khung thời gian"></div>
-    <table>
-      <thead>
-        <tr>
-          <th>Khung</th>
-          <th id="mtfThRsi">RSI 14</th>
-          <th id="mtfThEma">EMA 9</th>
-          <th id="mtfThWma">WMA 45</th>
-          <th id="mtfThPrice">EMA Giá</th>
-          <th>Trạng thái</th>
-        </tr>
-      </thead>
-      <tbody id="mtfBody"></tbody>
-    </table>
-    <div class="mtf-foot">
-      <span id="mtfMeta">Bấm vào từng dòng để chuyển nhanh khung thời gian</span>
-      <span id="mtfUpdated">–</span>
-    </div>
-  </div>
-
   <div id="rbar">
     <div class="rp-sel-wrap" id="rSelectWrap">
       <button class="rp-sel-btn" id="rSelectBar" type="button"
@@ -4734,52 +4776,88 @@
     <div id="wlSplitter" role="separator" aria-orientation="vertical"
       title="Kéo để đổi chiều rộng · bấm đúp để đặt lại"></div>
     <aside id="wlPanel" aria-label="Danh sách theo dõi">
-      <div class="wl-head">
-        <button class="wl-title" id="wlFilterBtn" type="button" aria-haspopup="menu" aria-expanded="false">
-          <span id="wlTitleTxt">Watchlist</span>
-          <svg viewBox="0 0 12 12">
-            <path d="M2.5 4.5L6 8l3.5-3.5" />
-          </svg>
-        </button>
-        <div class="wl-acts">
-          <button class="wl-ib" id="wlAddBtn" type="button" title="Thêm mã vào Watchlist" aria-label="Thêm mã">
-            <svg viewBox="0 0 18 18">
-              <path d="M9 3.5v11M3.5 9h11" />
+      <div id="wlTop">
+        <div class="wl-head">
+          <button class="wl-title" id="wlFilterBtn" type="button" aria-haspopup="menu" aria-expanded="false">
+            <span id="wlTitleTxt">Watchlist</span>
+            <svg viewBox="0 0 12 12">
+              <path d="M2.5 4.5L6 8l3.5-3.5" />
             </svg>
           </button>
-          <button class="wl-ib" id="wlExpandBtn" type="button" title="Mở rộng / Thu gọn chiều rộng"
-            aria-label="Đổi chiều rộng">
-            <svg viewBox="0 0 18 18">
-              <path d="M3.5 7V3.5H7M11 3.5h3.5V7M14.5 11v3.5H11M7 14.5H3.5V11" />
-            </svg>
-          </button>
-          <button class="wl-ib" id="wlMoreBtn" type="button" title="Tùy chọn Watchlist" aria-label="Tùy chọn">
-            <svg viewBox="0 0 18 18">
-              <circle cx="4" cy="9" r="1.2" fill="currentColor" stroke="none" />
-              <circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none" />
-              <circle cx="14" cy="9" r="1.2" fill="currentColor" stroke="none" />
-            </svg>
-          </button>
+          <div class="wl-acts">
+            <button class="wl-ib" id="wlAddBtn" type="button" title="Thêm mã vào Watchlist" aria-label="Thêm mã">
+              <svg viewBox="0 0 18 18">
+                <path d="M9 3.5v11M3.5 9h11" />
+              </svg>
+            </button>
+            <button class="wl-ib" id="wlExpandBtn" type="button" title="Mở rộng / Thu gọn chiều rộng"
+              aria-label="Đổi chiều rộng">
+              <svg viewBox="0 0 18 18">
+                <path d="M3.5 7V3.5H7M11 3.5h3.5V7M14.5 11v3.5H11M7 14.5H3.5V11" />
+              </svg>
+            </button>
+            <button class="wl-ib" id="wlMoreBtn" type="button" title="Tùy chọn Watchlist" aria-label="Tùy chọn">
+              <svg viewBox="0 0 18 18">
+                <circle cx="4" cy="9" r="1.2" fill="currentColor" stroke="none" />
+                <circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none" />
+                <circle cx="14" cy="9" r="1.2" fill="currentColor" stroke="none" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="wlAddBox">
+          <div class="wl-add-row">
+            <input id="wlAddInput" type="text" placeholder="Nhập mã (VD: LINKUSDT, SUI...)" autocomplete="off"
+              spellcheck="false">
+            <button id="wlAddGo" type="button">Thêm</button>
+          </div>
+          <div id="wlAddMsg"></div>
+          <div id="wlSuggest"></div>
+        </div>
+        <div class="wl-cols">
+          <button class="wl-flag-all" id="wlFlagFilter" type="button" title="Chỉ hiện mã đã gắn cờ"
+            aria-label="Lọc mã gắn cờ"></button>
+          <button class="wl-col" data-sort="sym" type="button">Symbol</button>
+          <button class="wl-col r" data-sort="last" type="button">Last</button>
+          <button class="wl-col r" data-sort="chg" type="button">Chg</button>
+          <button class="wl-col r" data-sort="pct" type="button">Chg%</button>
+        </div>
+        <div id="wlList" role="listbox" aria-label="Danh sách mã"></div>
+      </div>
+      <div id="wlMtfSplit" role="separator" aria-orientation="horizontal"
+        title="Kéo để chỉnh chiều cao · bấm đúp để chia đều 50/50"></div>
+      <div id="mtfDlg" class="open" role="region" aria-label="Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D / 12H / 4H">
+        <div class="mtf-hd" id="mtfHead">
+          <h4>📊 Đa khung RSI + 2 TB <span class="mtf-sym" id="mtfSym">BTCUSDT</span></h4>
+          <div class="mtf-acts">
+            <button class="mtf-mode" id="mtfClosed" type="button"
+              title="Chuyển giữa tính trên nến đang chạy (Live) hoặc chỉ tính trên nến đã đóng">Đang chạy</button>
+            <button class="mtf-ib" id="mtfRefresh" type="button" title="Tải lại dữ liệu các khung"
+              aria-label="Tải lại">↻</button>
+            <button class="mtf-ib" id="mtfClose" type="button" title="Ẩn bảng đa khung" aria-label="Ẩn">✕</button>
+          </div>
+        </div>
+        <div class="mtf-tfs" id="mtfTfBar" role="group" aria-label="Chọn bật / tắt khung thời gian"></div>
+        <div class="mtf-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Khung</th>
+                <th id="mtfThRsi">RSI 14</th>
+                <th id="mtfThEma">EMA 9</th>
+                <th id="mtfThWma">WMA 45</th>
+                <th id="mtfThPrice">EMA Giá</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="mtfBody"></tbody>
+          </table>
+        </div>
+        <div class="mtf-foot">
+          <span id="mtfMeta">Bấm vào dòng để đổi khung</span>
+          <span id="mtfUpdated">–</span>
         </div>
       </div>
-      <div id="wlAddBox">
-        <div class="wl-add-row">
-          <input id="wlAddInput" type="text" placeholder="Nhập mã (VD: LINKUSDT, SUI...)" autocomplete="off"
-            spellcheck="false">
-          <button id="wlAddGo" type="button">Thêm</button>
-        </div>
-        <div id="wlAddMsg"></div>
-        <div id="wlSuggest"></div>
-      </div>
-      <div class="wl-cols">
-        <button class="wl-flag-all" id="wlFlagFilter" type="button" title="Chỉ hiện mã đã gắn cờ"
-          aria-label="Lọc mã gắn cờ"></button>
-        <button class="wl-col" data-sort="sym" type="button">Symbol</button>
-        <button class="wl-col r" data-sort="last" type="button">Last</button>
-        <button class="wl-col r" data-sort="chg" type="button">Chg</button>
-        <button class="wl-col r" data-sort="pct" type="button">Chg%</button>
-      </div>
-      <div id="wlList" role="listbox" aria-label="Danh sách mã"></div>
     </aside>
 
   </div>
@@ -7433,12 +7511,18 @@
         if (needH4() && !mtfState.h4.length && !mtfState.loadingH4) fetchMtfH4(state.symbol, mtfState.reqId);
         renderMtf(true);
       });
-      $('btnMtf').onclick = e => {
-        const open = mtfDlg.classList.toggle('open');
-        e.currentTarget.classList.toggle('on', open);
-        if (open) { $('cClose').click(); $('eClose').click(); $('ccClose').click(); $('bbClose').click(); $('sbClose').click(); $('mcClose').click(); renderMtf(true); fetchMtf(false); }
+      $('btnMtf').onclick = () => {
+        if (!wlUi.open) {
+          wlUi.open = true;
+          wlUi.mtfOpen = true;
+        } else {
+          wlUi.mtfOpen = !(wlUi.mtfOpen !== false);
+        }
+        wlSaveUi();
+        applyWlUi();
+        if (wlUi.open && wlUi.mtfOpen !== false) fetchMtf(false);
       };
-      $('mtfClose').onclick = () => { mtfDlg.classList.remove('open'); $('btnMtf').classList.remove('on'); };
+      $('mtfClose').onclick = () => { wlUi.mtfOpen = false; wlSaveUi(); applyWlUi(); };
       $('mtfRefresh').onclick = () => fetchMtf(true);
       $('mtfClosed').onclick = () => { mtfState.closedOnly = !mtfState.closedOnly; renderMtf(true); };
       $('mtfBody').addEventListener('click', e => {
@@ -7446,28 +7530,6 @@
         if (!tr) return;
         selectTimeframe(tr.dataset.mtf);
       });
-      // Kéo thanh tiêu đề để di chuyển bảng đa khung
-      (() => {
-        const hd = $('mtfHead');
-        let drag = null;
-        hd.addEventListener('pointerdown', e => {
-          if (e.target.closest('button')) return;
-          const r = mtfDlg.getBoundingClientRect();
-          drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
-          hd.setPointerCapture(e.pointerId);
-        });
-        hd.addEventListener('pointermove', e => {
-          if (!drag || !hd.hasPointerCapture(e.pointerId)) return;
-          const x = Math.max(4, Math.min(e.clientX - drag.dx, innerWidth - mtfDlg.offsetWidth - 4));
-          const y = Math.max(4, Math.min(e.clientY - drag.dy, innerHeight - mtfDlg.offsetHeight - 4));
-          mtfDlg.style.right = 'auto';
-          mtfDlg.style.left = x + 'px';
-          mtfDlg.style.top = y + 'px';
-        });
-        const stop = e => { if (drag && hd.hasPointerCapture(e.pointerId)) hd.releasePointerCapture(e.pointerId); drag = null; };
-        hd.addEventListener('pointerup', stop);
-        hd.addEventListener('pointercancel', stop);
-      })();
 
       /* ---------- Bảng cài đặt RSI ---------- */
       const cfg = $('cfg');
@@ -10512,7 +10574,7 @@
           }
         }
       } catch (e) { }
-      let wlUi = { open: true, w: 296, flaggedOnly: false, sortKey: '', sortDir: 0 };
+      let wlUi = { open: true, w: 320, flaggedOnly: false, sortKey: '', sortDir: 0, mtfOpen: true, mtfPct: 50 };
       try {
         const sv = JSON.parse(localStorage.getItem(WL_UI_KEY) || 'null');
         if (sv && typeof sv === 'object') wlUi = { ...wlUi, ...sv };
@@ -10832,16 +10894,46 @@
         ws.onerror = () => ws.close();
       }
 
-      /* Bật/tắt panel + kéo đổi chiều rộng */
-      const wlPanel = $('wlPanel'), wlSplitter = $('wlSplitter'), btnWlToggle = $('btnWlToggle');
+      /* Bật/tắt panel + kéo đổi chiều rộng & chia đôi Watchlist / Đa khung */
+      const wlPanel = $('wlPanel'), wlSplitter = $('wlSplitter'), btnWlToggle = $('btnWlToggle'), wlMtfSplit = $('wlMtfSplit');
       function applyWlUi() {
         wlPanel.classList.toggle('collapsed', !wlUi.open);
         wlSplitter.classList.toggle('hidden', !wlUi.open);
         btnWlToggle.classList.toggle('on', !!wlUi.open);
         btnWlToggle.setAttribute('aria-expanded', String(!!wlUi.open));
         if (wlUi.open && wlUi.w) wlPanel.style.width = wlUi.w + 'px';
+        const mtfOn = wlUi.mtfOpen !== false;
+        mtfDlg.classList.toggle('open', mtfOn);
+        wlMtfSplit.classList.toggle('hidden', !mtfOn);
+        $('btnMtf').classList.toggle('on', !!(wlUi.open && mtfOn));
+        const pct = Number.isFinite(wlUi.mtfPct) ? Math.min(78, Math.max(20, wlUi.mtfPct)) : 50;
+        mtfDlg.style.height = pct + '%';
+        if (wlUi.open && mtfOn) { try { renderMtf(true); } catch (_) { } }
       }
       btnWlToggle.onclick = () => { wlUi.open = !wlUi.open; wlSaveUi(); applyWlUi(); };
+      let wlMtfDragY = 0, wlMtfStartH = 0, wlPanelH = 0;
+      wlMtfSplit.addEventListener('pointerdown', e => {
+        wlMtfDragY = e.clientY;
+        wlMtfStartH = mtfDlg.getBoundingClientRect().height;
+        wlPanelH = wlPanel.getBoundingClientRect().height || 1;
+        wlMtfSplit.setPointerCapture(e.pointerId);
+        wlMtfSplit.classList.add('drag'); document.body.classList.add('wl-drag-v');
+      });
+      wlMtfSplit.addEventListener('pointermove', e => {
+        if (!wlMtfSplit.hasPointerCapture(e.pointerId)) return;
+        const nh = wlMtfStartH + (wlMtfDragY - e.clientY);
+        const pct = Math.min(78, Math.max(20, (nh / wlPanelH) * 100));
+        wlUi.mtfPct = Math.round(pct * 10) / 10;
+        mtfDlg.style.height = wlUi.mtfPct + '%';
+      });
+      const endWlMtfDrag = e => {
+        if (wlMtfSplit.hasPointerCapture(e.pointerId)) wlMtfSplit.releasePointerCapture(e.pointerId);
+        wlMtfSplit.classList.remove('drag'); document.body.classList.remove('wl-drag-v');
+        wlSaveUi();
+      };
+      wlMtfSplit.addEventListener('pointerup', endWlMtfDrag);
+      wlMtfSplit.addEventListener('pointercancel', endWlMtfDrag);
+      wlMtfSplit.addEventListener('dblclick', () => { wlUi.mtfPct = 50; wlSaveUi(); applyWlUi(); });
       $('wlExpandBtn').onclick = () => {
         wlUi.w = (wlPanel.getBoundingClientRect().width || wlUi.w) > 340 ? 296 : 390;
         wlUi.open = true; wlSaveUi(); applyWlUi();
