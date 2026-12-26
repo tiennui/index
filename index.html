@@ -4673,7 +4673,7 @@
           <div id="dHint"></div>
           <div id="scaleBtns" role="group" aria-label="Chế độ trục giá">
             <button class="sc-btn" id="tgInvert" type="button"
-              title="Đảo ngược thang đo Chart &amp; RSI (Alt + I)">inv</button>
+              title="Đảo ngược thang đo Chart, RSI &amp; MACD (Alt + I)">inv</button>
             <button class="sc-btn" id="tgLog" type="button" title="Thang giá logarit (Log)">log</button>
             <button class="sc-btn on" id="tgAuto" type="button"
               title="Tự động co giãn trục giá theo các nến đang hiển thị (tự tắt khi bạn kéo trục giá bằng tay)">auto</button>
@@ -7550,11 +7550,12 @@
         saveLayout();
       };
 
-      /* ---------- Đảo ngược thang đo (Invert scale — Chart & RSI) ---------- */
+      /* ---------- Đảo ngược thang đo (Invert scale — Chart, RSI & MACD) ---------- */
       function applyInvertScale() {
         const inv = !!state.invert;
         main.priceScale('right').applyOptions({ invertScale: inv });
         rsiChart.priceScale('right').applyOptions({ invertScale: inv });
+        macdChart.priceScale('right').applyOptions({ invertScale: inv });
         $('tgInvert')?.classList.toggle('on', inv);
         $('ctxInvert')?.classList.toggle('on', inv);
         const k = $('ctxInvertK');
