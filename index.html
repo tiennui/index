@@ -7037,7 +7037,7 @@
       const needH4 = () => mtfEnabled.has('4h') || mtfEnabled.has('12h');
       const needDaily = () => mtfEnabled.has('1w') || mtfEnabled.has('3d') || mtfEnabled.has('2d') || mtfEnabled.has('1d');
 
-      const mtfState = { sym: '', reqId: 0, loading: false, loadingH4: false, err: '', closedOnly: false, daily: [], h4: [], h4FetchedEnds: new Set(), fetchedAt: 0, lastTickMs: 0, lastSig: '' };
+      const mtfState = { sym: '', reqId: 0, loading: false, loadingH4: false, err: '', closedOnly: false, daily: [], h4: [], h4FetchedEnds: new Set(), fetchedAt: 0, lastTickMs: 0, lastSig: '', livePrice: null };
       const mtfDlg = $('mtfDlg');
 
       function renderMtfTfBar() {
@@ -7101,7 +7101,7 @@
           const endExcl = lo;
           const start = Math.max(0, endExcl - (maxBars - 1));
           const out = all.slice(start, endExcl);
-          let o = anchor.bar.open, h = anchor.bar.high, l = anchor.bar.low, cl = anchor.bar.close;
+          let o = anchor.bar.open, h = anchor.bar.high, l = anchor.bar.low, cl = (anchor.isLive && Number.isFinite(mtfState.livePrice)) ? mtfState.livePrice : anchor.bar.close;
           for (let j = anchor.idx; j >= 0; j--) {
             const b = state.data[j];
             if (Math.floor((b.time - TZ) / 86400) * 86400 !== dayOpenUtc) break;
@@ -7112,8 +7112,8 @@
           if (anchor.isLive && endExcl < all.length && all[endExcl].time === dayTime) {
             const liveDay = all[endExcl];
             o = liveDay.open;
-            h = Math.max(liveDay.high, h);
-            l = Math.min(liveDay.low, l);
+            h = Math.max(liveDay.high, h, cl);
+            l = Math.min(liveDay.low, l, cl);
           }
           out.push({ time: dayTime, open: o, high: h, low: l, close: cl });
           return out;
@@ -7129,14 +7129,18 @@
         const out = all.slice(start, endExcl);
         if (out.length) {
           const lastD = out[out.length - 1];
+          const liveP = (anchor.isLive && Number.isFinite(mtfState.livePrice)) ? mtfState.livePrice : anchor.bar.close;
           if (state.interval === '1d' && lastD.time === anchor.bar.time) {
-            out[out.length - 1] = { time: anchor.bar.time, open: anchor.bar.open, high: anchor.bar.high, low: anchor.bar.low, close: anchor.bar.close };
+            out[out.length - 1] = {
+              time: anchor.bar.time, open: anchor.bar.open,
+              high: Math.max(anchor.bar.high, liveP), low: Math.min(anchor.bar.low, liveP), close: liveP
+            };
           } else if (anchor.isLive) {
             out[out.length - 1] = {
               time: lastD.time, open: lastD.open,
-              high: Math.max(lastD.high, anchor.bar.close),
-              low: Math.min(lastD.low, anchor.bar.close),
-              close: anchor.bar.close
+              high: Math.max(lastD.high, liveP),
+              low: Math.min(lastD.low, liveP),
+              close: liveP
             };
           }
         }
@@ -7162,7 +7166,7 @@
           const endExcl = lo;
           const start = Math.max(0, endExcl - (maxBars - 1));
           const out = all.slice(start, endExcl);
-          let o = anchor.bar.open, h = anchor.bar.high, l = anchor.bar.low, cl = anchor.bar.close;
+          let o = anchor.bar.open, h = anchor.bar.high, l = anchor.bar.low, cl = (anchor.isLive && Number.isFinite(mtfState.livePrice)) ? mtfState.livePrice : anchor.bar.close;
           for (let j = anchor.idx; j >= 0; j--) {
             const b = state.data[j];
             if (Math.floor((b.time - TZ) / 14400) * 14400 !== h4OpenUtc) break;
@@ -7173,8 +7177,8 @@
           if (anchor.isLive && endExcl < all.length && all[endExcl].time === h4Time) {
             const live4 = all[endExcl];
             o = live4.open;
-            h = Math.max(live4.high, h);
-            l = Math.min(live4.low, l);
+            h = Math.max(live4.high, h, cl);
+            l = Math.min(live4.low, l, cl);
           }
           out.push({ time: h4Time, open: o, high: h, low: l, close: cl });
           return out;
@@ -7196,14 +7200,18 @@
             const gapSec = effClose - ((last4.time - TZ) + 14400);
             if (gapSec > 86400 * 3) return [];
           }
+          const liveP = (anchor.isLive && Number.isFinite(mtfState.livePrice)) ? mtfState.livePrice : anchor.bar.close;
           if (state.interval === '4h' && last4.time === anchor.bar.time) {
-            out[out.length - 1] = { time: anchor.bar.time, open: anchor.bar.open, high: anchor.bar.high, low: anchor.bar.low, close: anchor.bar.close };
+            out[out.length - 1] = {
+              time: anchor.bar.time, open: anchor.bar.open,
+              high: Math.max(anchor.bar.high, liveP), low: Math.min(anchor.bar.low, liveP), close: liveP
+            };
           } else if (anchor.isLive) {
             out[out.length - 1] = {
               time: last4.time, open: last4.open,
-              high: Math.max(last4.high, anchor.bar.close),
-              low: Math.min(last4.low, anchor.bar.close),
-              close: anchor.bar.close
+              high: Math.max(last4.high, liveP),
+              low: Math.min(last4.low, liveP),
+              close: liveP
             };
           }
         }
@@ -7315,7 +7323,7 @@
           activeMetas.map(m => m.tf).join(','),
           state.rsi.len, state.rsi.ema, state.rsi.wma, state.rsi.hi, state.rsi.lo, state.rsi.xhi, state.rsi.xlo,
           fN, sN, rp.phase,
-          anchor ? `${anchor.bar.time}|${anchor.bar.close}|${anchor.isLive ? 1 : 0}` : 'none'
+          anchor ? `${anchor.bar.time}|${(anchor.isLive && Number.isFinite(mtfState.livePrice)) ? mtfState.livePrice : anchor.bar.close}|${anchor.isLive ? 1 : 0}` : 'none'
         ].join('#');
         if (!force && sig === mtfState.lastSig) return;
         mtfState.lastSig = sig;
@@ -7352,7 +7360,7 @@
         $('mtfBody').innerHTML = rows.map(r => {
           const isCur = state.interval === r.tf;
           if (!r.ok) {
-            return `<tr data-mtf="${r.tf}" class="${isCur ? 'cur' : ''}"><td><span class="mtf-tf">${r.lbl}<span class="mtf-role">${r.role}</span></span></td><td colspan="5" style="color:var(--muted)">${stillLoading ? 'Đang tải…' : '–'}</td></tr>`;
+            return `<tr data-mtf="${r.tf}" class="${isCur ? 'cur' : ''}"><td><span class="mtf-tf">${r.lbl}<span class="mtf-role">${r.role}</span></span></td><td colspan="3" style="color:var(--muted)">${stillLoading ? 'Đang tải…' : '–'}</td></tr>`;
           }
           const rsiCol = r.zone === 'xlo' ? 'var(--down)' : r.zone === 'xhi' ? 'var(--up)' : '#ab47bc';
           const pTxt = r.pTrend === 1 ? '<span style="color:var(--up)">↑ Tăng</span>'
@@ -7366,14 +7374,16 @@
           return `<tr data-mtf="${r.tf}" class="${isCur ? 'cur' : ''}">
             <td><span class="mtf-tf">${r.lbl}<span class="mtf-role">${r.role}</span></span></td>
             <td><span class="mtf-st">${cxHtml}<span class="mtf-tag ${stCls}">${stLbl}</span></span></td>
-            <td style="color:#42a5f5">${r.w != null ? fmt(r.w, 1) : '–'}</td>
+            <td style="color:${rsiCol};font-weight:700">${fmt(r.r, 2)}</td>
             <td>${pTxt}</td>
           </tr>`;
         }).join('');
 
         if (anchor) {
+          const liveP = Number.isFinite(mtfState.livePrice) ? mtfState.livePrice : anchor.bar.close;
+          const liveTime = new Date(Date.now() + TZ * 1000).toISOString().slice(11, 19);
           $('mtfUpdated').innerHTML = anchor.isLive
-            ? `Mốc: Trực tiếp (${fmtTime(anchor.bar.time)})`
+            ? `Trực tiếp · $${fmt(liveP, wlDecimals(liveP))} · ${liveTime}`
             : `<span style="color:var(--accent);font-weight:700">⏪ Mốc nến cuối: ${fmtTime(anchor.bar.time)}</span>`;
         }
       }
@@ -7439,6 +7449,7 @@
           mtfState.daily = [];
           mtfState.h4 = [];
           mtfState.h4FetchedEnds = new Set();
+          if (symChanged) mtfState.livePrice = null;
         }
         renderMtf(true);
         // Tải song song 4H nếu người dùng đang bật 4H hoặc 12H
@@ -7475,21 +7486,36 @@
       function mtfLiveTick(price) {
         if (!Number.isFinite(price) || mtfState.sym !== state.symbol) return;
         const now = Date.now();
-        if (now - mtfState.lastTickMs < 1500) return;
+        if (now - mtfState.lastTickMs < 300) return;
         mtfState.lastTickMs = now;
+        mtfState.livePrice = price;
+        const nowUtc = Math.floor(now / 1000);
+        const curDayTime = Math.floor(nowUtc / 86400) * 86400 + TZ;
+        const cur4hTime = Math.floor(nowUtc / 14400) * 14400 + TZ;
+        let rolled = false;
         if (mtfState.daily.length) {
           const lb = mtfState.daily[mtfState.daily.length - 1];
-          lb.close = price;
-          if (price > lb.high) lb.high = price;
-          if (price < lb.low) lb.low = price;
+          if (lb.time < curDayTime) {
+            mtfState.daily.push({ time: curDayTime, open: price, high: price, low: price, close: price });
+            rolled = true;
+          } else {
+            lb.close = price;
+            if (price > lb.high) lb.high = price;
+            if (price < lb.low) lb.low = price;
+          }
         }
         if (mtfState.h4.length) {
           const lb4 = mtfState.h4[mtfState.h4.length - 1];
-          lb4.close = price;
-          if (price > lb4.high) lb4.high = price;
-          if (price < lb4.low) lb4.low = price;
+          if (lb4.time < cur4hTime) {
+            mtfState.h4.push({ time: cur4hTime, open: price, high: price, low: price, close: price });
+            rolled = true;
+          } else {
+            lb4.close = price;
+            if (price > lb4.high) lb4.high = price;
+            if (price < lb4.low) lb4.low = price;
+          }
         }
-        if (!mtfState.closedOnly) scheduleMtfRender(true);
+        if (!mtfState.closedOnly || rolled) scheduleMtfRender(true);
       }
       setInterval(() => fetchMtf(false), 5 * 60 * 1000);
 
@@ -10881,7 +10907,10 @@
             const calc = wlCalcDayChg(d.s, last);
             if (calc) wlUpdateRowData(d.s, last, calc.chg, calc.pct, true);
             else wlUpdateRowData(d.s, last, +d.p, +d.P, true);
-            if (d.s === state.symbol) setLiveTitlePrice(last);
+            if (d.s === state.symbol) {
+              setLiveTitlePrice(last);
+              if (rp.phase === 'off') { try { mtfLiveTick(last); } catch (e) { } }
+            }
           } catch (e) { }
         };
         ws.onclose = () => {
