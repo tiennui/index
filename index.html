@@ -128,6 +128,19 @@
       color: var(--accent);
     }
 
+    .bt-tbl-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+    }
+
+    .bt-tbl-chk input {
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     .btn:focus-visible,
     select:focus-visible {
       outline: 2px solid var(--accent);
@@ -471,8 +484,10 @@
     body.is-embed #tgReplay,
     body.is-embed #tgMaBt,
     body.is-embed #tgMacdBt,
+    body.is-embed #tgMacdBtTbl,
     body.is-embed #tgTheme,
     body.is-embed #btnSaveLayout,
+    body.is-embed #btnShot,
     body.is-embed .live,
     body.is-embed #btnCandle,
     body.is-embed #btnEma,
@@ -3359,6 +3374,12 @@
       margin: 0 0 8px;
     }
 
+    #macdBt .bt-acts {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
     #maBt h4,
     #macdBt h4 {
       margin: 0;
@@ -3412,6 +3433,10 @@
       background: var(--bg, var(--panel));
       border: 1px solid var(--line);
       border-radius: 4px;
+    }
+
+    #macdBt {
+      width: 600px;
     }
 
     #macdBt #mdCap {
@@ -3945,10 +3970,15 @@
     <button class="btn" id="tgMacdBt"
       title="Backtest tự động MACD: vào Long khi MACD cắt lên Signal, đóng khi cắt xuống hoặc dừng lỗ -10%">Backtest
       MACD</button>
+    <label class="btn bt-tbl-chk" id="tgMacdBtTbl"
+      title="Tích chọn để hiện bảng thống kê Backtest MACD; bỏ chọn để ẩn bảng mà vẫn chạy hiển thị trên biểu đồ"><input
+        id="mdShowPanel" type="checkbox" checked>Hiện bảng</label>
     <button class="btn" id="tgTheme">Giao diện tối</button>
 
     <button class="btn" id="btnSaveLayout"
       title="Lưu bố cục, cài đặt và góc nhìn hiện tại (cũng tự động lưu mỗi khi bạn thay đổi)">💾 Lưu bố cục</button>
+    <button class="btn" id="btnShot" type="button"
+      title="Chụp ảnh màn hình biểu đồ (tự động tải file PNG và copy vào clipboard)">📷 Chụp ảnh</button>
     <button class="btn" id="btnEmbedDraw" type="button" title="Bật / tắt thanh công cụ vẽ cho khung này">✎</button>
     <button class="btn" id="btnPaneMax" type="button" title="Phóng to / Thu nhỏ khung này (Alt+Enter)">⤢</button>
     <div class="live"><span class="dot" id="dot"></span><span id="status">Đang kết nối…</span></div>
@@ -4352,7 +4382,10 @@
   <div id="macdBt" role="dialog" aria-label="Backtest MACD cắt nhau">
     <div class="bt-hd">
       <h4 id="mdTitle">Backtest: MACD cắt lên Signal → Long</h4>
-      <button class="bt-x" id="mdClose" type="button" title="Đóng" aria-label="Đóng">✕</button>
+      <div class="bt-acts">
+        <button class="bt-x" id="mdHide" type="button" title="Ẩn bảng (vẫn giữ kết quả Backtest trên biểu đồ)" aria-label="Ẩn bảng">−</button>
+        <button class="bt-x" id="mdClose" type="button" title="Tắt Backtest MACD" aria-label="Đóng">✕</button>
+      </div>
     </div>
     <div class="mrow">
       <label>Vốn ($)<input id="mdCap" type="number" min="10" step="100" value="10000"></label>
@@ -4365,8 +4398,15 @@
       <label>Slow<input id="mdSlow" type="number" min="2" max="200" step="1" value="26"></label>
       <label>Signal<input id="mdSig" type="number" min="1" max="200" step="1" value="9"></label>
       <label>Phí/chiều (%)<input id="mdFee" type="number" min="0" step="0.01" value="0.05"></label>
-      <label title="Để trống hoặc 0 = tất cả lệnh; nhập N = chỉ tính N lệnh gần đây nhất">Số lệnh<input id="mdLimit"
-          type="number" min="0" step="1" value="" placeholder="Tất cả"></label>
+      <label title="Để trống hoặc 0 = tất cả lệnh; nhập N = chỉ tính N lệnh gần đây nhất tính từ hiện tại lùi về trước">Số lệnh (gần nhất)<input id="mdLimit"
+          type="number" min="0" step="1" value="" placeholder="Tất cả" list="mdLimitOpts"></label>
+      <datalist id="mdLimitOpts">
+        <option value="10"></option>
+        <option value="20"></option>
+        <option value="30"></option>
+        <option value="50"></option>
+        <option value="100"></option>
+      </datalist>
     </div>
     <label class="mchk"><input id="mdBoth" type="checkbox">Đánh 2 chiều (Long khi cắt lên, Short khi cắt xuống · dừng lỗ
       ±% đối xứng)</label>
@@ -4384,6 +4424,7 @@
             <th>Lý do thoát</th>
             <th>Lãi/lỗ ($)</th>
             <th>%</th>
+            <th>Vốn ($)</th>
           </tr>
         </thead>
         <tbody id="mdBody"></tbody>
@@ -8529,7 +8570,7 @@
 
       /* ---------- Backtest MA & MACD cắt nhau (tự động) ---------- */
       const mab = { on: false, trades: [], stats: null, curve: [] };
-      const macdBt = { on: false, trades: [], stats: null };
+      const macdBt = { on: false, showPanel: true, trades: [], stats: null };
       function mabAvg(v, n, type) {
         const out = new Array(v.length).fill(NaN);
         if (v.length < n) return out;
@@ -8671,7 +8712,8 @@
           fast: +$('mdFast').value, slow: +$('mdSlow').value, sig: +$('mdSig').value,
           fee: +$('mdFee').value || 0,
           limit: limRaw === '' ? 0 : +limRaw,
-          both: $('mdBoth').checked
+          both: $('mdBoth').checked,
+          showPanel: macdBt.showPanel
         };
       };
       const mabPct = x => (x * 100).toFixed(2) + '%';
@@ -8724,7 +8766,8 @@
         const r = macdBtRun(d, o);
         macdBt.trades = r.trades; macdBt.stats = r.stats;
         const rangeInfo = d.length ? ` (${mabTime(d[0].time)} → ${mabTime(d[d.length - 1].time)})` : '';
-        const limInfo = o.limit > 0 ? ` · ${r.trades.length}/${r.totalFound} lệnh gần nhất` : '';
+        const pickRange = (o.limit > 0 && r.trades.length) ? ` (${mabTime(r.trades[0].t0)} → ${mabTime(r.trades[r.trades.length - 1].t1)})` : '';
+        const limInfo = o.limit > 0 ? ` · ${r.trades.length}/${r.totalFound} lệnh gần nhất${pickRange}` : '';
         $('mdInfo').textContent = `${state.symbol} · ${state.interval} · ${d.length} nến${rangeInfo}${limInfo}`;
         const s = r.stats;
         $('mdStats').innerHTML = [
@@ -8739,18 +8782,24 @@
           const isShort = t.dir < 0;
           const dirHtml = `<span class="${isShort ? 'down' : 'up'}" style="font-weight:600">${isShort ? 'Short' : 'Long'}</span>`;
           return `<tr data-i="${i}"><td>${i + 1}</td><td>${dirHtml}</td><td>${mabTime(t.t0)}</td><td>${fmt(t.entry)}</td><td>${fmt(t.sl)}</td><td>${t.reason}</td>` +
-            `<td class="${mabCls(t.pnlUsd)}">${mabUsd(t.pnlUsd)}</td><td class="${mabCls(t.ret)}">${mabPct(t.ret)}</td></tr>`;
+            `<td class="${mabCls(t.pnlUsd)}">${mabUsd(t.pnlUsd)}</td><td class="${mabCls(t.ret)}">${mabPct(t.ret)}</td><td class="${mabCls(t.eqAfter - o.cap)}">$${fmt(t.eqAfter)}</td></tr>`;
         }).join('') ||
-          '<tr><td colspan="8">Chưa có lệnh nào trong dữ liệu đang tải.</td></tr>';
+          '<tr><td colspan="9">Chưa có lệnh nào trong dữ liệu đang tải.</td></tr>';
         touch();
       }
       function mabOff() {
         mab.on = false; mab.trades = [];
         $('maBt').classList.remove('open'); $('tgMaBt').classList.remove('on'); touch();
       }
+      function syncMacdBtPanel() {
+        const show = macdBt.on && macdBt.showPanel;
+        $('macdBt').classList.toggle('open', show);
+        $('mdShowPanel').checked = macdBt.showPanel;
+        $('tgMacdBtTbl').classList.toggle('on', show);
+      }
       function macdBtOff() {
         macdBt.on = false; macdBt.trades = [];
-        $('macdBt').classList.remove('open'); $('tgMacdBt').classList.remove('on'); touch();
+        $('tgMacdBt').classList.remove('on'); syncMacdBtPanel(); touch();
       }
       $('tgMaBt').onclick = () => {
         if (mab.on) { mabOff(); return; }
@@ -8762,7 +8811,30 @@
         if (macdBt.on) { macdBtOff(); return; }
         if (rp.phase !== 'off') return;
         if (mab.on) mabOff();
-        macdBt.on = true; $('macdBt').classList.add('open'); $('tgMacdBt').classList.add('on'); macdBtRefresh();
+        macdBt.on = true; $('tgMacdBt').classList.add('on'); syncMacdBtPanel(); macdBtRefresh();
+      };
+      $('mdShowPanel').addEventListener('change', () => {
+        macdBt.showPanel = $('mdShowPanel').checked;
+        if (!macdBt.on && macdBt.showPanel && rp.phase === 'off') {
+          if (mab.on) mabOff();
+          macdBt.on = true; $('tgMacdBt').classList.add('on'); syncMacdBtPanel(); macdBtRefresh();
+          return;
+        }
+        syncMacdBtPanel();
+        try {
+          const sv = JSON.parse(localStorage.getItem('macdBtCfg_v1') || '{}');
+          sv.showPanel = macdBt.showPanel;
+          localStorage.setItem('macdBtCfg_v1', JSON.stringify(sv));
+        } catch (e) { }
+      });
+      $('mdHide').onclick = () => {
+        macdBt.showPanel = false;
+        syncMacdBtPanel();
+        try {
+          const sv = JSON.parse(localStorage.getItem('macdBtCfg_v1') || '{}');
+          sv.showPanel = false;
+          localStorage.setItem('macdBtCfg_v1', JSON.stringify(sv));
+        } catch (e) { }
       };
       $('mClose').onclick = mabOff;
       $('mdClose').onclick = macdBtOff;
@@ -8796,6 +8868,8 @@
           if (Number.isFinite(+sv.fee) && +sv.fee >= 0) $('mdFee').value = sv.fee;
           if (Number.isInteger(sv.limit) && sv.limit > 0) $('mdLimit').value = sv.limit;
           if (typeof sv.both === 'boolean') $('mdBoth').checked = sv.both;
+          if (typeof sv.showPanel === 'boolean') macdBt.showPanel = sv.showPanel;
+          syncMacdBtPanel();
         }
       } catch (e) { }
 
@@ -10927,6 +11001,199 @@
         tickClock();
         wlSyncActive();
       }
+
+      let shotBtnTimer = null;
+      function drawDomBox(ctx, el, ox, oy, radius = 3) {
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return null;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return null;
+        const x = r.left - ox, y = r.top - oy;
+        const bg = cs.backgroundColor;
+        if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
+          ctx.fillStyle = bg;
+          if (ctx.roundRect && radius > 0) { ctx.beginPath(); ctx.roundRect(x, y, r.width, r.height, radius); ctx.fill(); }
+          else ctx.fillRect(x, y, r.width, r.height);
+        }
+        if (parseFloat(cs.borderTopWidth) > 0) {
+          ctx.strokeStyle = cs.borderTopColor; ctx.lineWidth = parseFloat(cs.borderTopWidth);
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + r.width, y); ctx.stroke();
+        }
+        if (parseFloat(cs.borderLeftWidth) > 0) {
+          ctx.strokeStyle = cs.borderLeftColor; ctx.lineWidth = parseFloat(cs.borderLeftWidth);
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + r.height); ctx.stroke();
+        }
+        return r;
+      }
+      function drawDomText(ctx, root, doc, ox, oy, skipSel) {
+        const tw = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        const rg = doc.createRange();
+        let node;
+        while ((node = tw.nextNode())) {
+          if (!node.nodeValue || !node.nodeValue.trim()) continue;
+          const el = node.parentElement;
+          if (!el || (skipSel && el.closest(skipSel))) continue;
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
+          rg.selectNodeContents(node);
+          const rects = rg.getClientRects();
+          if (!rects.length) continue;
+          ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          ctx.fillStyle = cs.color;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          if (rects.length === 1) {
+            const r = rects[0];
+            if (r.width > 0 && r.height > 0) ctx.fillText(node.nodeValue.trim(), r.left - ox, r.top - oy + r.height / 2);
+          } else {
+            let start = 0;
+            const txt = node.nodeValue, len = txt.length;
+            for (const r of rects) {
+              if (r.width <= 0 || r.height <= 0) continue;
+              let lo = start, hi = len;
+              while (lo < hi) {
+                const mid = (lo + hi + 1) >> 1;
+                rg.setStart(node, start); rg.setEnd(node, mid);
+                if (rg.getClientRects().length <= 1) lo = mid; else hi = mid - 1;
+              }
+              const seg = txt.slice(start, lo).trim();
+              if (seg) ctx.fillText(seg, r.left - ox, r.top - oy + r.height / 2);
+              start = lo;
+              while (start < len && /\s/.test(txt[start])) start++;
+            }
+          }
+        }
+      }
+      function renderChartDocToCtx(doc, ctx, destX, destY, dpr) {
+        const chartsEl = doc.querySelector('.charts');
+        const mainPane = doc.getElementById('mainPane');
+        if (!chartsEl || !mainPane) return null;
+        const cr = chartsEl.getBoundingClientRect(), mr = mainPane.getBoundingClientRect();
+        const ox = mr.left, oy = cr.top, vw = mr.width, vh = cr.height;
+        if (vw <= 0 || vh <= 0) return null;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.translate(destX, destY);
+        ctx.beginPath(); ctx.rect(0, 0, vw, vh); ctx.clip();
+        ctx.fillStyle = getComputedStyle(chartsEl).backgroundColor || '#ffffff';
+        ctx.fillRect(0, 0, vw, vh);
+        chartsEl.querySelectorAll('canvas').forEach(cv => {
+          if (cv.width <= 0 || cv.height <= 0) return;
+          if (cv.closest('.pane.collapsed') || getComputedStyle(cv).display === 'none') return;
+          const r = cv.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return;
+          ctx.drawImage(cv, r.left - ox, r.top - oy, r.width, r.height);
+        });
+        ['splitter', 'macdSplitter', 'fngSplitter'].forEach(id => {
+          const sp = doc.getElementById(id);
+          if (sp && !sp.classList.contains('hidden')) drawDomBox(ctx, sp, ox, oy, 0);
+        });
+        chartsEl.querySelectorAll('#vlineBars .vline-bar').forEach(el => drawDomBox(ctx, el, ox, oy, 0));
+        const rpCur = doc.getElementById('rpCurtain');
+        if (rpCur) drawDomBox(ctx, rpCur, ox, oy, 0);
+        chartsEl.querySelectorAll('.pane:not(.collapsed) .legend').forEach(lg => {
+          const pane = lg.closest('.pane'), pr = pane.getBoundingClientRect();
+          ctx.save();
+          ctx.beginPath(); ctx.rect(pr.left - ox, pr.top - oy, pr.width, pr.height); ctx.clip();
+          lg.querySelectorAll('.fng-tag').forEach(tag => drawDomBox(ctx, tag, ox, oy, 3));
+          drawDomText(ctx, lg, doc, ox, oy, '.lgtog,.quote');
+          ctx.restore();
+        });
+        chartsEl.querySelectorAll('#timer,#realPrice,#hoverPrice,.hline-lbl,.vline-lbl,#tlabel,#clock,#rpCurtainTag').forEach(el => {
+          const pane = el.closest('.pane');
+          if (pane && pane.classList.contains('collapsed')) return;
+          const r = drawDomBox(ctx, el, ox, oy, 2);
+          if (r) drawDomText(ctx, el, doc, ox, oy, '');
+        });
+        ctx.restore();
+        return { width: vw, height: vh };
+      }
+      function takeChartSnapshot() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const grid = $('multiGrid');
+        const frames = mlState.layout !== '1' && grid ? [...grid.querySelectorAll('.mp-frame')] : [];
+        let out = null;
+        if (frames.length && mlState.maxPane === 0) {
+          let allReadable = true;
+          const docs = frames.map(fr => {
+            try {
+              const fd = fr.contentDocument;
+              if (!fd || !fd.getElementById('mainPane')) { allReadable = false; return null; }
+              return { fr, fd };
+            } catch (e) { allReadable = false; return null; }
+          });
+          if (allReadable) {
+            const gr = grid.getBoundingClientRect();
+            const p1 = $('pane1Cell').getBoundingClientRect(), m1 = $('mainPane').getBoundingClientRect();
+            out = document.createElement('canvas');
+            out.width = Math.round(gr.width * dpr);
+            out.height = Math.round(gr.height * dpr);
+            const ctx = out.getContext('2d');
+            ctx.fillStyle = getComputedStyle(document.body).backgroundColor || '#ffffff';
+            ctx.fillRect(0, 0, out.width, out.height);
+            renderChartDocToCtx(document, ctx, m1.left - gr.left, p1.top - gr.top, dpr);
+            docs.forEach(({ fr, fd }) => {
+              const frR = fr.getBoundingClientRect();
+              const crF = fd.querySelector('.charts').getBoundingClientRect();
+              const mrF = fd.getElementById('mainPane').getBoundingClientRect();
+              renderChartDocToCtx(fd, ctx, frR.left - gr.left + (mrF.left - crF.left), frR.top - gr.top, dpr);
+            });
+            ctx.save(); ctx.scale(dpr, dpr);
+            grid.querySelectorAll('.ml-split').forEach(sp => drawDomBox(ctx, sp, gr.left, gr.top, 0));
+            ctx.restore();
+          }
+        } else if (mlState.maxPane > 1 && grid) {
+          const maxFr = grid.querySelector('.mp-frame.mp-maximized');
+          if (maxFr) {
+            try {
+              const fd = maxFr.contentDocument;
+              const mrF = fd && fd.getElementById('mainPane') && fd.getElementById('mainPane').getBoundingClientRect();
+              const crF = fd && fd.querySelector('.charts') && fd.querySelector('.charts').getBoundingClientRect();
+              if (mrF && crF && mrF.width > 0 && crF.height > 0) {
+                out = document.createElement('canvas');
+                out.width = Math.round(mrF.width * dpr);
+                out.height = Math.round(crF.height * dpr);
+                renderChartDocToCtx(fd, out.getContext('2d'), 0, 0, dpr);
+              }
+            } catch (e) { }
+          }
+        }
+        if (!out) {
+          const mr = $('mainPane').getBoundingClientRect(), cr = $('pane1Cell').getBoundingClientRect();
+          if (mr.width <= 0 || cr.height <= 0) return;
+          out = document.createElement('canvas');
+          out.width = Math.round(mr.width * dpr);
+          out.height = Math.round(cr.height * dpr);
+          renderChartDocToCtx(document, out.getContext('2d'), 0, 0, dpr);
+        }
+        const b = $('btnShot');
+        const now = new Date(), pad2 = n => String(n).padStart(2, '0');
+        const tsStr = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}${pad2(now.getSeconds())}`;
+        const fname = `${state.symbol}_${state.interval}_${tsStr}.png`;
+        out.toBlob(async blob => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = fname;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          let copied = false;
+          if (navigator.clipboard && window.ClipboardItem) {
+            try {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              copied = true;
+            } catch (e) { }
+          }
+          b.textContent = copied ? '✓ Đã lưu & copy' : '✓ Đã tải ảnh';
+          b.classList.add('on');
+          clearTimeout(shotBtnTimer);
+          shotBtnTimer = setTimeout(() => {
+            b.textContent = '📷 Chụp ảnh';
+            b.classList.remove('on');
+          }, 2200);
+        }, 'image/png');
+      }
+      $('btnShot').onclick = takeChartSnapshot;
 
       let saveBtnTimer = null;
       $('btnSaveLayout').onclick = () => {
