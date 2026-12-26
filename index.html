@@ -378,6 +378,60 @@
       display: block;
     }
 
+    #indMenu {
+      position: fixed;
+      top: 46px;
+      left: 12px;
+      z-index: 120;
+      display: none;
+      min-width: 215px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .24);
+      padding: 8px;
+      color: var(--text);
+    }
+
+    #indMenu.open {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    #indMenu .im-hd {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 2px 6px 3px;
+    }
+
+    #indMenu .im-sep {
+      height: 1px;
+      background: var(--line);
+      margin: 4px 0;
+    }
+
+    #indMenu .im-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #indMenu .im-row>.btn:first-child {
+      flex: 1;
+      text-align: left;
+      padding: 6px 8px;
+      font-size: 12.5px;
+    }
+
+    #indMenu .im-cog {
+      flex: none;
+      padding: 6px 8px;
+    }
+
     #layoutMenu .lm-hd {
       font-size: 11px;
       font-weight: 700;
@@ -3946,20 +4000,9 @@
         <rect x="2" y="2" width="18" height="14" rx="2" />
       </svg>
     </button>
-    <button class="btn" id="tgHA" title="Chuyển sang nến Heiken Ashi (RSI, EMA, Backtest vẫn tính trên giá thật)">Heiken
-      Ashi</button>
-    <button class="btn" id="tgLine" title="Chuyển sang biểu đồ đường (Line theo giá đóng cửa)">Line</button>
-    <button class="btn" id="btnCandle" aria-haspopup="dialog" title="Chỉnh màu thân, viền và râu nến">🎨 Màu
-      nến</button>
-    <button class="btn" id="tgEma">EMA 20/50/200</button>
-    <button class="btn" id="btnEma" aria-haspopup="dialog" title="Chỉnh giá trị (chu kỳ) hai đường EMA">⚙</button>
-    <button class="btn on" id="tgBb" title="Bật / tắt chỉ báo Bollinger Bands">BB 20, 2</button>
-    <button class="btn" id="btnBb" aria-haspopup="dialog" title="Cài đặt thông số Bollinger Bands">⚙</button>
-    <button class="btn on" id="tgSb"
-      title="Chỉ báo chu kỳ dài hạn CryptoCon Simple Bands (Cycle Top / Midline / Cycle Bottom theo Realized Price BTC)">Simple
-      Bands</button>
-    <button class="btn" id="btnSb" aria-haspopup="dialog" title="Cài đặt & xem giá trị Simple Bands">⚙</button>
-    <button class="btn" id="tgVol">Vol</button>
+    <button class="btn" id="btnIndMenu" type="button" aria-haspopup="menu" aria-expanded="false"
+      title="Kiểu nến (Heiken Ashi / Line / Màu nến) &amp; Chỉ báo (EMA / BB / Simple Bands / Vol)">Nến &amp; Chỉ báo
+      <span class="tf-arr">▾</span></button>
     <button class="btn on" id="tgRsi">RSI</button>
     <button class="btn" id="btnCfg" aria-haspopup="dialog">⚙ Cài đặt RSI</button>
     <button class="btn on" id="tgMacd" title="Bật / tắt chỉ báo MACD (12, 26, 9)">MACD</button>
@@ -3980,13 +4023,51 @@
         id="mdShowPanel" type="checkbox" checked>Hiện bảng</label>
     <button class="btn" id="tgTheme">Giao diện tối</button>
 
-    <button class="btn" id="btnSaveLayout"
-      title="Lưu bố cục, cài đặt và góc nhìn hiện tại (cũng tự động lưu mỗi khi bạn thay đổi)">💾 Lưu bố cục</button>
+
     <button class="btn" id="btnShot" type="button"
       title="Chụp ảnh màn hình biểu đồ (tự động tải file PNG và copy vào clipboard)">📷 Chụp ảnh</button>
     <button class="btn" id="btnEmbedDraw" type="button" title="Bật / tắt thanh công cụ vẽ cho khung này">✎</button>
     <button class="btn" id="btnPaneMax" type="button" title="Phóng to / Thu nhỏ khung này (Alt+Enter)">⤢</button>
     <div class="live"><span class="dot" id="dot"></span><span id="status">Đang kết nối…</span></div>
+  </div>
+
+  <div id="indMenu" role="menu" aria-label="Nến và chỉ báo">
+    <div class="im-hd">Kiểu &amp; Màu nến</div>
+    <div class="im-row">
+      <button class="btn" id="tgHA"
+        title="Chuyển sang nến Heiken Ashi (RSI, EMA, Backtest vẫn tính trên giá thật)">Heiken Ashi</button>
+    </div>
+    <div class="im-row">
+      <button class="btn" id="tgLine" title="Chuyển sang biểu đồ đường (Line theo giá đóng cửa)">Line</button>
+    </div>
+    <div class="im-row">
+      <button class="btn" id="btnCandle" aria-haspopup="dialog" title="Chỉnh màu thân, viền và râu nến">🎨 Màu
+        nến</button>
+    </div>
+    <div class="im-sep"></div>
+    <div class="im-hd">Chỉ báo trên biểu đồ</div>
+    <div class="im-row">
+      <button class="btn" id="tgEma">EMA 20/50/200</button>
+      <button class="btn im-cog" id="btnEma" aria-haspopup="dialog"
+        title="Chỉnh giá trị (chu kỳ) hai đường EMA">⚙</button>
+    </div>
+    <div class="im-row">
+      <button class="btn on" id="tgBb" title="Bật / tắt chỉ báo Bollinger Bands">BB 20, 2</button>
+      <button class="btn im-cog" id="btnBb" aria-haspopup="dialog" title="Cài đặt thông số Bollinger Bands">⚙</button>
+    </div>
+    <div class="im-row">
+      <button class="btn on" id="tgSb"
+        title="Chỉ báo chu kỳ dài hạn CryptoCon Simple Bands (Cycle Top / Midline / Cycle Bottom theo Realized Price BTC)">Simple
+        Bands</button>
+      <button class="btn im-cog" id="btnSb" aria-haspopup="dialog" title="Cài đặt & xem giá trị Simple Bands">⚙</button>
+    </div>
+    <div class="im-row">
+      <button class="btn" id="tgVol">Vol</button>
+    </div>
+    <div class="im-row"></div>
+    <button class="btn" id="btnSaveLayout"
+      title="Lưu bố cục, cài đặt và góc nhìn hiện tại (cũng tự động lưu mỗi khi bạn thay đổi)">💾 Lưu bố cục</button>
+  </div>
   </div>
 
   <div id="layoutMenu" role="menu" aria-label="Bố cục đa khung">
@@ -4388,7 +4469,8 @@
     <div class="bt-hd">
       <h4 id="mdTitle">Backtest: MACD cắt lên Signal → Long</h4>
       <div class="bt-acts">
-        <button class="bt-x" id="mdHide" type="button" title="Ẩn bảng (vẫn giữ kết quả Backtest trên biểu đồ)" aria-label="Ẩn bảng">−</button>
+        <button class="bt-x" id="mdHide" type="button" title="Ẩn bảng (vẫn giữ kết quả Backtest trên biểu đồ)"
+          aria-label="Ẩn bảng">−</button>
         <button class="bt-x" id="mdClose" type="button" title="Tắt Backtest MACD" aria-label="Đóng">✕</button>
       </div>
     </div>
@@ -4417,8 +4499,10 @@
       <label>Slow<input id="mdSlow" type="number" min="2" max="200" step="1" value="26"></label>
       <label>Signal<input id="mdSig" type="number" min="1" max="200" step="1" value="9"></label>
       <label>Phí/chiều (%)<input id="mdFee" type="number" min="0" step="0.01" value="0.05"></label>
-      <label title="Để trống hoặc 0 = tất cả lệnh; nhập N = chỉ tính N lệnh gần đây nhất tính từ hiện tại lùi về trước">Số lệnh (gần nhất)<input id="mdLimit"
-          type="number" min="0" step="1" value="" placeholder="Tất cả" list="mdLimitOpts"></label>
+      <label
+        title="Để trống hoặc 0 = tất cả lệnh; nhập N = chỉ tính N lệnh gần đây nhất tính từ hiện tại lùi về trước">Số
+        lệnh (gần nhất)<input id="mdLimit" type="number" min="0" step="1" value="" placeholder="Tất cả"
+          list="mdLimitOpts"></label>
       <datalist id="mdLimitOpts">
         <option value="10"></option>
         <option value="20"></option>
@@ -11518,6 +11602,36 @@
         setActivePane(mlState.activePane <= need ? mlState.activePane : 1);
         if (save) mlSave();
       }
+
+      const indMenu = $('indMenu'), btnIndMenu = $('btnIndMenu');
+      const closeIndMenu = () => {
+        indMenu.classList.remove('open');
+        btnIndMenu.classList.remove('on');
+        btnIndMenu.setAttribute('aria-expanded', 'false');
+      };
+      btnIndMenu.onclick = e => {
+        e.stopPropagation();
+        const open = !indMenu.classList.contains('open');
+        if (open) {
+          const lm = $('layoutMenu');
+          if (lm && lm.classList.contains('open')) { lm.classList.remove('open'); $('btnLayout').setAttribute('aria-expanded', 'false'); }
+          const r = btnIndMenu.getBoundingClientRect();
+          indMenu.style.top = (r.bottom + 4) + 'px';
+          indMenu.style.left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - 235)) + 'px';
+        }
+        indMenu.classList.toggle('open', open);
+        btnIndMenu.classList.toggle('on', open);
+        btnIndMenu.setAttribute('aria-expanded', String(open));
+      };
+      ['btnCandle', 'btnEma', 'btnBb', 'btnSb'].forEach(id => {
+        $(id).addEventListener('click', closeIndMenu);
+      });
+      document.addEventListener('pointerdown', e => {
+        if (indMenu.classList.contains('open') && !indMenu.contains(e.target) && !btnIndMenu.contains(e.target)) closeIndMenu();
+      });
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && indMenu.classList.contains('open')) closeIndMenu();
+      });
 
       if (!IS_EMBED) {
         const layoutMenu = $('layoutMenu'), btnLayout = $('btnLayout');
