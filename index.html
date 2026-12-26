@@ -1685,7 +1685,9 @@
     }
 
     #mtfDlg th:first-child,
-    #mtfDlg td:first-child {
+    #mtfDlg td:first-child,
+    #mtfDlg th:nth-child(2),
+    #mtfDlg td:nth-child(2) {
       text-align: left;
     }
 
@@ -1734,7 +1736,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      justify-content: flex-end;
+      justify-content: flex-start;
     }
 
     #mtfDlg .mtf-tag {
@@ -4826,7 +4828,8 @@
       </div>
       <div id="wlMtfSplit" role="separator" aria-orientation="horizontal"
         title="Kéo để chỉnh chiều cao · bấm đúp để chia đều 50/50"></div>
-      <div id="mtfDlg" class="open" role="region" aria-label="Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D / 12H / 4H">
+      <div id="mtfDlg" class="open" role="region"
+        aria-label="Bảng quét chiến lược đa khung 1W / 3D / 2D / 1D / 12H / 4H">
         <div class="mtf-hd" id="mtfHead">
           <h4>📊 Đa khung RSI + 2 TB <span class="mtf-sym" id="mtfSym">BTCUSDT</span></h4>
           <div class="mtf-acts">
@@ -4843,11 +4846,10 @@
             <thead>
               <tr>
                 <th>Khung</th>
-                <th id="mtfThRsi">RSI 14</th>
-                <th id="mtfThEma">EMA 9</th>
-                <th id="mtfThWma">WMA 45</th>
-                <th id="mtfThPrice">EMA Giá</th>
                 <th>Trạng thái</th>
+                <th id="mtfThRsi">RSI 14</th>
+
+                <th id="mtfThPrice">EMA Giá</th>
               </tr>
             </thead>
             <tbody id="mtfBody"></tbody>
@@ -7321,8 +7323,6 @@
 
         $('mtfSym').textContent = state.symbol;
         $('mtfThRsi').textContent = `RSI ${state.rsi.len}`;
-        $('mtfThEma').textContent = `EMA ${state.rsi.ema}`;
-        $('mtfThWma').textContent = `WMA ${state.rsi.wma}`;
         $('mtfThPrice').textContent = `EMA ${fN}/${sN}`;
         const modeBtn = $('mtfClosed');
         modeBtn.textContent = mtfState.closedOnly ? 'Nến đã đóng' : 'Đang chạy';
@@ -7366,11 +7366,9 @@
           const cxHtml = r.cross ? `<span class="mtf-cx">${r.cross}</span>` : '';
           return `<tr data-mtf="${r.tf}" class="${isCur ? 'cur' : ''}">
             <td><span class="mtf-tf">${r.lbl}<span class="mtf-role">${r.role}</span></span></td>
-            <td style="color:${rsiCol};font-weight:700">${fmt(r.r, 1)}</td>
-            <td style="color:#66bb6a">${r.e != null ? fmt(r.e, 1) : '–'}</td>
+            <td><span class="mtf-st">${cxHtml}<span class="mtf-tag ${stCls}">${stLbl}</span></span></td>
             <td style="color:#42a5f5">${r.w != null ? fmt(r.w, 1) : '–'}</td>
             <td>${pTxt}</td>
-            <td><span class="mtf-st">${cxHtml}<span class="mtf-tag ${stCls}">${stLbl}</span></span></td>
           </tr>`;
         }).join('');
 
