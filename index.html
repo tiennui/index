@@ -1429,6 +1429,31 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .macd-chk {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--panel) 80%, transparent);
+    }
+
+    .macd-chk:hover {
+      color: var(--text);
+      background: var(--hover);
+    }
+
+    .macd-chk input {
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     #lgCmcFng .fng-tag {
       padding: 1px 6px;
       border-radius: 4px;
@@ -4315,10 +4340,12 @@
         <option value="ema">EMA</option>
         <option value="sma">SMA</option>
       </select></div>
-    <div class="f"><label for="mcLineCol">Màu đường MACD</label><input id="mcLineCol" type="color"
-        aria-label="Màu đường MACD"></div>
-    <div class="f"><label for="mcSigCol">Màu đường Signal</label><input id="mcSigCol" type="color"
-        aria-label="Màu đường Signal"></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="mcShowMacd" type="checkbox"
+          checked>Đường MACD</label><input id="mcLineCol" type="color" aria-label="Màu đường MACD"></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="mcShowSig" type="checkbox"
+          checked>Đường Signal</label><input id="mcSigCol" type="color" aria-label="Màu đường Signal"></div>
+    <div class="f"><label style="display:flex;align-items:center;cursor:pointer"><input id="mcShowHist" type="checkbox"
+          checked>Cột Histogram</label></div>
     <div class="err" id="mcErr"></div>
     <div class="acts"><button class="btn" id="mcReset">Mặc định</button><button class="btn on"
         id="mcClose">Đóng</button></div>
@@ -4752,8 +4779,10 @@
         <div id="macdSplitter" role="separator" aria-orientation="horizontal"
           title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
         <div class="pane" id="macdPane">
-          <div class="legend">
+          <div class="legend" style="flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap">
             <div class="row" id="lgMacd"></div>
+            <label class="macd-chk" title="Bật / tắt 2 đường trung bình (MACD &amp; Signal), giữ lại Histogram"><input
+                id="mcQuickLines" type="checkbox" checked><span>2 đường trung bình</span></label>
           </div>
           <div class="chart" id="macd"></div>
           <div id="hlinesMacd" class="hline-labels"></div>
@@ -5436,19 +5465,20 @@
 
       /* ---------- Biểu đồ MACD (12, 26, 9 chuẩn TradingView) ---------- */
       const MACD_KEY = 'macdCfg_v1';
-      const MACD_DEFAULT = { fast: 12, slow: 26, sig: 9, oscType: 'ema', sigType: 'ema', macdCol: '#2962ff', sigCol: '#ff6d00' };
+      const MACD_DEFAULT = { fast: 12, slow: 26, sig: 9, oscType: 'ema', sigType: 'ema', macdCol: '#2962ff', sigCol: '#ff6d00', showMacd: true, showSig: true, showHist: true };
       let macdCfg = { ...MACD_DEFAULT };
       try {
         const sv = JSON.parse(localStorage.getItem(MACD_KEY) || 'null');
         if (sv && typeof sv === 'object') macdCfg = { ...MACD_DEFAULT, ...sv };
       } catch (e) { }
-      const macdHist = macdChart.addHistogramSeries({ base: 0, priceLineVisible: false, lastValueVisible: false });
-      const macdLine = macdChart.addLineSeries({ color: macdCfg.macdCol, lineWidth: 2, priceLineVisible: false, lastValueVisible: true });
-      const macdSigLine = macdChart.addLineSeries({ color: macdCfg.sigCol, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true });
-      let macdZeroLine = null;
+      const macdHist = macdChart.addHistogramSeries({ base: 0, priceLineVisible: false, lastValueVisible: false, visible: macdCfg.showHist !== false });
+      const macdLine = macdChart.addLineSeries({ color: macdCfg.macdCol, lineWidth: 2, priceLineVisible: false, lastValueVisible: macdCfg.showMacd !== false, visible: macdCfg.showMacd !== false });
+      const macdSigLine = macdChart.addLineSeries({ color: macdCfg.sigCol, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: macdCfg.showSig !== false, visible: macdCfg.showSig !== false });
+      let macdZeroLine = null, macdZeroHost = null;
       function setMacdZeroLine() {
-        if (macdZeroLine) { macdLine.removePriceLine(macdZeroLine); macdZeroLine = null; }
-        macdZeroLine = macdLine.createPriceLine({
+        if (macdZeroLine && macdZeroHost) { try { macdZeroHost.removePriceLine(macdZeroLine); } catch (_) { } macdZeroLine = null; macdZeroHost = null; }
+        macdZeroHost = macdCfg.showHist !== false ? macdHist : (macdCfg.showMacd !== false ? macdLine : macdSigLine);
+        macdZeroLine = macdZeroHost.createPriceLine({
           price: 0,
           color: state.dark ? 'rgba(255,255,255,0.24)' : 'rgba(120,123,134,0.45)',
           lineWidth: 1,
@@ -5456,6 +5486,17 @@
           axisLabelVisible: false,
           title: ''
         });
+      }
+      function applyMacdVisibility() {
+        const showM = macdCfg.showMacd !== false;
+        const showS = macdCfg.showSig !== false;
+        const showH = macdCfg.showHist !== false;
+        macdLine.applyOptions({ visible: showM, lastValueVisible: showM, color: macdCfg.macdCol });
+        macdSigLine.applyOptions({ visible: showS, lastValueVisible: showS, color: macdCfg.sigCol });
+        macdHist.applyOptions({ visible: showH });
+        if ($('mcQuickLines')) $('mcQuickLines').checked = showM || showS;
+        try { if (typeof PANES !== 'undefined' && PANES.macd) PANES.macd.series = showM ? macdLine : (showS ? macdSigLine : macdHist); } catch (_) { }
+        setMacdZeroLine();
       }
       setMacdZeroLine();
       macdChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.1, bottom: 0.1 } });
@@ -5840,8 +5881,7 @@
         macdHist.setData(hData);
         macdLine.setData(toSeries(t, res.m));
         macdSigLine.setData(toSeries(t, res.s));
-        macdLine.applyOptions({ color: macdCfg.macdCol });
-        macdSigLine.applyOptions({ color: macdCfg.sigCol });
+        applyMacdVisibility();
         if (!macdHidden()) timeAxisCtrl.snapNow();
       }
       function updateMacdLegend(i) {
@@ -5854,9 +5894,9 @@
         const hCol = hv == null ? 'var(--muted)' : (hv >= 0 ? '#26a69a' : '#ff5252');
         el.innerHTML =
           `<span style="color:var(--muted);font-weight:600">MACD ${macdCfg.fast} ${macdCfg.slow} ${macdCfg.sig}</span>` +
-          `<span style="color:${hCol}"><b>${fmtMacd(hv)}</b></span>` +
-          `<span style="color:${macdCfg.macdCol}"><b>${fmtMacd(mv)}</b></span>` +
-          `<span style="color:${macdCfg.sigCol}"><b>${fmtMacd(sv)}</b></span>`;
+          (macdCfg.showHist !== false ? `<span style="color:${hCol}"><b>${fmtMacd(hv)}</b></span>` : '') +
+          (macdCfg.showMacd !== false ? `<span style="color:${macdCfg.macdCol}"><b>${fmtMacd(mv)}</b></span>` : '') +
+          (macdCfg.showSig !== false ? `<span style="color:${macdCfg.sigCol}"><b>${fmtMacd(sv)}</b></span>` : '');
       }
 
       /* ---------- Nến Heiken Ashi ---------- */
@@ -6960,6 +7000,9 @@
         $('mcSig').value = macdCfg.sig;
         $('mcOscType').value = macdCfg.oscType === 'sma' ? 'sma' : 'ema';
         $('mcSigType').value = macdCfg.sigType === 'sma' ? 'sma' : 'ema';
+        $('mcShowMacd').checked = macdCfg.showMacd !== false;
+        $('mcShowSig').checked = macdCfg.showSig !== false;
+        $('mcShowHist').checked = macdCfg.showHist !== false;
         $('mcLineCol').value = /^#[0-9a-f]{6}$/i.test(macdCfg.macdCol) ? macdCfg.macdCol : MACD_DEFAULT.macdCol;
         $('mcSigCol').value = /^#[0-9a-f]{6}$/i.test(macdCfg.sigCol) ? macdCfg.sigCol : MACD_DEFAULT.sigCol;
         $('mcErr').textContent = '';
@@ -6977,12 +7020,16 @@
           fast, slow, sig,
           oscType: $('mcOscType').value === 'sma' ? 'sma' : 'ema',
           sigType: $('mcSigType').value === 'sma' ? 'sma' : 'ema',
+          showMacd: $('mcShowMacd').checked,
+          showSig: $('mcShowSig').checked,
+          showHist: $('mcShowHist').checked,
           macdCol: $('mcLineCol').value,
           sigCol: $('mcSigCol').value
         };
         if (macdPane.classList.contains('collapsed')) $('tgMacd').click();
         saveMacdCfg();
         refreshMacdLabel();
+        applyMacdVisibility();
         if (state.data.length) {
           renderMacd(state.data.map(x => x.time), state.data.map(x => x.close));
           const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
@@ -6990,7 +7037,19 @@
         }
       }
       ['mcFast', 'mcSlow', 'mcSig', 'mcLineCol', 'mcSigCol'].forEach(id => $(id).addEventListener('input', applyMacdCfg));
-      ['mcOscType', 'mcSigType'].forEach(id => $(id).addEventListener('change', applyMacdCfg));
+      ['mcOscType', 'mcSigType', 'mcShowMacd', 'mcShowSig', 'mcShowHist'].forEach(id => $(id).addEventListener('change', applyMacdCfg));
+      $('mcQuickLines').addEventListener('change', () => {
+        const on = $('mcQuickLines').checked;
+        macdCfg.showMacd = on;
+        macdCfg.showSig = on;
+        $('mcShowMacd').checked = on;
+        $('mcShowSig').checked = on;
+        saveMacdCfg();
+        applyMacdVisibility();
+        const anchor = typeof getMtfAnchor === 'function' ? getMtfAnchor() : null;
+        updateMacdLegend(anchor ? anchor.idx : state.data.length - 1);
+        try { touch(); } catch (_) { }
+      });
       $('tgMacd').onclick = e => {
         const on = macdPane.classList.toggle('collapsed') === false;
         e.currentTarget.classList.toggle('on', on);
@@ -7011,6 +7070,7 @@
       $('mcClose').onclick = () => { macdDlg.classList.remove('open'); $('btnMacd').classList.remove('on'); };
       $('mcReset').onclick = () => { macdCfg = { ...MACD_DEFAULT }; fillMacdCfg(); applyMacdCfg(); };
       refreshMacdLabel();
+      applyMacdVisibility();
 
       /* ---------- Crypto Fear & Greed Index (Alternative.me · 02/2018 → nay) ---------- */
       const CMC_FNG_CACHE_KEY = 'altFngCache_v1';
@@ -8246,7 +8306,7 @@
       const PANES = {
         main: { key: 'main', chartElId: 'main', el: $('mainPane'), cv: $('draw'), chart: main, series: candles, lblEl: $('hlines'), lblSig: '', W: 0, H: 0, sig: '', dpr: 1, hover: null, cvHover: null },
         rsi: { key: 'rsi', chartElId: 'rsi', el: $('rsiPane'), cv: $('drawRsi'), chart: rsiChart, series: rsiLine, lblEl: $('hlinesRsi'), lblSig: '', W: 0, H: 0, sig: '', dpr: 1, hover: null, cvHover: null },
-        macd: { key: 'macd', chartElId: 'macd', el: $('macdPane'), cv: $('drawMacd'), chart: macdChart, series: macdLine, lblEl: $('hlinesMacd'), lblSig: '', W: 0, H: 0, sig: '', dpr: 1, hover: null, cvHover: null }
+        macd: { key: 'macd', chartElId: 'macd', el: $('macdPane'), cv: $('drawMacd'), chart: macdChart, series: (macdCfg.showMacd !== false ? macdLine : (macdCfg.showSig !== false ? macdSigLine : macdHist)), lblEl: $('hlinesMacd'), lblSig: '', W: 0, H: 0, sig: '', dpr: 1, hover: null, cvHover: null }
       };
       const PLIST = [PANES.main, PANES.rsi, PANES.macd];
       PLIST.forEach(p => { p.cx = p.cv.getContext('2d'); });
@@ -11777,7 +11837,7 @@
           ctx.save();
           ctx.beginPath(); ctx.rect(pr.left - ox, pr.top - oy, pr.width, pr.height); ctx.clip();
           lg.querySelectorAll('.fng-tag').forEach(tag => drawDomBox(ctx, tag, ox, oy, 3));
-          drawDomText(ctx, lg, doc, ox, oy, '.lgtog,.quote');
+          drawDomText(ctx, lg, doc, ox, oy, '.lgtog,.quote,.macd-chk');
           ctx.restore();
         });
         chartsEl.querySelectorAll('#timer,#realPrice,#hoverPrice,.hline-lbl,.vline-lbl,#tlabel,#clock,#rpCurtainTag').forEach(el => {
