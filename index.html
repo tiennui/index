@@ -3439,6 +3439,11 @@
       width: 600px;
     }
 
+    #macdBt #mdTf {
+      width: auto;
+      min-width: 62px;
+    }
+
     #macdBt #mdCap {
       width: 82px;
     }
@@ -3968,7 +3973,7 @@
       title="Backtest tự động: MA nhanh cắt lên MA chậm thì vào Long, stoploss tại điểm giao nhau (chạy trên khung đang chọn)">Backtest
       MA</button>
     <button class="btn" id="tgMacdBt"
-      title="Backtest tự động MACD: vào Long khi MACD cắt lên Signal, đóng khi cắt xuống hoặc dừng lỗ -10%">Backtest
+      title="Backtest tự động MACD (mặc định khung 3D, dừng lỗ -15%): vào Long khi MACD cắt lên Signal, đóng khi cắt xuống hoặc chạm dừng lỗ">Backtest
       MACD</button>
     <label class="btn bt-tbl-chk" id="tgMacdBtTbl"
       title="Tích chọn để hiện bảng thống kê Backtest MACD; bỏ chọn để ẩn bảng mà vẫn chạy hiển thị trên biểu đồ"><input
@@ -4388,12 +4393,26 @@
       </div>
     </div>
     <div class="mrow">
+      <label>Khung<select id="mdTf">
+          <option value="1h">1h</option>
+          <option value="2h">2h</option>
+          <option value="4h">4h</option>
+          <option value="6h">6h</option>
+          <option value="8h">8h</option>
+          <option value="12h">12h</option>
+          <option value="1d">1D</option>
+          <option value="2d">2D</option>
+          <option value="3d" selected>3D</option>
+          <option value="1w">1W</option>
+          <option value="2w">2W</option>
+          <option value="1M">1M</option>
+        </select></label>
       <label>Vốn ($)<input id="mdCap" type="number" min="10" step="100" value="10000"></label>
       <label>Kiểu vốn<select id="mdMode">
           <option value="compound">Cộng dồn</option>
           <option value="fixed">Cố định/lệnh</option>
         </select></label>
-      <label>Dừng lỗ (%)<input id="mdSl" type="number" min="0.1" max="99" step="0.5" value="10"></label>
+      <label>Dừng lỗ (%)<input id="mdSl" type="number" min="0.1" max="99" step="0.5" value="15"></label>
       <label>Fast<input id="mdFast" type="number" min="2" max="200" step="1" value="12"></label>
       <label>Slow<input id="mdSlow" type="number" min="2" max="200" step="1" value="26"></label>
       <label>Signal<input id="mdSig" type="number" min="1" max="200" step="1" value="9"></label>
@@ -4431,7 +4450,7 @@
       </table>
     </div>
     <div class="msub" id="mdDesc">Vào Long bằng toàn bộ vốn tại giá đóng cửa nến MACD cắt lên Signal; dừng lỗ khi giá
-      giảm chạm -10% (hoặc mức % bạn nhập). Đóng lệnh khi chạm stoploss hoặc khi MACD cắt xuống Signal. Bấm vào một dòng
+      giảm chạm -15% (hoặc mức % bạn nhập). Đóng lệnh khi chạm stoploss hoặc khi MACD cắt xuống Signal. Bấm vào một dòng
       để xem lệnh trên biểu đồ.</div>
   </div>
 
@@ -5954,6 +5973,7 @@
         if (rp.phase !== 'off') { if (tf !== state.interval) switchReplayTf(tf); return; }
         saveCurrentView();
         state.interval = tf;
+        if (typeof macdBt !== 'undefined' && macdBt.on && $('mdTf')) $('mdTf').value = tf;
         setTfButtons(tf);
         saveLayout();
         load(true);
@@ -8654,7 +8674,7 @@
         const ok = i => i > 0 && Number.isFinite(m[i - 1]) && Number.isFinite(s[i - 1]) && Number.isFinite(m[i]) && Number.isFinite(s[i]);
         const up = i => ok(i) && m[i - 1] <= s[i - 1] && m[i] > s[i];
         const dn = i => ok(i) && m[i - 1] >= s[i - 1] && m[i] < s[i];
-        const fee = (o.fee || 0) / 100, slFrac = (o.slPct || 10) / 100, trades = [];
+        const fee = (o.fee || 0) / 100, slFrac = (o.slPct || 15) / 100, trades = [];
         let pos = null;
         const done = (i, price, reason) => {
           const risk = Math.abs(pos.entry - pos.sl);
@@ -8705,9 +8725,11 @@
         type: $('mType').value, fast: +$('mFast').value, slow: +$('mSlow').value,
         rr: 0, fee: +$('mFee').value || 0, exitCross: true // không chốt theo R: chỉ thoát khi chạm SL hoặc MA nhanh cắt xuống MA chậm
       });
+      const MACD_BT_KEY = 'macdBtCfg_v2';
       const macdBtCfg = () => {
         const limRaw = $('mdLimit').value.trim();
         return {
+          tf: $('mdTf').value,
           cap: +$('mdCap').value, fixed: $('mdMode').value === 'fixed', slPct: +$('mdSl').value,
           fast: +$('mdFast').value, slow: +$('mdSlow').value, sig: +$('mdSig').value,
           fee: +$('mdFee').value || 0,
@@ -8749,7 +8771,7 @@
         const o = macdBtCfg();
         $('mdTitle').textContent = o.both ? 'Backtest: MACD 2 chiều (Long & Short)' : 'Backtest: MACD cắt lên Signal → Long';
         const capTxt = o.fixed ? `cố định $${fmt(Number.isFinite(o.cap) ? o.cap : 10000, 0)} mỗi lệnh` : 'toàn bộ vốn cộng dồn';
-        const slTxt = Number.isFinite(o.slPct) ? o.slPct : 10;
+        const slTxt = Number.isFinite(o.slPct) ? o.slPct : 15;
         $('mdDesc').textContent = o.both
           ? `Vào Long khi MACD cắt lên Signal, đảo sang Short khi MACD cắt xuống Signal (${capTxt}); dừng lỗ ±${slTxt}% tính từ giá vào lệnh. Bấm vào một dòng để xem lệnh trên biểu đồ.`
           : `Vào Long (${capTxt}) tại giá đóng cửa nến MACD cắt lên Signal; dừng lỗ khi giá giảm chạm -${slTxt}%. Đóng lệnh khi chạm stoploss hoặc khi MACD cắt xuống Signal. Bấm vào một dòng để xem lệnh trên biểu đồ.`;
@@ -8761,7 +8783,7 @@
         if (!Number.isInteger(o.limit) || o.limit < 0) {
           $('mdInfo').textContent = 'Số lệnh phải là số nguyên ≥ 0 (để trống hoặc 0 = tất cả).'; macdBt.trades = []; touch(); return;
         }
-        try { localStorage.setItem('macdBtCfg_v1', JSON.stringify(o)); } catch (e) { }
+        try { localStorage.setItem(MACD_BT_KEY, JSON.stringify(o)); } catch (e) { }
         const d = btClosedBars();
         const r = macdBtRun(d, o);
         macdBt.trades = r.trades; macdBt.stats = r.stats;
@@ -8807,39 +8829,49 @@
         if (macdBt.on) macdBtOff();
         mab.on = true; $('maBt').classList.add('open'); $('tgMaBt').classList.add('on'); mabRefresh();
       };
-      $('tgMacdBt').onclick = () => {
-        if (macdBt.on) { macdBtOff(); return; }
+      function macdBtStart() {
         if (rp.phase !== 'off') return;
         if (mab.on) mabOff();
-        macdBt.on = true; $('tgMacdBt').classList.add('on'); syncMacdBtPanel(); macdBtRefresh();
+        macdBt.on = true; $('tgMacdBt').classList.add('on'); syncMacdBtPanel();
+        const tf = $('mdTf').value;
+        if (TFS.includes(tf) && state.interval !== tf) selectTimeframe(tf);
+        else macdBtRefresh();
+      }
+      $('tgMacdBt').onclick = () => {
+        if (macdBt.on) { macdBtOff(); return; }
+        macdBtStart();
       };
       $('mdShowPanel').addEventListener('change', () => {
         macdBt.showPanel = $('mdShowPanel').checked;
         if (!macdBt.on && macdBt.showPanel && rp.phase === 'off') {
-          if (mab.on) mabOff();
-          macdBt.on = true; $('tgMacdBt').classList.add('on'); syncMacdBtPanel(); macdBtRefresh();
+          macdBtStart();
           return;
         }
         syncMacdBtPanel();
         try {
-          const sv = JSON.parse(localStorage.getItem('macdBtCfg_v1') || '{}');
+          const sv = JSON.parse(localStorage.getItem(MACD_BT_KEY) || '{}');
           sv.showPanel = macdBt.showPanel;
-          localStorage.setItem('macdBtCfg_v1', JSON.stringify(sv));
+          localStorage.setItem(MACD_BT_KEY, JSON.stringify(sv));
         } catch (e) { }
       });
       $('mdHide').onclick = () => {
         macdBt.showPanel = false;
         syncMacdBtPanel();
         try {
-          const sv = JSON.parse(localStorage.getItem('macdBtCfg_v1') || '{}');
+          const sv = JSON.parse(localStorage.getItem(MACD_BT_KEY) || '{}');
           sv.showPanel = false;
-          localStorage.setItem('macdBtCfg_v1', JSON.stringify(sv));
+          localStorage.setItem(MACD_BT_KEY, JSON.stringify(sv));
         } catch (e) { }
       };
       $('mClose').onclick = mabOff;
       $('mdClose').onclick = macdBtOff;
       ['mType', 'mFast', 'mSlow', 'mFee'].forEach(id => $(id).addEventListener('change', mabRefresh));
       ['mdCap', 'mdSl', 'mdFast', 'mdSlow', 'mdSig', 'mdFee', 'mdLimit'].forEach(id => $(id).addEventListener('input', macdBtRefresh));
+      $('mdTf').addEventListener('change', () => {
+        const tf = $('mdTf').value;
+        if (macdBt.on && TFS.includes(tf) && state.interval !== tf) selectTimeframe(tf);
+        else macdBtRefresh();
+      });
       $('mdMode').addEventListener('change', macdBtRefresh);
       $('mdBoth').addEventListener('change', macdBtRefresh);
       function bindBtRowClick(bodyEl, getTrades) {
@@ -8857,8 +8889,16 @@
         if (sv) { $('mType').value = sv.type === 'sma' ? 'sma' : 'ema'; $('mFast').value = sv.fast; $('mSlow').value = sv.slow; $('mFee').value = sv.fee; }
       } catch (e) { }
       try {
-        const sv = JSON.parse(localStorage.getItem('macdBtCfg_v1') || 'null');
+        let sv = JSON.parse(localStorage.getItem(MACD_BT_KEY) || 'null');
+        if (!sv) {
+          const old = JSON.parse(localStorage.getItem('macdBtCfg_v1') || 'null');
+          if (old && typeof old === 'object') {
+            sv = { ...old, slPct: 15, tf: '3d' };
+            localStorage.setItem(MACD_BT_KEY, JSON.stringify(sv));
+          }
+        }
         if (sv && typeof sv === 'object') {
+          if (TFS.includes(sv.tf)) $('mdTf').value = sv.tf;
           if (Number.isFinite(+sv.cap) && +sv.cap >= 10) $('mdCap').value = sv.cap;
           if (typeof sv.fixed === 'boolean') $('mdMode').value = sv.fixed ? 'fixed' : 'compound';
           if (Number.isFinite(+sv.slPct) && +sv.slPct > 0 && +sv.slPct < 99) $('mdSl').value = sv.slPct;
