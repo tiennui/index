@@ -4011,7 +4011,8 @@
     }
 
     .legend.collapsed .row,
-    .legend.collapsed .quote {
+    .legend.collapsed .quote,
+    body.lg-collapsed .pane:not(#mainPane) .legend {
       display: none;
     }
 
@@ -4636,6 +4637,14 @@
               <path d="M7.5 21L21 7.5" />
               <circle cx="6.5" cy="22" r="2.2" />
               <circle cx="22" cy="6.5" r="2.2" />
+            </svg></button>
+          <button class="tb" data-tool="pchannel" data-tip="Parallel channel (Kênh song song)"
+            aria-label="Parallel channel"><svg viewBox="0 0 28 28">
+              <path d="M6.5 16.5L17.5 5.5" />
+              <path d="M10.5 22.5L21.5 11.5" />
+              <circle cx="6.5" cy="16.5" r="2" fill="var(--panel)" />
+              <circle cx="17.5" cy="5.5" r="2" fill="var(--panel)" />
+              <circle cx="16" cy="17" r="2" fill="var(--panel)" />
             </svg></button>
           <button class="tb" data-tool="arrow" data-tip="Mũi tên" aria-label="Mũi tên"><svg viewBox="0 0 28 28">
               <path d="M8 20L21 7" />
@@ -6392,9 +6401,10 @@
       const lgBox = $('lgToggle').closest('.legend');
       function setLegendCollapsed(c) {
         lgBox.classList.toggle('collapsed', c);
+        document.body.classList.toggle('lg-collapsed', c);
         const b = $('lgToggle');
         b.setAttribute('aria-expanded', String(!c));
-        b.title = c ? 'Mở rộng' : 'Thu gọn';
+        b.title = c ? 'Mở rộng thông tin biểu đồ & chỉ báo' : 'Thu gọn thông tin biểu đồ & chỉ báo';
         b.setAttribute('aria-label', c ? 'Mở rộng thông tin' : 'Thu gọn thông tin');
         try { localStorage.setItem('lgCollapsed', c ? '1' : '0'); } catch (e) { }
       }
@@ -8939,6 +8949,34 @@
             cx.closePath();
             cx.fillStyle = hexA(col, 0.15); cx.fill(); cx.stroke();
           }
+        } else if (s.type === 'pchannel') {
+          if (pts.length < 3 || s._step === 1) {
+            cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
+          } else {
+            const dx = b.x - a.x;
+            const c = pts[2];
+            let dy;
+            if (Math.abs(dx) < 1e-3) {
+              const ox = c.x - a.x;
+              const p1 = { x: a.x + ox, y: a.y }, p2 = { x: b.x + ox, y: b.y };
+              const m1 = { x: a.x + ox / 2, y: a.y }, m2 = { x: b.x + ox / 2, y: b.y };
+              cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.lineTo(p2.x, p2.y); cx.lineTo(p1.x, p1.y); cx.closePath();
+              cx.fillStyle = hexA(col, 0.14); cx.fill();
+              cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.moveTo(p1.x, p1.y); cx.lineTo(p2.x, p2.y); cx.stroke();
+              cx.save(); cx.setLineDash([5, 4]); cx.lineWidth = Math.max(1, lw * 0.85); cx.strokeStyle = hexA(col, 0.85);
+              cx.beginPath(); cx.moveTo(m1.x, m1.y); cx.lineTo(m2.x, m2.y); cx.stroke(); cx.restore();
+            } else {
+              const slope = (b.y - a.y) / dx;
+              dy = c.y - (a.y + slope * (c.x - a.x));
+              const p1 = { x: a.x, y: a.y + dy }, p2 = { x: b.x, y: b.y + dy };
+              const m1 = { x: a.x, y: a.y + dy / 2 }, m2 = { x: b.x, y: b.y + dy / 2 };
+              cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.lineTo(p2.x, p2.y); cx.lineTo(p1.x, p1.y); cx.closePath();
+              cx.fillStyle = hexA(col, 0.14); cx.fill();
+              cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.moveTo(p1.x, p1.y); cx.lineTo(p2.x, p2.y); cx.stroke();
+              cx.save(); cx.setLineDash([5, 4]); cx.lineWidth = Math.max(1, lw * 0.85); cx.strokeStyle = hexA(col, 0.85);
+              cx.beginPath(); cx.moveTo(m1.x, m1.y); cx.lineTo(m2.x, m2.y); cx.stroke(); cx.restore();
+            }
+          }
         } else if (s.type === 'circle') {
           const r = Math.hypot(b.x - a.x, b.y - a.y);
           cx.beginPath(); cx.arc(a.x, a.y, r, 0, Math.PI * 2);
@@ -9752,6 +9790,24 @@
           for (let i = 0; i < 4; i++) if (distSeg(x, y, cs[i].x, cs[i].y, cs[(i + 1) % 4].x, cs[(i + 1) % 4].y) <= 7) return true;
           return false;
         }
+        if (s.type === 'pchannel') {
+          if (pts.length < 3) return distSeg(x, y, a.x, a.y, b.x, b.y) <= 7;
+          const dx = b.x - a.x, c = pts[2];
+          let p1, p2, m1, m2;
+          if (Math.abs(dx) < 1e-3) {
+            const ox = c.x - a.x;
+            p1 = { x: a.x + ox, y: a.y }; p2 = { x: b.x + ox, y: b.y };
+            m1 = { x: a.x + ox / 2, y: a.y }; m2 = { x: b.x + ox / 2, y: b.y };
+          } else {
+            const slope = (b.y - a.y) / dx;
+            const dy = c.y - (a.y + slope * (c.x - a.x));
+            p1 = { x: a.x, y: a.y + dy }; p2 = { x: b.x, y: b.y + dy };
+            m1 = { x: a.x, y: a.y + dy / 2 }; m2 = { x: b.x, y: b.y + dy / 2 };
+          }
+          return distSeg(x, y, a.x, a.y, b.x, b.y) <= 7 ||
+            distSeg(x, y, p1.x, p1.y, p2.x, p2.y) <= 7 ||
+            distSeg(x, y, m1.x, m1.y, m2.x, m2.y) <= 7;
+        }
         if (s.type === 'circle') {
           const r = Math.hypot(b.x - a.x, b.y - a.y), d = Math.hypot(x - a.x, y - a.y);
           return Math.abs(d - r) <= 7 || d <= 7;
@@ -9941,6 +9997,7 @@
         dprange: 'Bấm hai điểm để đo phạm vi ngày và giá',
         rect: 'Bấm hai góc của hình chữ nhật',
         rotrect: 'Bấm điểm 1 và 2 tạo cạnh đáy, rồi bấm điểm 3 để kéo độ rộng Rotated rectangle',
+        pchannel: 'Bấm điểm 1 và 2 để tạo đường gốc, rồi bấm điểm 3 để mở rộng Parallel channel',
         circle: 'Bấm tâm hình tròn rồi bấm điểm xác định bán kính Circle',
         ellipse: 'Bấm điểm 1 và 2 tạo trục chính, rồi bấm điểm 3 để chỉnh độ dẹt Ellipse',
         polyline: 'Bấm các điểm liên tiếp để vẽ Polyline (bấm lại điểm đầu để khép kín, hoặc bấm đúp / Enter để kết thúc)',
@@ -10107,7 +10164,7 @@
               cur = { id: uid(), type: tool, pane: p.key, pts: [pt, { ...pt }], color: dColor, w: brushW };
               if (tool === 'fib') cur.cfg = cloneFibRetCfg(fibRetDef);
               if (tool === 'fibch') { cur.cfg = cloneFibChCfg(fibChDef); cur._step = 1; $('dHint').textContent = 'Bấm điểm 2 để hoàn tất đường gốc của Fib channel'; }
-              else if (tool === 'rotrect' || tool === 'ellipse' || tool === 'triangle' || tool === 'arc' || tool === 'curve' || tool === 'dcurve') cur._step = 1;
+              else if (tool === 'pchannel' || tool === 'rotrect' || tool === 'ellipse' || tool === 'triangle' || tool === 'arc' || tool === 'curve' || tool === 'dcurve') cur._step = 1;
               downXY = { x, y }; justStarted = true;
             } else if (cur.type === 'path' || cur.type === 'polyline') {
               const firstPx = toPx(cur.pts[0]);
@@ -10660,7 +10717,7 @@
         brushW = BRUSH_W[(BRUSH_W.indexOf(brushW) + 1) % BRUSH_W.length];
         $('dW').textContent = brushW + 'px';
         const s = drawings.find(d => d.id === selId);
-        if (s && ['brush', 'trend', 'arrow', 'path', 'hline', 'vline', 'rect', 'rotrect', 'circle', 'ellipse', 'polyline', 'triangle', 'arc', 'curve', 'dcurve'].includes(s.type)) { s.w = brushW; saveDrawings(); }
+        if (s && ['brush', 'trend', 'pchannel', 'arrow', 'path', 'hline', 'vline', 'rect', 'rotrect', 'circle', 'ellipse', 'polyline', 'triangle', 'arc', 'curve', 'dcurve'].includes(s.type)) { s.w = brushW; saveDrawings(); }
         saveLayout();
         touch();
       };
