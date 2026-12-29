@@ -4566,6 +4566,8 @@
           <option value="1d">1D</option>
           <option value="2d">2D</option>
           <option value="3d" selected>3D</option>
+          <option value="4d">4D</option>
+          <option value="5d">5D</option>
           <option value="1w">1W</option>
           <option value="2w">2W</option>
           <option value="1M">1M</option>
@@ -5235,8 +5237,8 @@
         BTCUSDT: 'Bitcoin', ETHUSDT: 'Ethereum', BNBUSDT: 'BNB', SOLUSDT: 'Solana',
         XRPUSDT: 'XRP', DOGEUSDT: 'Dogecoin', ADAUSDT: 'Cardano', TRXUSDT: 'TRON', PAXGUSDT: 'PAX Gold'
       };
-      const TFS = ['1h', '2h', '4h', '6h', '8h', '12h', '1d', '2d', '3d', '1w', '2w', '1M'];
-      const TF_LABEL = { '1d': 'D', '2d': '2D', '3d': '3D', '1w': 'W', '2w': '2W', '1M': 'M' };
+      const TFS = ['1h', '2h', '4h', '6h', '8h', '12h', '1d', '2d', '3d', '4d', '5d', '1w', '2w', '1M'];
+      const TF_LABEL = { '1d': 'D', '2d': '2D', '3d': '3D', '4d': '4D', '5d': '5D', '1w': 'W', '2w': '2W', '1M': 'M' };
       const HOSTS = ['https://api.binance.com', 'https://data-api.binance.vision'];
       const TZ = 7 * 3600; // múi giờ hiển thị: UTC+7 (dịch thời gian nến +7 giờ)
 
@@ -6067,12 +6069,14 @@
       }
       /* Quy tắc gộp nến khớp TradingView:
          - 1h..1d: chia theo mốc 00:00 UTC (Binance khớp sẵn TradingView)
-         - 2d & 3d: gộp từ 1d, reset mỗi đầu năm 01/01 00:00 UTC (khớp TradingView mọi năm)
+         - 2d, 3d, 4d & 5d: gộp từ 1d, reset mỗi đầu năm 01/01 00:00 UTC (khớp TradingView mọi năm)
          - 1w: mở cửa Thứ Hai 00:00 UTC (Binance khớp sẵn TradingView)
          - 2w: gộp từ 1w, reset tại Thứ Hai đầu tiên mỗi năm (>= 01/01) */
       const DERIVED = {
         '2d': { src: '1d', step: 172800, mode: 'yearDay' },
         '3d': { src: '1d', step: 259200, mode: 'yearDay' },
+        '4d': { src: '1d', step: 345600, mode: 'yearDay' },
+        '5d': { src: '1d', step: 432000, mode: 'yearDay' },
         '2w': { src: '1w', step: 1209600, mode: 'yearWeek' }
       };
       const TV_BUCKETS = {
@@ -6267,7 +6271,7 @@
       const TF_FAV_DEFAULT = ['1h', '4h', '1d', '3d', '1w'];
       const TF_NAME = {
         '1h': '1 giờ', '2h': '2 giờ', '4h': '4 giờ', '6h': '6 giờ', '8h': '8 giờ', '12h': '12 giờ',
-        '1d': '1 ngày', '2d': '2 ngày', '3d': '3 ngày', '1w': '1 tuần', '2w': '2 tuần', '1M': '1 tháng'
+        '1d': '1 ngày', '2d': '2 ngày', '3d': '3 ngày', '4d': '4 ngày', '5d': '5 ngày', '1w': '1 tuần', '2w': '2 tuần', '1M': '1 tháng'
       };
       let tfFavs = new Set(TF_FAV_DEFAULT);
       try {
@@ -6841,7 +6845,7 @@
       $('tgTheme').onclick = () => applyTheme(!state.dark, false);
 
       /* ---------- Đếm ngược đóng nến (dưới nhãn giá) ---------- */
-      const SECS = { '1h': 3600, '2h': 7200, '4h': 14400, '6h': 21600, '8h': 28800, '12h': 43200, '1d': 86400, '2d': 172800, '3d': 259200, '1w': 604800, '2w': 1209600 };
+      const SECS = { '1h': 3600, '2h': 7200, '4h': 14400, '6h': 21600, '8h': 28800, '12h': 43200, '1d': 86400, '2d': 172800, '3d': 259200, '4d': 345600, '5d': 432000, '1w': 604800, '2w': 1209600 };
       const timerEl = $('timer'), realPriceEl = $('realPrice');
       let realPriceLine = null, realPriceLineSig = '';
       function clearRealPriceOverlay() {
