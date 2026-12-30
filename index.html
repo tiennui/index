@@ -4245,7 +4245,7 @@
     <div class="lm-hd">Đồng bộ trong bố cục</div>
     <div class="lm-sync">
       <label class="lm-chk"><input type="checkbox" id="mlSyncSym" checked> Mã giao dịch (Symbol)</label>
-      <label class="lm-chk"><input type="checkbox" id="mlSyncCross" checked> Con trỏ thời gian (Crosshair)</label>
+      <label class="lm-chk"><input type="checkbox" id="mlSyncCross"> Con trỏ thời gian (Crosshair)</label>
       <label class="lm-chk"><input type="checkbox" id="mlSyncTheme" checked> Giao diện sáng / tối</label>
     </div>
   </div>
@@ -7499,9 +7499,9 @@
 
         const wRef = w != null ? w : 50;
         const eRef = e != null ? e : 50;
-        let dir = 0; // +1 tăng, -1 giảm, 0 hồi/chờ
-        if ((r > wRef && r >= eRef) || (r > wRef && eRef > wRef && r >= 50)) dir = 1;
-        else if ((r < wRef && r <= eRef) || (r < wRef && eRef < wRef && r <= 50)) dir = -1;
+        let dir = 0; // +1 tăng (RSI > WMA), -1 giảm (RSI < WMA)
+        if (r > wRef) dir = 1;
+        else if (r < wRef) dir = -1;
 
         let cross = '';
         // if (rP != null && w != null && wP != null) {
@@ -12126,7 +12126,7 @@
       });
       const mlState = {
         mode: '1',
-        sync: { sym: true, cross: true, theme: true },
+        sync: { sym: true, cross: false, theme: true },
         splits: ML_DEFAULT_SPLITS(),
         activePane: 1,
         maxPane: 0,
@@ -12139,7 +12139,7 @@
             if (ML_COUNT[sv.mode]) mlState.mode = sv.mode;
             if (sv.sync && typeof sv.sync === 'object') {
               mlState.sync.sym = sv.sync.sym !== false;
-              mlState.sync.cross = sv.sync.cross !== false;
+              mlState.sync.cross = sv.crossVer === 2 ? (sv.sync.cross === true) : false;
               mlState.sync.theme = sv.sync.theme !== false;
             }
             if (sv.splits && typeof sv.splits === 'object') {
@@ -12159,7 +12159,7 @@
       }
       function mlSave() {
         if (IS_EMBED) return;
-        try { localStorage.setItem(ML_KEY, JSON.stringify({ mode: mlState.mode, sync: mlState.sync, splits: mlState.splits })); } catch (e) { }
+        try { localStorage.setItem(ML_KEY, JSON.stringify({ mode: mlState.mode, sync: mlState.sync, splits: mlState.splits, crossVer: 2 })); } catch (e) { }
       }
       function mlBroadcast(msg, excludePane = 0) {
         if (IS_EMBED) {
@@ -12413,7 +12413,10 @@
         $('mlSyncCross').onchange = e => {
           mlState.sync.cross = e.target.checked;
           mlSave();
-          if (!mlState.sync.cross) mlBroadcast({ type: 'crosshair', time: null });
+          if (!mlState.sync.cross) {
+            mlShowRemoteCrosshair(null);
+            mlBroadcast({ type: 'crosshair', time: null });
+          }
         };
         $('mlSyncTheme').onchange = e => {
           mlState.sync.theme = e.target.checked;
