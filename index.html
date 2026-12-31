@@ -4914,7 +4914,6 @@
                 <th>Khung</th>
                 <th>Trạng thái</th>
                 <th id="mtfThRsi">RSI 14</th>
-                <th id="mtfThPrice">EMA Giá</th>
               </tr>
             </thead>
             <tbody id="mtfBody"></tbody>
@@ -7547,7 +7546,6 @@
 
         $('mtfSym').textContent = state.symbol;
         $('mtfThRsi').textContent = `RSI ${state.rsi.len}`;
-        $('mtfThPrice').textContent = `EMA ${fN}/${sN}`;
         const modeBtn = $('mtfClosed');
         modeBtn.textContent = mtfState.closedOnly ? 'Nến đã đóng' : 'Đang chạy';
         modeBtn.classList.toggle('on', mtfState.closedOnly);
@@ -7577,12 +7575,9 @@
         $('mtfBody').innerHTML = rows.map(r => {
           const isCur = state.interval === r.tf;
           if (!r.ok) {
-            return `<tr data-mtf="${r.tf}" class="${isCur ? 'cur' : ''}"><td><span class="mtf-tf">${r.lbl}<span class="mtf-role">${r.role}</span></span></td><td colspan="3" style="color:var(--muted)">${stillLoading ? 'Đang tải…' : '–'}</td></tr>`;
+            return `<tr data-mtf="${r.tf}" class="${isCur ? 'cur' : ''}"><td><span class="mtf-tf">${r.lbl}<span class="mtf-role">${r.role}</span></span></td><td colspan="2" style="color:var(--muted)">${stillLoading ? 'Đang tải…' : '–'}</td></tr>`;
           }
           const rsiCol = r.zone === 'xlo' ? 'var(--down)' : r.zone === 'xhi' ? 'var(--up)' : '#ab47bc';
-          const pTxt = r.pTrend === 1 ? '<span style="color:var(--up)">↑ Tăng</span>'
-            : r.pTrend === -1 ? '<span style="color:var(--down)">↓ Giảm</span>'
-              : '<span style="color:var(--muted)">~ Đi ngang</span>';
           const stCls = r.dir === 1 ? 'bull' : r.dir === -1 ? 'bear' : 'flat';
           let stLbl = r.dir === 1 ? 'Tăng' : r.dir === -1 ? 'Giảm' : 'Hồi / Chờ';
           if (r.zone === 'xlo') stLbl = 'Quá bán!';
@@ -7592,7 +7587,6 @@
             <td><span class="mtf-tf">${r.lbl}<span class="mtf-role">${r.role}</span></span></td>
             <td><span class="mtf-st">${cxHtml}<span class="mtf-tag ${stCls}">${stLbl}</span></span></td>
             <td style="color:${rsiCol};font-weight:700">${fmt(r.r, 2)}</td>
-            <td>${pTxt}</td>
           </tr>`;
         }).join('');
 
