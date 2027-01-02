@@ -4112,7 +4112,7 @@
     <span class="sep"></span>
     <button class="btn" id="tgReplay" title="Phát lại từng nến và giao dịch thử">⏪ Backtest</button>
     <button class="btn mtf-pill" id="btnMtf" aria-haspopup="dialog"
-      title="Bảng quét chiến lược đa khung 3D (Chu kỳ) / 2D (Lọc) / 1D (Vào lệnh)">📊 Đa khung</button>
+      title="Bảng quét chiến lược đa khung 3D (Chu kỳ) / 2D (Lọc) / 1D (Vào lệnh) / 12H">📊 Đa khung</button>
     <button class="btn" id="btnLayout" type="button" aria-haspopup="menu" aria-expanded="false"
       title="Chọn bố cục đa khung thời gian (kiểu TradingView)">
       <svg id="layoutIcon" viewBox="0 0 22 18">
@@ -4895,7 +4895,7 @@
       <div id="wlMtfSplit" role="separator" aria-orientation="horizontal"
         title="Kéo để chỉnh chiều cao · bấm đúp để chia đều 50/50"></div>
       <div id="mtfDlg" class="open" role="region"
-        aria-label="Bảng quét chiến lược đa khung 3D / 2D / 1D">
+        aria-label="Bảng quét chiến lược đa khung 3D / 2D / 1D / 12H">
         <div class="mtf-hd" id="mtfHead">
           <h4>📊 Đa khung RSI + 2 TB <span class="mtf-sym" id="mtfSym">BTCUSDT</span></h4>
           <div class="mtf-acts">
@@ -7237,13 +7237,14 @@
         return Math.min(rawUtc, Math.floor(Date.now() / 1000));
       }
 
-      /* ---------- Bảng quét chiến lược Đa khung (3D Chu kỳ / 2D Lọc / 1D Vào lệnh · RSI + WMA) ---------- */
+      /* ---------- Bảng quét chiến lược Đa khung (3D Chu kỳ / 2D Lọc / 1D Vào lệnh / 12H · RSI + WMA) ---------- */
       const MTF_TFS = [
         { tf: '3d', lbl: '3D', role: 'Chu kỳ' },
         { tf: '2d', lbl: '2D', role: 'Lọc' },
         { tf: '1d', lbl: '1D', role: 'Vào lệnh' },
+        { tf: '12h', lbl: '12H', role: 'Ngắn' },
       ];
-      const MTF_TFS_KEY = 'mtfTfs_v2';
+      const MTF_TFS_KEY = 'mtfTfs_v3';
       let mtfEnabled = new Set(MTF_TFS.map(x => x.tf));
       try {
         const sv = JSON.parse(localStorage.getItem(MTF_TFS_KEY) || 'null');
