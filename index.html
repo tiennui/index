@@ -1355,6 +1355,16 @@
       display: none;
     }
 
+    #volPane {
+      height: 15%;
+      max-height: 45%;
+      flex: none;
+    }
+
+    #volPane.collapsed {
+      display: none;
+    }
+
     #macdPane {
       height: 18%;
       max-height: 60%;
@@ -1375,6 +1385,7 @@
       display: none;
     }
 
+    #volSplitter,
     #splitter,
     #macdSplitter,
     #fngSplitter {
@@ -1387,6 +1398,7 @@
       z-index: 20;
     }
 
+    #volSplitter::after,
     #splitter::after,
     #macdSplitter::after,
     #fngSplitter::after {
@@ -1402,6 +1414,8 @@
       opacity: .6;
     }
 
+    #volSplitter:hover,
+    #volSplitter.drag,
     #splitter:hover,
     #splitter.drag,
     #macdSplitter:hover,
@@ -1411,6 +1425,8 @@
       background: var(--accent);
     }
 
+    #volSplitter:hover::after,
+    #volSplitter.drag::after,
     #splitter:hover::after,
     #splitter.drag::after,
     #macdSplitter:hover::after,
@@ -1421,12 +1437,14 @@
       opacity: .9;
     }
 
+    #volSplitter.hidden,
     #splitter.hidden,
     #macdSplitter.hidden,
     #fngSplitter.hidden {
       display: none;
     }
 
+    #lgVol,
     #lgMacd,
     #lgCmcFng {
       display: flex;
@@ -4760,7 +4778,6 @@
                 aria-label="Thu gọn thông tin" title="Thu gọn"><svg viewBox="0 0 16 16">
                   <path d="M3.5 10.5L8 6l4.5 4.5" />
                 </svg></button></div>
-            <div class="row" id="lgVol"></div>
             <div class="row" id="lgEma"></div>
             <div class="row" id="lgSb"></div>
             <div class="quote">
@@ -4784,6 +4801,14 @@
             <button class="sc-btn on" id="tgAuto" type="button"
               title="Tự động co giãn trục giá theo các nến đang hiển thị (tự tắt khi bạn kéo trục giá bằng tay)">auto</button>
           </div>
+        </div>
+        <div id="volSplitter" class="hidden" role="separator" aria-orientation="horizontal"
+          title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
+        <div class="pane collapsed" id="volPane">
+          <div class="legend">
+            <div class="row" id="lgVol"></div>
+          </div>
+          <div class="chart" id="volChart"></div>
         </div>
         <div id="splitter" role="separator" aria-orientation="horizontal"
           title="Kéo để đổi kích thước · bấm đúp để đặt lại"></div>
@@ -5359,6 +5384,8 @@
       /* ---------- Biểu đồ ---------- */
       const main = LightweightCharts.createChart($('main'), chartOptions());
       main.applyOptions({ timeScale: { visible: false }, crosshair: { horzLine: { labelVisible: false } } });
+      const volChart = LightweightCharts.createChart($('volChart'), chartOptions());
+      volChart.applyOptions({ timeScale: { visible: false } });
       const rsiChart = LightweightCharts.createChart($('rsi'), chartOptions());
       rsiChart.applyOptions({ timeScale: { visible: false } });
       const macdChart = LightweightCharts.createChart($('macd'), chartOptions());
@@ -5402,8 +5429,8 @@
         priceLineColor: state.dark ? '#d1d4dc' : '#131722', visible: !!state.line
       });
       const activePriceSeries = () => state.line ? priceLineSeries : candles;
-      const vol = main.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false, visible: state.showVol });
-      main.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+      const vol = volChart.addHistogramSeries({ priceFormat: { type: 'volume' }, lastValueVisible: true, priceLineVisible: false });
+      volChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.14, bottom: 0 } });
 
       const EMA_DEF = [[20, '#f5a623'], [50, '#2962ff'], [200, '#9c27b0']];
       const emaSeries = EMA_DEF.map(([n, c]) => ({
@@ -5567,7 +5594,11 @@
       setCmcFngLevels();
       cmcFngChart.priceScale('right').applyOptions({ scaleMargins: { top: 0.06, bottom: 0.06 } });
 
-      // Bộ điều khiển trục thời gian chung (Master TimeAxis Controller) cho main, rsiChart, macdChart & cmcFngChart
+      // Bộ điều khiển trục thời gian chung (Master TimeAxis Controller) cho main, volChart, rsiChart, macdChart & cmcFngChart
+      const volHidden = () => {
+        const el = $('volPane');
+        return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
+      };
       const rsiHidden = () => {
         const el = $('rsiPane');
         return !el || el.classList.contains('collapsed') || el.clientWidth < 10 || el.clientHeight < 10;
@@ -5584,11 +5615,13 @@
         if (!$('fngPane').classList.contains('collapsed')) return cmcFngChart;
         if (!$('macdPane').classList.contains('collapsed')) return macdChart;
         if (!$('rsiPane').classList.contains('collapsed')) return rsiChart;
+        if (!$('volPane').classList.contains('collapsed')) return volChart;
         return main;
       };
       function syncPaneTimeScales() {
         const bc = bottomPaneChart();
         main.applyOptions({ timeScale: { visible: bc === main } });
+        volChart.applyOptions({ timeScale: { visible: bc === volChart } });
         rsiChart.applyOptions({ timeScale: { visible: bc === rsiChart } });
         macdChart.applyOptions({ timeScale: { visible: bc === macdChart } });
         cmcFngChart.applyOptions({ timeScale: { visible: bc === cmcFngChart } });
@@ -5606,6 +5639,11 @@
           if (skipChart !== main) {
             syncingChart = main;
             try { main.timeScale().setVisibleLogicalRange(masterRange); }
+            finally { syncingChart = null; }
+          }
+          if (!volHidden() && skipChart !== volChart) {
+            syncingChart = volChart;
+            try { volChart.timeScale().setVisibleLogicalRange(masterRange); }
             finally { syncingChart = null; }
           }
           if (!rsiHidden() && skipChart !== rsiChart) {
@@ -5635,6 +5673,11 @@
           const mr = main.timeScale().getVisibleLogicalRange();
           if (!mr || !Number.isFinite(mr.from) || !Number.isFinite(mr.to) || mr.from >= mr.to) return;
           masterRange = { from: mr.from, to: mr.to };
+          if (!volHidden()) {
+            syncingChart = volChart;
+            try { volChart.timeScale().setVisibleLogicalRange(masterRange); }
+            finally { syncingChart = null; }
+          }
           if (!rsiHidden()) {
             syncingChart = rsiChart;
             try { rsiChart.timeScale().setVisibleLogicalRange(masterRange); }
@@ -5653,6 +5696,7 @@
         }
 
         main.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(main, r));
+        volChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(volChart, r));
         rsiChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(rsiChart, r));
         macdChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(macdChart, r));
         cmcFngChart.timeScale().subscribeVisibleLogicalRangeChange(r => onChartRange(cmcFngChart, r));
@@ -5679,6 +5723,8 @@
       };
       $('mainPane').addEventListener('pointerup', settleSync);
       $('mainPane').addEventListener('wheel', settleSync, { passive: true });
+      $('volPane').addEventListener('pointerup', settleSync);
+      $('volPane').addEventListener('wheel', settleSync, { passive: true });
       $('rsiPane').addEventListener('pointerup', settleSync);
       $('rsiPane').addEventListener('wheel', settleSync, { passive: true });
       $('macdPane').addEventListener('pointerup', settleSync);
@@ -5990,7 +6036,8 @@
         priceLineSeries.setData(buildLineData());
         applyChartStyle();
         vol.setData(state.data.map(x => ({ time: x.time, value: x.volume, color: x.close >= x.open ? p.volUp : p.volDn })));
-        vol.applyOptions({ visible: state.showVol });
+        if (!volHidden()) timeAxisCtrl.snapNow();
+        updateVolLegend(state.data.length - 1);
         renderIndicators();
         if (prevRng && state.data.length && prevRng.to > 5 && prevRng.from < state.data.length - 3) {
           setSyncedRange(prevRng);
@@ -6001,7 +6048,17 @@
       }
 
       /* ---------- Chú giải ---------- */
+      function updateVolLegend(i) {
+        const el = $('lgVol');
+        if (!el) return;
+        const d = state.data[i != null && i >= 0 ? i : state.data.length - 1];
+        if (!d) { el.innerHTML = ''; return; }
+        const up = d.close >= d.open;
+        const base = state.symbol.replace(/(USDT|USDC|FDUSD|BUSD|USD|BTC|ETH)$/, '') || state.symbol;
+        el.innerHTML = `<span style="color:var(--muted);font-weight:600">Vol · ${base}</span><span class="${up ? 'up' : 'down'}"><b>${fmtVol(d.volume)}</b></span>`;
+      }
       function updateLegend(i) {
+        updateVolLegend(i);
         updateSbLegend(i);
         updateMacdLegend(i);
         updateCmcFngLegend(i);
@@ -6033,6 +6090,16 @@
           return;
         }
         const i = state.data.findIndex(x => x.time === param.time);
+        if (i >= 0) updateLegend(i);
+      });
+      volChart.subscribeCrosshairMove(param => {
+        const x = syncX(volChart, param);
+        x == null ? hideSync() : showSync(x, 'vol');
+        showTLabel(volChart, x, param.time);
+        hidePLabel();
+        if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(param.time || null);
+        if (!param.time) { updateVolLegend(state.data.length - 1); return; }
+        const i = state.data.findIndex(bar => bar.time === param.time);
         if (i >= 0) updateLegend(i);
       });
       rsiChart.subscribeCrosshairMove(param => {
@@ -6198,6 +6265,7 @@
         resetReplayUI();
         syncDrawings();
         main.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
+        volChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         rsiChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         macdChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
         cmcFngChart.applyOptions({ rightPriceScale: { minimumWidth: 76 } });
@@ -6847,13 +6915,27 @@
         try { touch(); } catch (_) { }
         saveLayout();
       };
-      $('tgVol').onclick = e => { state.showVol = !state.showVol; e.currentTarget.classList.toggle('on', state.showVol); vol.applyOptions({ visible: state.showVol }); saveLayout(); };
+      $('tgVol').onclick = e => {
+        state.showVol = !state.showVol;
+        e.currentTarget.classList.toggle('on', state.showVol);
+        volPane.classList.toggle('collapsed', !state.showVol);
+        volSplitter.classList.toggle('hidden', !state.showVol);
+        lockSync(100);
+        syncPaneTimeScales();
+        if (state.showVol) {
+          const mr = main.timeScale().getVisibleLogicalRange();
+          requestAnimationFrame(() => { if (mr && !volHidden()) setSyncedRange(mr); });
+          updateVolLegend(state.data.length - 1);
+        }
+        saveLayout();
+      };
       function applyTheme(isDark, fromSync = false) {
         state.dark = !!isDark;
         document.documentElement.dataset.theme = state.dark ? 'dark' : 'light';
         $('tgTheme').textContent = state.dark ? 'Giao diện sáng' : 'Giao diện tối';
         main.applyOptions(chartOptions());
         main.applyOptions({ crosshair: { horzLine: { labelVisible: false } } });
+        volChart.applyOptions(chartOptions());
         rsiChart.applyOptions(chartOptions());
         macdChart.applyOptions(chartOptions());
         cmcFngChart.applyOptions(chartOptions());
@@ -6969,10 +7051,12 @@
       main.priceScale('right').applyOptions({});
 
       /* ---------- Kéo để đổi kích thước khung RSI, MACD & F&G ---------- */
+      const volSplitter = $('volSplitter'), volPane = $('volPane');
       const splitter = $('splitter'), rsiPane = $('rsiPane'), charts = document.querySelector('.charts');
       const macdSplitter = $('macdSplitter'), macdPane = $('macdPane');
       const fngSplitter = $('fngSplitter'), fngPane = $('fngPane');
       const subRowSpecs = [
+        [volSplitter, volPane],
         [splitter, rsiPane],
         [macdSplitter, macdPane],
         [fngSplitter, fngPane]
@@ -9729,22 +9813,25 @@
       }
       function frame() {
         requestAnimationFrame(frame);
-        const ts = main.timeScale(), ps = main.priceScale('right'), rps = rsiChart.priceScale('right'), mps = macdChart.priceScale('right'), fps = cmcFngChart.priceScale('right');
-        if (ps.options && rps.options && mps.options && fps.options) {
+        const ts = main.timeScale(), ps = main.priceScale('right'), vps = volChart.priceScale('right'), rps = rsiChart.priceScale('right'), mps = macdChart.priceScale('right'), fps = cmcFngChart.priceScale('right');
+        if (ps.options && vps.options && rps.options && mps.options && fps.options) {
           const au = !!(ps.options().autoScale
+            && (volHidden() || vps.options().autoScale)
             && (rsiHidden() || rps.options().autoScale)
             && (macdHidden() || mps.options().autoScale)
             && (cmcFngHidden() || fps.options().autoScale));
           if (au !== state.auto) { state.auto = au; $('tgAuto').classList.toggle('on', au); }
         }
-        if (ps.width && rps.width && mps.width && fps.width) {
+        if (ps.width && vps.width && rps.width && mps.width && fps.width) {
           const wm = ps.width();
+          const wv = volHidden() ? 0 : vps.width();
           const wr = rsiHidden() ? 0 : rps.width();
           const wmc = macdHidden() ? 0 : mps.width();
           const wfg = cmcFngHidden() ? 0 : fps.width();
-          const target = Math.max(wm || 0, wr || 0, wmc || 0, wfg || 0);
-          if (target && ((wm && wm !== target) || (wr && wr !== target) || (wmc && wmc !== target) || (wfg && wfg !== target))) {
+          const target = Math.max(wm || 0, wv || 0, wr || 0, wmc || 0, wfg || 0);
+          if (target && ((wm && wm !== target) || (wv && wv !== target) || (wr && wr !== target) || (wmc && wmc !== target) || (wfg && wfg !== target))) {
             main.applyOptions({ rightPriceScale: { minimumWidth: target } });
+            volChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
             rsiChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
             macdChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
             cmcFngChart.applyOptions({ rightPriceScale: { minimumWidth: target } });
@@ -10841,7 +10928,9 @@
         }
         if (state.showVol) {
           state.showVol = false; $('tgVol').classList.remove('on');
-          vol.applyOptions({ visible: false });
+          volPane.classList.add('collapsed');
+          volSplitter.classList.add('hidden');
+          lockSync(100); syncPaneTimeScales();
         }
         if (!rsiPane.classList.contains('collapsed')) {
           rsiPane.classList.add('collapsed');
@@ -10959,6 +11048,7 @@
         state.auto = v;
         $('tgAuto').classList.toggle('on', v);
         main.priceScale('right').applyOptions({ autoScale: v });
+        volChart.priceScale('right').applyOptions({ autoScale: v });
         rsiChart.priceScale('right').applyOptions({ autoScale: v });
         macdChart.priceScale('right').applyOptions({ autoScale: v });
         cmcFngChart.priceScale('right').applyOptions({ autoScale: v });
@@ -10985,7 +11075,7 @@
         ctxMenu.style.left = Math.max(4, Math.min(x, innerWidth - w - 4)) + 'px';
         ctxMenu.style.top = Math.max(4, Math.min(y, innerHeight - h - 4)) + 'px';
       }
-      ['mainPane', 'rsiPane', 'macdPane', 'fngPane'].forEach(id => $(id).addEventListener('contextmenu', e => {
+      ['mainPane', 'volPane', 'rsiPane', 'macdPane', 'fngPane'].forEach(id => $(id).addEventListener('contextmenu', e => {
         e.preventDefault();
         if (cur && (cur.type === 'path' || cur.type === 'polyline')) { finishPath(true); return; }
         showCtx(e.clientX, e.clientY);
@@ -11020,7 +11110,7 @@
       }
       function showSync(x, from) {
         if (x == null) { hideSync(); return; }
-        const openPanes = ['mainPane', 'rsiPane', 'macdPane', 'fngPane']
+        const openPanes = ['mainPane', 'volPane', 'rsiPane', 'macdPane', 'fngPane']
           .map(id => $(id))
           .filter(el => el && !el.classList.contains('collapsed'));
         if (!openPanes.length) { hideSync(); return; }
@@ -11038,7 +11128,7 @@
           return;
         }
         if (openPanes.length <= 1) { hideSync(); return; }
-        const idMap = { main: 'mainPane', rsi: 'rsiPane', macd: 'macdPane', fng: 'fngPane' };
+        const idMap = { main: 'mainPane', vol: 'volPane', rsi: 'rsiPane', macd: 'macdPane', fng: 'fngPane' };
         const curEl = $(idMap[from]);
         if (!curEl || curEl.classList.contains('collapsed')) { hideSync(); return; }
         const curR = curEl.getBoundingClientRect();
@@ -11132,6 +11222,11 @@
         if (lastHoverChart === main) hideTLabel();
         if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(null);
       });
+      $('volPane').addEventListener('pointerleave', () => {
+        if (lastHoverChart === volChart) hideTLabel();
+        updateVolLegend(state.data.length - 1);
+        if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(null);
+      });
       $('rsiPane').addEventListener('pointerleave', () => {
         if (lastHoverChart === rsiChart) hideTLabel();
         if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(null);
@@ -11155,6 +11250,16 @@
         showTLabel(main, x, param.time);
         param.point ? showPLabel(param.point.y) : hidePLabel();
         if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(param.time || null);
+      });
+      volChart.subscribeCrosshairMove(param => {
+        const x = syncX(volChart, param);
+        x == null ? hideSync() : showSync(x, 'vol');
+        showTLabel(volChart, x, param.time);
+        hidePLabel();
+        if (typeof mlEmitCrosshair === 'function') mlEmitCrosshair(param.time || null);
+        if (!param.time) { updateVolLegend(state.data.length - 1); return; }
+        const i = state.data.findIndex(bar => bar.time === param.time);
+        if (i >= 0) updateLegend(i);
       });
       rsiChart.subscribeCrosshairMove(param => {
         const x = syncX(rsiChart, param);
@@ -11754,6 +11859,7 @@
             showBb: !!state.showBb,
             showSb: !!state.showSb,
             showVol: !!state.showVol,
+            volH: volPane.style.height || '',
             rsiOpen: !rsiPane.classList.contains('collapsed'),
             rsiH: rsiPane.style.height || '',
             macdOpen: !macdPane.classList.contains('collapsed'),
@@ -11810,6 +11916,11 @@
         $('tgBb').classList.toggle('on', state.showBb);
         $('tgSb').classList.toggle('on', state.showSb);
         $('tgVol').classList.toggle('on', state.showVol);
+        volPane.classList.toggle('collapsed', !state.showVol);
+        volSplitter.classList.toggle('hidden', !state.showVol);
+        if (savedLayout && typeof savedLayout.volH === 'string' && savedLayout.volH) {
+          volPane.style.height = savedLayout.volH;
+        }
 
         const rsiOpen = savedLayout && typeof savedLayout.rsiOpen === 'boolean' ? savedLayout.rsiOpen : true;
         rsiPane.classList.toggle('collapsed', !rsiOpen);
@@ -11963,7 +12074,7 @@
           if (r.width <= 0 || r.height <= 0) return;
           ctx.drawImage(cv, r.left - ox, r.top - oy, r.width, r.height);
         });
-        ['splitter', 'macdSplitter', 'fngSplitter'].forEach(id => {
+        ['volSplitter', 'splitter', 'macdSplitter', 'fngSplitter'].forEach(id => {
           const sp = doc.getElementById(id);
           if (sp && !sp.classList.contains('hidden')) drawDomBox(ctx, sp, ox, oy, 0);
         });
